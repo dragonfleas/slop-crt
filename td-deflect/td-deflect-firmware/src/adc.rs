@@ -11,6 +11,9 @@ pub struct ADC {
 const ADC1_CHANNEL_S_VOLTAGE: u8 = 3;
 const ADC12_CHANNEL_VERTICAL_CLASS_D_CURRENT_PRE: u8 = 6;
 const ADC2_CHANNEL_VERTICAL_CLASS_D_CURRENT_POST: u8 = 12;
+const ADC2_CHANNEL_BEAM_CURRENT: u8 = 13; // PA5 only
+// 92.5 ADC clock cycles, 2.2 us: td-hv feeds BEAM_CURRENT through 10k
+const BEAM_CURRENT_SAMPLE_TIME: u8 = 0b101;
 
 const REF_VOLTAGE: f32 = 3.3;
 const FULL_SCALE: f32 = 4095.0;
@@ -23,6 +26,8 @@ pub struct ADCHorizData {
     pub s_voltage: f32,
     pub vertical_class_d_current_pre: f32,
     pub vertical_class_d_current_post: f32,
+    /// level of BEAM_CURRENT in volts, see td_deflect_core::beam
+    pub beam_sense_volts: f32,
 }
 
 impl ADC {
@@ -63,6 +68,8 @@ impl ADC {
         gpioa.moder().modify(|_,w| { w.moder2().analog() }); // s cap voltage
         gpioc.moder().modify(|_,w| { w.moder0().analog() }); // class d current before filter
         gpiob.moder().modify(|_,w| { w.moder2().analog() }); // class d current after filter
+        gpioa.moder().modify(|_,w| { w.moder5().analog() }); // beam current from td-hv
+        adc2.smpr2().modify(|_,w| { unsafe { w.smp13().bits(BEAM_CURRENT_SAMPLE_TIME) } });
         let a = ADC { adc1, adc2 };
         a.set_sample_time(ADC12_CHANNEL_VERTICAL_CLASS_D_CURRENT_PRE, 0b000);
         a
@@ -101,10 +108,12 @@ impl ADC {
         let vertical_class_d_current_pre = 0.0;
         let vertical_class_d_current_post =(self.read_blocking_volts_adc2(ADC2_CHANNEL_VERTICAL_CLASS_D_CURRENT_POST) - 3.3/2.0) *
             VERTICAL_CLASS_D_CURRENT_MULTIPLIER;
+        let beam_sense_volts = self.read_blocking_volts_adc2(ADC2_CHANNEL_BEAM_CURRENT);
         ADCHorizData {
             s_voltage,
             vertical_class_d_current_pre,
-            vertical_class_d_current_post
+            vertical_class_d_current_post,
+            beam_sense_volts,
         }
     }
 }

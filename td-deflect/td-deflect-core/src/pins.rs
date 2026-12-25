@@ -67,6 +67,16 @@ pub const VIDEO_BLANK: Signal = Signal::new("LM1205_BLANK", Port::E, 7);
 /// A high level turns the switch on. [`crate::eht`] sets its timing.
 pub const EHT_PWM: Signal = Signal::new("EHT_PWM", Port::B, 6);
 
+/// Trip report from td-hv, an input. A low level reports a trip.
+///
+/// [`crate::eht::Drive`] acts on it.
+pub const HV_PROTECT: Signal = Signal::new("HV_PROTECT", Port::B, 5);
+
+/// Beam current signal from td-hv, an analog input on channel 13 of ADC2.
+///
+/// [`crate::beam`] converts its level.
+pub const BEAM_CURRENT: Signal = Signal::new("BEAM_CURRENT", Port::A, 5);
+
 #[cfg(test)]
 mod tests {
     use super::*;

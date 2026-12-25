@@ -22,6 +22,13 @@ The microcontroller on td-deflect sends one `EHT_PWM` pulse per line, and the fi
 
 The signal reaches U1 through the capacitor C10 (6.8 nF), so U1 sees the edges of `EHT_PWM` and no steady level. R33 (10k) discharges C10 during the on-time, and D5 returns the charge at the falling edge. With an `EHT_PWM` signal that stays high, the on-time ends by itself, 41 us to 111 us after the rising edge. The spread comes from the input threshold of U1. R33 also holds the drive off while the cable is unplugged.
 
+The firmware runs the drive in four states:
+
+1. Waiting. The switch stays off until `HV_PROTECT` has been high for 250 ms. A pull-down on the microcontroller pin makes an unplugged td-hv read as tripped.
+2. Starting. The on-time rises from zero to its full value over 0.5 s, which holds the overshoot of the flyback pulse to about 2 % for a 2.5 nF tube in simulation.
+3. Running.
+4. Tripped. `HV_PROTECT` low on 4 lines in a row stops the drive until the microcontroller resets.
+
 U1 is a 74HC132 with Schmitt inputs. Gates D and C pass the drive while `HV_PROTECT` is high. Gates A and B form the protection latch.
 
 ## Primary supply
@@ -32,14 +39,14 @@ HT arrives from td-deflect through the fuse F1 (400 mA). A half bridge (Q1, Q2 a
 
 The detector follows the flyback pulse. Pin 6 of the flyback carries the pulse at 0.164 times the primary voltage. R14 and R19 divide it by 32, and D3 rectifies it into C4. In simulation the detector level is 1.86 V at HT 100 V, 2.31 V at 123 V and 3.83 V at 200 V.
 
-U2 compares the detector level with a threshold from RV1, which spans 0 V to 6 V. A level above the threshold sets the latch in U1. The latch blocks the drive, holds `HV_PROTECT` low and lights D1 until the power is removed. R20 and C11 clear the latch at power-on.
+U2 compares the detector level with a threshold from RV1, which spans 0 V to 6 V. A level above the threshold sets the latch in U1. The latch blocks the drive, holds `HV_PROTECT` low and lights D1 until the power is removed. R20 and C11 clear the latch at power-on. The latch cannot block the drive during that reset, which lasts 42 ms to 126 ms, and the 250 ms wait of the firmware covers it.
 
 In simulation a trip follows a step of HT from 123 V to 200 V within 0.14 ms, with RV1 at 2.76 V.
 
 ## Sense signals
 
 - `EHT_TERTIARY_WINDING` is a second detector on pin 6, made of R16, R17, D4 and C7. R105 and R106 halve its level. It reads 0.81 V at HT 100 V, 1.01 V at 123 V and 1.68 V at 200 V in simulation.
-- `BEAM_CURRENT` is the voltage on pin 8, the low end of the high-voltage winding. The beam current flows from +3.3 V through R8 (1k) into pin 8, so the signal is 3.3 V minus 1 V per mA. C6 filters it, D6 keeps it above ground, and R21 (10k) limits the current into the microcontroller pin. The current of the focus and screen divider also flows through R8. The signal reads 3.2 V with no beam, 2.71 V at 0.5 mA and 1.72 V at 1.5 mA in simulation.
+- `BEAM_CURRENT` is the voltage on pin 8, the low end of the high-voltage winding. The beam current flows from +3.3 V through R8 (1k) into pin 8, so the signal is 3.3 V minus 1 V per mA. C6 filters it, D6 keeps it above ground, and R21 (10k) limits the current into the microcontroller pin. The current of the focus and screen divider also flows through R8. The signal reads 3.2 V with no beam, 2.71 V at 0.5 mA and 1.72 V at 1.5 mA in simulation. The firmware reports its mean over each field in the stats, and the desktop app shows it.
 - `EHT_FLYBACK_VOLTAGE` is the drain voltage of Q12 divided by 1001.
 - `EHT_FLYBACK_CURRENT` is the voltage across R36 (10 milliohms) in the source of Q12.
 - `EHT_VOLTAGE_DIVIDER` is the voltage across R7 (47k), which carries the current of the focus and screen divider.
@@ -126,10 +133,11 @@ TP6 moves to the connector side of R21. The board outline, the connector and the
 ## Limits
 
 - RV1 has no calibrated setting. The detector level at a given high voltage depends on the flyback, and the three flyback models give 1.88 V to 2.31 V at HT 123 V. The threshold is set on the bench with a high-voltage probe.
-- The latch cannot block the drive during its own power-on reset, which lasts 42 ms to 126 ms. The firmware starts the drive at boot, so the protection is inactive for that time. A detector level that is still above the threshold when the reset ends sets the latch.
 - A stuck `EHT_PWM` signal costs one on-time of 41 us to 111 us, against 33.4 us in normal operation. The flyback pulse that follows is higher. At HT 123 V the drain reaches 840 V to 1460 V, and the high voltage rises by 4 % to 44 % for that pulse in a model with a 100 pF tube. Above about HT 140 V, a gate with the lowest thresholds lets the drain reach the 1700 V rating of Q12. The datasheet of Q12 gives no avalanche rating.
 - With C24 open, the protection trips after about 15 lines. The drain reaches 1700 V on those lines.
-- The firmware does not read `HV_PROTECT` or `BEAM_CURRENT`.
+- The firmware reports the beam current and takes no action on it.
+- The firmware expects revision 2.2. On revision 2.1 the comparator releases `HV_PROTECT` within a line, which the firmware can miss, and `BEAM_CURRENT` reads as 3.3 mA.
+- While the tube charges, no energy returns from the flyback, and Q12 closes on up to twice the HT voltage. This lasts for the start, with and without the ramp.
 - The board has no regulation. The flyback pulse follows the HT voltage and the line period. An on-time between 25 us and 40 us gives the same pulse, so the firmware cannot regulate with the on-time.
 - The pulse shrinks as the line rate rises: 6.0 times the supply at 15.7 kHz, 3.6 times at 24 kHz and 2.3 times at 31.5 kHz in the nominal flyback model. The high voltage falls with it unless HT rises.
 - Q12 turns on at zero volts up to 24 kHz in every flyback model. At 31.5 kHz the pulse takes half the line period. The nominal model still turns on near zero volts there, and the model with winding capacitance turns on with 120 V across Q12. At 38 kHz the nominal model turns on with 150 V.

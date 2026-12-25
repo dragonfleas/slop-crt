@@ -10,6 +10,7 @@ use crate::app::MIN_H_FREQ;
 pub struct HOTDriver {
     pub tp: TIM1, // horizontal supply buck converter PWM
     thv: TIM4, // hv timer
+    hv_drive: eht::Drive,
     pub duty_setpoint: f32,
     current_duty: f32,
     h_pin_period: u16,
@@ -41,13 +42,15 @@ impl HOTDriver {
         // hv driver
         thv.ccmr1_output().write(|w| { unsafe { w.oc1m().bits(eht::OUTPUT_MODE_DRIVE) } });
         thv.ccer().modify(|_,w| { w.cc1e().set_bit() });
-        thv.ccr1().write(|w| { unsafe { w.ccr().bits(eht::on_time_ticks(h_pin_period.into(), AHB_CLOCK)) } });
+        // the switch stays off until `eht::Drive` starts it
+        thv.ccr1().write(|w| { unsafe { w.ccr().bits(0) } });
         thv.arr().write(|w| { unsafe { w.arr().bits(h_pin_period.into()) } });
         thv.cr1().write(|w| { w.cen().set_bit() });
         HOTDriver {
             //t,
             tp,
             thv,
+            hv_drive: eht::Drive::new(),
             duty_setpoint: 0.9,
             current_duty: 0.0,
             h_pin_period,
@@ -56,7 +59,8 @@ impl HOTDriver {
         }
     }
     /// call once per horizontal period to update drive
-    pub fn update(&mut self) {
+    /// `hv_protect_clear` is the level of the HV_PROTECT input, high while td-hv reports no trip
+    pub fn update(&mut self, hv_protect_clear: bool) {
         // update error diffusion for h period
         let period_quantized = (self.period + self.accumulator) as u32;
         self.accumulator += self.period - period_quantized as f32;
@@ -65,8 +69,14 @@ impl HOTDriver {
         let max_change_per_iteration = 0.01;
         self.current_duty = self.current_duty + (self.duty_setpoint - self.current_duty).clamp(-1.0*max_change_per_iteration, max_change_per_iteration);
         self.tp.ccr1().write(|w| { unsafe { w.ccr().bits((self.h_pin_period as f32 * self.current_duty) as u32)} });
+        // the hv switch on-time follows the line period, the start sequence and the trip report
+        let hv_on_time = self.hv_drive.update(hv_protect_clear, self.h_pin_period.into(), AHB_CLOCK);
+        self.thv.ccr1().write(|w| { unsafe { w.ccr().bits(hv_on_time) } });
         // trigger hv
         self.thv.cnt().write(|w| { unsafe { w.cnt().bits(0) } });
+    }
+    pub fn hv_drive_state(&self) -> eht::DriveState {
+        self.hv_drive.state()
     }
     pub fn set_period_float(&mut self, period: f32) {
         self.period = period;
@@ -76,8 +86,6 @@ impl HOTDriver {
         let turn_off_time = period * 2 / 4;
         self.tp.arr().write(|w| { unsafe { w.arr().bits(period - 1) } });
         self.tp.ccr3().write(|w| { unsafe { w.ccr().bits(turn_off_time) } });
-        // the hv switch on-time follows the line period
-        self.thv.ccr1().write(|w| { unsafe { w.ccr().bits(eht::on_time_ticks(period, AHB_CLOCK)) } });
         self.h_pin_period = period as u16;
     }
     pub fn get_period(&self) -> u32 {
