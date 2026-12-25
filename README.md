@@ -10,11 +10,11 @@ A CRT chassis produces lethal voltages, and a tube can emit X-rays when its high
 
 ## Projects
 
-Each folder is a separate KiCad project. The files were saved by KiCad versions 5 through 9.
+Each folder is a separate KiCad project. The files were saved by KiCad versions 5 through 10.
 
 ### Main board
 
-* **[td-deflect](td-deflect/)** is the main PCB, at revision 0.3. It holds the STM32G474 microcontroller, the horizontal and vertical deflection circuits, the degaussing circuit, and the sockets for the B+ supply modules. The folder also holds the firmware (`td-deflect-firmware`), a desktop control program (`td-deflect-gui`), and the serial protocol they share (`td-crt-protocol`). The firmware locks to 15 kHz video only.
+* **[td-deflect](td-deflect/)** is the main PCB, at revision 0.3. It holds the STM32G474 microcontroller, the horizontal and vertical deflection circuits, the degaussing circuit, and the sockets for the B+ supply modules. The folder also holds the firmware (`td-deflect-firmware`), the firmware logic that runs without the hardware (`td-deflect-core`), a desktop control program (`td-deflect-gui`), and the serial protocol they share (`td-crt-protocol`). The firmware locks to 15 kHz video only.
 
 ### Power
 
@@ -27,7 +27,7 @@ Each folder is a separate KiCad project. The files were saved by KiCad versions 
 ### Video
 
 * **[td-rgbinput-lm1205](td-rgbinput-lm1205/)** is the RGB input board that matches td-deflect revision 0.3. It uses the LM1205 video preamplifier, which is out of production, and the LMH1980 sync separator.
-* **[td-rgbinput](td-rgbinput/)** is an RGB input board that uses parts still in production: three AD8337 variable-gain amplifiers and an ADA4861-3 output amplifier. It is at revision 1.1, which is older than td-deflect revision 0.3, and its connector to the main board has a different pinout.
+* **[td-rgbinput](td-rgbinput/)** is an RGB input board that uses parts still in production: three AD8337 variable-gain amplifiers, an ADA4891-3 output amplifier and the LMH1980 sync separator. It is at revision 1.2, which matches td-deflect revision 0.3 and td-neck-294. Revision 1.2 exists as design files and has not been built.
 * **[td-combined-remote](td-combined-remote/)** is a potentiometer board for the picture controls. It has one connector for the video controls and one for the geometry controls.
 * **[td-rgbinput-remote](td-rgbinput-remote/)** is a potentiometer board for the video controls only.
 * **[td-neck-294](td-neck-294/)** is a neck board with an LM2406 cathode driver.
@@ -36,3 +36,17 @@ Each folder is a separate KiCad project. The files were saved by KiCad versions 
 ### Other
 
 * **[td-rgb](td-rgb/)** is an old RGB mod PCB that is unrelated to the chassis.
+
+## Tests
+
+The firmware logic has unit tests, and a test that checks the firmware's pin map against the board files. Run them from `td-deflect/td-deflect-core`:
+
+```
+cargo test
+```
+
+td-rgbinput has electrical tests that simulate the board from its schematic, and layout checks. They need KiCad 10 and Python 3, and [td-rgbinput/sim/README.md](td-rgbinput/sim/README.md) describes the setup. Run them from the repository root:
+
+```
+python -m unittest discover -s td-rgbinput/sim -v
+```
