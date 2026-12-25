@@ -60,7 +60,9 @@ Timer 15 of the microcontroller drives `HV_HI` and `HV_LO` as one complementary 
 
 The target is `hv_target_volts` in the tube configuration, in volts at the `EHT_VOLTAGE_DIVIDER` pin. The desktop app has a field for it. The default of zero turns regulation off.
 
-The regulator has five states, and the desktop app shows the state, the window and the divider voltage:
+The firmware refuses a target above 3.0 V. The microcontroller reads the pin up to 3.3 V, so a higher target could never read as reached, and the regulator would hold its longest window. With the 300 megohm divider that the simulation assumes, 3.0 V stands for 19 kV. A tube that needs more takes a lower value for R7.
+
+The regulator has six states, and the desktop app shows the state, the window and the divider voltage:
 
 | State | Half bridge | Meaning |
 | --- | --- | --- |
@@ -69,6 +71,7 @@ The regulator has five states, and the desktop app shows the state, the window a
 | Bypassed | Both transistors off | High voltage appeared during the probe, which means JP1 is closed. The board runs without regulation until the drive starts again. |
 | Regulating | Switching | The window follows the divider voltage. |
 | Failed | Both transistors off | The window reached half its limit and the divider voltage stayed below a quarter of the target. The bridge stays off until the drive starts again. |
+| Refused | Both transistors off | The target is above 3.0 V. The board makes no high voltage until the target is lower. A lower target starts with a new probe and a window of zero. |
 
 The probe exists because Q2 would short HT to ground through a closed JP1. With JP1 open and the bridge off, the board makes no high voltage: the winding signal reads 0.00 V and the divider reads 0.03 V in simulation. With JP1 closed, the winding signal reads 0.81 V at HT 100 V and more at a higher supply. The firmware treats a winding signal above 0.2 V, or a divider voltage above a quarter of the target, as a closed jumper.
 

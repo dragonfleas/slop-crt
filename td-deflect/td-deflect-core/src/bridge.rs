@@ -9,6 +9,7 @@ pub const FALL_ERROR_LIMIT: f32 = 0.01;
 pub const PROBE_DIVIDER_FRACTION: f32 = 0.25;
 pub const PROBE_TERTIARY_VOLTS: f32 = 0.2;
 pub const FAILED_CHARGE_FRACTION: f32 = 0.5;
+pub const TARGET_LIMIT_VOLTS: f32 = 3.0;
 
 const NS_PER_SECOND: f32 = 1.0e9;
 
@@ -33,6 +34,7 @@ pub enum Mode {
     Bypassed,
     Regulating,
     Failed,
+    Refused,
 }
 
 #[derive(Debug)]
@@ -96,6 +98,11 @@ impl Regulator {
             self.charge_ticks = 0.0;
             return None;
         }
+        if target_volts > TARGET_LIMIT_VOLTS {
+            self.mode = Mode::Refused;
+            self.charge_ticks = 0.0;
+            return None;
+        }
         if matches!(self.mode, Mode::Bypassed | Mode::Failed) {
             return None;
         }
@@ -153,6 +160,7 @@ mod tests {
     const TARGET: f32 = 2.0;
     const DIVIDER: f32 = 47.0e3 / 300.0e6;
     const QUIET: Sense = Sense { divider_volts: 0.03, tertiary_volts: 0.0 };
+    const ADC_FULL_SCALE: f32 = 3.3;
     const TUBES: [(f32, f32, f32); 7] = [
         (3.3, 0.4e6, 2.5e-9),
         (3.3, 1.5e6, 2.5e-9),
@@ -428,6 +436,73 @@ mod tests {
         assert_eq!(step(&mut regulator, DriveState::Running, Sense { divider_volts: high * TARGET, tertiary_volts: 0.0 }),
             Some(limit_ticks(PERIOD, CLOCK)));
         assert_eq!(regulator.mode(), Mode::Regulating);
+    }
+
+    #[test]
+    fn target_above_the_measurable_range_keeps_the_bridge_off() {
+        for target in [TARGET_LIMIT_VOLTS * 1.01, ADC_FULL_SCALE, 3.9, 100.0] {
+            let mut regulator = Regulator::new();
+            for _ in 0..lines(1.0) {
+                assert_eq!(regulator.update(DriveState::Running, target, QUIET, PERIOD, CLOCK), None);
+            }
+            assert_eq!(regulator.mode(), Mode::Refused);
+        }
+    }
+
+    #[test]
+    fn target_at_the_top_of_the_measurable_range_regulates() {
+        let mut regulator = Regulator::new();
+        let mut charge = None;
+
+        for _ in 0..lines(0.11) {
+            charge = regulator.update(DriveState::Running, TARGET_LIMIT_VOLTS, QUIET, PERIOD, CLOCK);
+        }
+
+        assert!(charge.is_some());
+        assert_eq!(regulator.mode(), Mode::Regulating);
+    }
+
+    #[test]
+    fn target_raised_above_the_measurable_range_turns_the_bridge_off() {
+        let mut regulator = regulating();
+        let mut tube = Tube::new(TUBES[0]);
+        let _ = run(&mut regulator, &mut tube, 1.0, 0.0);
+        let sense = Sense { divider_volts: TARGET, tertiary_volts: 0.0 };
+
+        assert_eq!(regulator.update(DriveState::Running, ADC_FULL_SCALE, sense, PERIOD, CLOCK), None);
+
+        assert_eq!(regulator.mode(), Mode::Refused);
+    }
+
+    #[test]
+    fn target_lowered_into_the_measurable_range_probes_and_starts_at_zero() {
+        let mut regulator = Regulator::new();
+        for _ in 0..lines(0.5) {
+            assert_eq!(regulator.update(DriveState::Running, ADC_FULL_SCALE, QUIET, PERIOD, CLOCK), None);
+        }
+
+        assert_eq!(step(&mut regulator, DriveState::Running, QUIET), None);
+        assert_eq!(regulator.mode(), Mode::Probing { clear_ticks: 0 });
+        assert!(first_charge(&mut regulator) <= 1);
+    }
+
+    #[test]
+    fn reading_at_the_top_of_the_adc_range_shortens_the_window() {
+        let mut regulator = regulating();
+        let mut tube = Tube::new(TUBES[0]);
+        let _ = run(&mut regulator, &mut tube, 1.0, 0.0);
+        let clipped = Sense { divider_volts: ADC_FULL_SCALE, tertiary_volts: 0.0 };
+        let at_the_limit = |regulator: &mut Regulator| {
+            regulator.update(DriveState::Running, TARGET_LIMIT_VOLTS, clipped, PERIOD, CLOCK).expect("the bridge stays on")
+        };
+        let before = at_the_limit(&mut regulator);
+
+        let mut after = before;
+        for _ in 0..lines(0.5) {
+            after = at_the_limit(&mut regulator);
+        }
+
+        assert!(after < before, "{after} {before}");
     }
 
     #[test]
