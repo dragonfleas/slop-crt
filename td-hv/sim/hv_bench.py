@@ -1,0 +1,146 @@
+"""Test bench around td-hv: the supplies, the drive signals from the main board, and the tube."""
+import bisect
+import os
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+# The netlist export and the ngspice runner are shared with the td-rgbinput tests.
+sys.path.append(os.path.join(HERE, "..", "..", "td-rgbinput", "sim"))
+
+import kicad      # noqa: E402
+import ngspice    # noqa: E402
+from flyback import Flyback, read_measurements    # noqa: E402
+from hv_circuit import Circuit                    # noqa: E402
+
+# TD_HV_SCHEMATIC points the bench at another revision of the schematic.
+SCHEMATIC = os.environ.get("TD_HV_SCHEMATIC") or os.path.join(HERE, "..", "td-hv.kicad_sch")
+
+LINE = 63.556e-6               # NTSC line period
+# td-deflect-firmware: TIM4 compare value of half the longest line period at a 170 MHz clock
+FIRMWARE_ON_TIME = 5483 / 170e6
+EDGE = 30e-9
+J1 = {"12v": 1, "ht": 3, "pwm": 5, "hv_hi": 6, "hv_lo": 7, "protect": 8, "tertiary": 9, "drain_sense": 10,
+      "beam": 11, "divider": 12, "current": 13}
+
+_cache = {}
+
+
+def netlist():
+    if "netlist" not in _cache:
+        _cache["netlist"] = kicad.export_netlist(SCHEMATIC)
+    return _cache["netlist"]
+
+
+def measurements():
+    if "measured" not in _cache:
+        sheet = os.path.join(os.path.dirname(SCHEMATIC), "flyback.kicad_sch")
+        with open(sheet, encoding="utf-8") as f:
+            _cache["measured"] = read_measurements(f.read())
+    return _cache["measured"]
+
+
+class Trace:
+    def __init__(self, vectors, start):
+        self.v = vectors
+        self.time = vectors["time"]
+        self.start = start
+
+    def window(self, name, t0=None, t1=None):
+        i = bisect.bisect_left(self.time, self.start if t0 is None else t0)
+        j = len(self.time) if t1 is None else bisect.bisect_right(self.time, t1)
+        return self.v[name][i:j]
+
+    def low(self, name, t0=None, t1=None):
+        return min(self.window(name, t0, t1))
+
+    def high(self, name, t0=None, t1=None):
+        return max(self.window(name, t0, t1))
+
+    def mean(self, name, t0=None, t1=None):
+        i = bisect.bisect_left(self.time, self.start if t0 is None else t0)
+        j = len(self.time) if t1 is None else bisect.bisect_right(self.time, t1)
+        total = sum(0.5 * (self.v[name][k] + self.v[name][k + 1]) * (self.time[k + 1] - self.time[k]) for k in range(i, j - 1))
+        return total / (self.time[j - 1] - self.time[i])
+
+    def at(self, name, t):
+        return self.v[name][min(bisect.bisect_left(self.time, t), len(self.time) - 1)]
+
+    def difference(self, a, b, t0=None, t1=None):
+        return [x - y for x, y in zip(self.window(a, t0, t1), self.window(b, t0, t1))]
+
+    def width_above(self, name, level, t0=None, t1=None):
+        """Total time the signal spends above a level inside the window."""
+        i = bisect.bisect_left(self.time, self.start if t0 is None else t0)
+        j = len(self.time) if t1 is None else bisect.bisect_right(self.time, t1)
+        return sum(self.time[k + 1] - self.time[k] for k in range(i, j - 1) if self.v[name][k] > level)
+
+
+class Bench:
+    def __init__(self, **flyback_parameters):
+        self.net = netlist()
+        self.flyback = Flyback(measurements(), **flyback_parameters)
+        self.circuit = Circuit(self.net, self.flyback)
+        c = self.circuit
+        self.j1 = {name: c.pin("J1", pin) for name, pin in J1.items()}
+        self.drain = c.pin("Q12", 8)
+        self.gate = c.pin("Q12", 1)
+        self.primary_top = c.pin("L1", 2)
+        self.tap = {n: c.pin("L1", n) for n in range(1, 11)}
+        self.anode = "tb_anode"
+        self.threshold = c.pin("U2", 3)
+        self.detector = c.pin("U2", 2)
+
+    def source_lines(self, ht, period, on_time, pwm, hv_hi, hv_lo, beam, tube_farads, ht_step):
+        j = self.j1
+        lines = ["Vtb12 %s 0 12" % j["12v"]]
+        if ht_step:
+            at, level = ht_step
+            lines.append("Vtbht %s 0 PWL(0 %g %.9g %g %.9g %g)" % (j["ht"], ht, at, ht, at + 20e-6, level))
+        else:
+            lines.append("Vtbht %s 0 %g" % (j["ht"], ht))
+        if pwm == "pulse":
+            lines.append("Vtbpwm tb_pwm 0 PULSE(0 3.3 0 %g %g %.9g %.9g)" % (EDGE, EDGE, on_time - EDGE, period))
+            lines.append("Rtbpwm tb_pwm %s 50" % j["pwm"])
+        elif pwm == "high":
+            lines.append("Vtbpwm tb_pwm 0 PWL(0 0 100u 0 100.1u 3.3)")
+            lines.append("Rtbpwm tb_pwm %s 50" % j["pwm"])
+        elif pwm == "low":
+            lines.append("Rtbpwm %s 0 50" % j["pwm"])
+        elif pwm != "open":
+            raise ValueError(pwm)
+        for name, level in (("hv_hi", hv_hi), ("hv_lo", hv_lo)):
+            if isinstance(level, str):
+                lines.append("Vtb%s tb_%s 0 %s" % (name, name, level))
+            else:
+                lines.append("Vtb%s tb_%s 0 %g" % (name, name, level))
+            lines.append("Rtb%s tb_%s %s 50" % (name, name, j[name]))
+        # the microcontroller inputs on the main board
+        for name in ("protect", "tertiary", "drain_sense", "beam", "divider", "current"):
+            lines.append("Rtbin_%s %s 0 100meg" % (name, j[name]))
+        lines.append("Ctbtube %s 0 %.6g" % (self.anode, tube_farads))
+        if beam:
+            # the beam returns through the cathodes to ground
+            lines.append("Btbbeam %s 0 I = %.6g * (0.5 + 0.5 * tanh((V(%s) - 500) / 100))" % (self.anode, beam, self.anode))
+        lines.append(".options method=gear reltol=1e-3 abstol=1e-9 vntol=1e-4")
+        return lines
+
+    def run(self, ht=123.0, period=LINE, on_time=FIRMWARE_ON_TIME, pwm="pulse", hv_hi=0.0, hv_lo=0.0, beam=0.0,
+            tube_farads=100e-12, cycles=45, keep=3, ht_step=None, extra_vectors=(), step=50e-9, **board):
+        """Run the board for a number of line periods and keep the last few.
+
+        Returns a Trace whose default window is the kept periods."""
+        key = repr((self.flyback.p, ht, period, on_time, pwm, hv_hi, hv_lo, beam, tube_farads, cycles, keep, ht_step,
+                    extra_vectors, step, sorted(board.items())))
+        if key in _cache:
+            return _cache[key]
+        stop = cycles * period
+        start = (cycles - keep) * period
+        c = self.circuit
+        vectors = ["time", self.drain, self.gate, self.primary_top, self.anode, self.threshold, self.detector,
+                   "i(vtbht)"] + sorted(set(self.j1.values()) | set(self.tap.values()) - {"0"}) + list(extra_vectors)
+        vectors = list(dict.fromkeys(v for v in vectors if v != "0"))
+        deck = c.deck("td-hv", self.source_lines(ht, period, on_time, pwm, hv_hi, hv_lo, beam, tube_farads, ht_step), **board)
+        result = ngspice.run(deck, ["tran %.9g %.9g %.9g %.9g uic" % (step, stop, 0.0 if keep >= cycles else start, step)], vectors)
+        trace = Trace(result, start if keep < cycles else 0.0)
+        _cache[key] = trace
+        return trace

@@ -4887,8 +4887,44 @@
 				)
 				(polyline
 					(pts
-						(xy 7.62 -16.51) (xy 2.54 -16.51)
+						(xy 7.62 -16.51) (xy 3.81 -16.51) (xy 3.81 -20.574) (xy 2.032 -20.574)
 					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 7.62 -13.97) (xy 2.032 -13.97) (xy 2.032 -14.478)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(arc
+					(start 2.032 -16.51)
+					(mid 1.526 -16.002)
+					(end 2.032 -15.494)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(arc
+					(start 2.032 -15.494)
+					(mid 1.526 -14.986)
+					(end 2.032 -14.478)
 					(stroke
 						(width 0)
 						(type default)
@@ -5163,7 +5199,7 @@
 					)
 				)
 				(circle
-					(center -1.27 -6.096)
+					(center -1.27 -22.098)
 					(radius 0.254)
 					(stroke
 						(width 0)
@@ -5605,17 +5641,6 @@
 						(type none)
 					)
 				)
-				(circle
-					(center 1.524 -16.002)
-					(radius 0.254)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type outline)
-					)
-				)
 				(polyline
 					(pts
 						(xy 2.032 -16.51) (xy 2.54 -16.51)
@@ -5841,24 +5866,6 @@
 				(pin passive line
 					(at -5.08 -6.35 0)
 					(length 2.54)
-					(name "3"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "3"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at -5.08 -11.43 0)
-					(length 2.54)
 					(name "4"
 						(effects
 							(font
@@ -5875,7 +5882,7 @@
 					)
 				)
 				(pin passive line
-					(at -5.08 -16.51 0)
+					(at -5.08 -11.43 0)
 					(length 2.54)
 					(name "5"
 						(effects
@@ -5885,6 +5892,24 @@
 						)
 					)
 					(number "5"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 -16.51 0)
+					(length 2.54)
+					(name "3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "3"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -5947,6 +5972,24 @@
 					)
 				)
 				(pin passive line
+					(at 10.16 -13.97 180)
+					(length 2.54)
+					(name "10"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "10"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
 					(at 10.16 -21.59 180)
 					(length 2.54)
 					(name "7"
@@ -5981,7 +6024,7 @@
 	)
 	(text "~12V"
 		(exclude_from_sim no)
-		(at 151.13 82.804 0)
+		(at 146.05 80.264 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -6012,7 +6055,7 @@
 		)
 		(uuid "a79a2664-533b-490d-a3d9-c144a2554651")
 	)
-	(text "todo: fix this symbol\ntodo: figure out dots"
+	(text "dots: ends that rise together\nduring the flyback pulse\n4-5-3-6: one tapped winding\n10-9-7: sense not measured"
 		(exclude_from_sim no)
 		(at 156.21 40.386 0)
 		(effects
@@ -6339,6 +6382,10 @@
 	(no_connect
 		(at 171.45 82.55)
 		(uuid "6ea47f18-ab49-4806-a523-5f414a30bada")
+	)
+	(no_connect
+		(at 171.45 80.01)
+		(uuid "724827ee-2e89-4e69-8df0-8053e62488f4")
 	)
 	(no_connect
 		(at 52.07 153.67)
@@ -6730,7 +6777,7 @@
 	)
 	(wire
 		(pts
-			(xy 156.21 82.55) (xy 148.59 82.55)
+			(xy 151.13 82.55) (xy 148.59 82.55)
 		)
 		(stroke
 			(width 0)
@@ -6990,7 +7037,7 @@
 	)
 	(wire
 		(pts
-			(xy 156.21 77.47) (xy 153.67 77.47)
+			(xy 156.21 72.39) (xy 153.67 72.39)
 		)
 		(stroke
 			(width 0)
@@ -7070,7 +7117,7 @@
 	)
 	(wire
 		(pts
-			(xy 153.67 77.47) (xy 153.67 52.07)
+			(xy 153.67 72.39) (xy 153.67 52.07)
 		)
 		(stroke
 			(width 0)
@@ -7210,7 +7257,67 @@
 	)
 	(wire
 		(pts
-			(xy 144.78 72.39) (xy 156.21 72.39)
+			(xy 147.32 72.39) (xy 147.32 74.93)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "24709e10-d2de-4a2e-ab17-f00c2172105a")
+	)
+	(wire
+		(pts
+			(xy 147.32 74.93) (xy 154.94 74.93)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "3ffe5109-49fa-41fa-8939-bda4a4ae837e")
+	)
+	(wire
+		(pts
+			(xy 154.94 74.93) (xy 154.94 82.55)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "f5371926-38ac-4d03-8df4-edd7472785b3")
+	)
+	(wire
+		(pts
+			(xy 154.94 82.55) (xy 156.21 82.55)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "b86f9a76-8252-403d-9cb0-079ecbdc9c5e")
+	)
+	(wire
+		(pts
+			(xy 156.21 77.47) (xy 151.13 77.47)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "15aa8bcf-4da2-45e4-bcff-e2ff94a72e35")
+	)
+	(wire
+		(pts
+			(xy 151.13 77.47) (xy 151.13 82.55)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "83ea04af-e59e-4970-9118-ffcd38ce9786")
+	)
+	(wire
+		(pts
+			(xy 144.78 72.39) (xy 147.32 72.39)
 		)
 		(stroke
 			(width 0)
@@ -10778,6 +10885,9 @@
 		)
 		(pin "9"
 			(uuid "f07162a6-66ea-49cf-bfe2-c822439e1898")
+		)
+		(pin "10"
+			(uuid "a325f754-22b7-477b-87f0-469355a82d3d")
 		)
 		(instances
 			(project "td-deflect"
