@@ -26,6 +26,31 @@ def read_measurements(schematic_text):
     return out
 
 
+def dotted_pins(text, symbol="053X0528-001", dot_radius=0.3, reach=1.0):
+    start = re.search(r'\(symbol "(?:[\w-]+:)?%s"' % re.escape(symbol), text)
+    if start is None:
+        raise ValueError("no symbol %s" % symbol)
+    depth, end = 0, start.start()
+    for end in range(start.start(), len(text)):
+        depth += {"(": 1, ")": -1}.get(text[end], 0)
+        if depth == 0:
+            break
+    body = text[start.start():end + 1]
+    pins = [(float(x), float(y), number) for x, y, number in
+            re.findall(r'\(pin \w+ \w+\s*\(at ([-\d.]+) ([-\d.]+) \d+\).*?\(number "([^"]*)"', body, re.S)]
+    dotted, unmatched = set(), 0
+    for x, y, radius in re.findall(r"\(circle\s*\(center ([-\d.]+) ([-\d.]+)\)\s*\(radius ([\d.]+)\)", body):
+        if float(radius) > dot_radius:
+            continue
+        near = [(abs(py - float(y)), number) for px, py, number in pins if (px < 0) == (float(x) < 0)]
+        distance, number = min(near)
+        if distance <= reach:
+            dotted.add(int(number))
+        else:
+            unmatched += 1
+    return dotted, unmatched
+
+
 def coupling(measured, common, a, b):
     la, lb = measured[tuple(sorted((common, a)))], measured[tuple(sorted((common, b)))]
     lab = measured[tuple(sorted((a, b)))]

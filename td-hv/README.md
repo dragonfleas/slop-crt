@@ -51,8 +51,11 @@ The figure shows a simulation with a 35 us window at HT 200 V. After the flyback
 | Window at HT 200 V | 10 us | 20 us | 30 us | 40 us | 44.1 us | JP1 closed |
 | --- | --- | --- | --- | --- | --- | --- |
 | High voltage in simulation | 5.8 kV | 11.4 kV | 17.0 kV | 22.5 kV | 24.7 kV | 26.5 kV |
+| High voltage with the turns ratio of the HR 7717 catalog | 7.7 kV | 15.0 kV | 22.3 kV | 29.6 kV | 32.5 kV | 34.8 kV |
 
-The longest window is the line period less the 19 us that the firmware allows for the flyback pulse and the 0.5 us lead. That is 44.1 us at 15.734 kHz, and it gives 93 % of the voltage of a closed JP1. Regulation therefore needs an HT voltage above the one that suits the tube with JP1 closed: about 10 % for the window limit, plus the drop of the flyback under beam load.
+The longest window is the line period less the 19 us that the firmware allows for the flyback pulse and the 0.5 us lead. That is 44.1 us at 15.734 kHz, and it gives 93 % of the voltage of a closed JP1.
+
+The high-voltage winding of the flyback has no measured turns ratio. The first row uses an assumed ratio of 28. The second row uses 37, which the figures of the [HR 7717 catalog](#supported-flybacks) imply, as [Inference](#inference) describes. A real part can give either voltage or one between them, so a high-voltage probe is the only reading of the anode voltage. Regulation therefore needs an HT voltage above the one that suits the tube with JP1 closed: about 10 % for the window limit, plus the drop of the flyback under beam load.
 
 Timer 15 of the microcontroller drives `HV_HI` and `HV_LO` as one complementary output pair. The timer hardware inserts a dead time of 200 ns between the two signals.
 
@@ -94,6 +97,8 @@ The detector follows the flyback pulse. Pin 6 of the flyback carries the pulse a
 U2 compares the detector level with a threshold from RV1, which spans 0 V to 6 V. A level above the threshold sets the latch in U1. The latch blocks the drive, holds `HV_PROTECT` low and lights D1 until the power is removed. R20 and C11 clear the latch at power-on. The latch cannot block the drive during that reset, which lasts 42 ms to 126 ms, and the 250 ms wait of the firmware covers it.
 
 In simulation a trip follows a step of HT from 123 V to 200 V within 0.14 ms, with RV1 at 2.76 V.
+
+The detector reads the pulse and has no reading of the anode voltage. The 2.31 V at HT 123 V stands for 16.3 kV with the assumed turns ratio of the high-voltage winding and for 21.5 kV with the ratio of the HR 7717 catalog.
 
 ## Beam current limit
 
@@ -155,9 +160,9 @@ The winding diagram of the HR 7717 agrees with this board on three points:
 
 - The windings are 1-2, 6-3-5-4 and 10-9-7, as the pin pair inductances on the flyback sheet show. The schematic in the K7000 manual draws them as 1-2, 3-4-6 and 5-7-9-10, and a [forum post](https://forums.arcade-museum.com/threads/k7000-flyback-schematic.391353/) reports the same difference between that schematic and a real part.
 - Pin 6 carries a positive pulse, and pins 4 and 5 carry a negative pulse. Both detectors of this board need the positive pulse on pin 6.
-- The diagram gives 150 Vpp on pin 6, 100 Vpp on pin 5 and 200 Vpp on pin 4. The turns ratios of this board's flyback sheet give 144 and 186 for a pin 5 at 100.
+- The diagram gives 150 Vpp on pin 6, 100 Vpp on pin 5 and 200 Vpp on pin 4. The turns ratios of this board's flyback sheet give 143 and 186 for a pin 5 at 100.
 
-The diagram also shows a positive pulse on pins 9 and 10, of 25 Vpp and 140 Vpp, where the turns ratios give 25 and 134. The winding 10-9-7 therefore has the sense of pin 6. The focus and screen divider returns to pin 7, and pin 8 is the low end of the high-voltage winding.
+The diagram also shows a positive pulse on pins 9 and 10, of 25 Vpp and 140 Vpp, where the turns ratios give 24 and 134. The winding 10-9-7 therefore has the sense of pin 6, and the symbol carries a dot on pin 10. The focus and screen divider returns to pin 7, and pin 8 is the low end of the high-voltage winding.
 
 No source for an original part gives its pin voltages. The comparison above is between this board's measured replacement part and the HR 7717 diagram.
 
@@ -221,18 +226,19 @@ TP6 moves to the connector side of R21. The board outline, the connector and the
 
 ## Limits
 
-- RV1 has no calibrated setting. The detector level at a given high voltage depends on the flyback, and the three flyback models give 1.88 V to 2.31 V at HT 123 V. The threshold is set on the bench with a high-voltage probe.
+- RV1 has no calibrated setting. The detector level at a given high voltage depends on the flyback, and the four flyback models give 1.88 V to 2.32 V at HT 123 V, for a high voltage of 13.8 kV to 21.5 kV. One volt at the detector stands for 6.7 kV to 9.3 kV. The threshold is set on the bench with a high-voltage probe.
+- With JP1 closed and the turns ratio of the HR 7717 catalog, the simulation gives 26.1 kV at HT 150 V and 34.8 kV at HT 200 V. A first start with JP1 closed begins at a low HT voltage, with a high-voltage probe on the anode.
 - A stuck `EHT_PWM` signal costs one on-time of 41 us to 111 us, against 33.4 us in normal operation. The flyback pulse that follows is higher. At HT 123 V the drain reaches 840 V to 1460 V, and the high voltage rises by 4 % to 44 % for that pulse in a model with a 100 pF tube. Above about HT 140 V, a gate with the lowest thresholds lets the drain reach the 1700 V rating of Q12. The datasheet of Q12 gives no avalanche rating.
 - With C24 open, the protection trips after about 15 lines. The drain reaches 1700 V on those lines.
-- The default beam current limit of 1.5 mA is the highest beam current that the simulation covers. It is no rating of a tube or of the flyback. At 1.5 mA and HT 200 V the flyback pulse reaches 1336 V, which is 79 % of the rating of Q12, and the HT current is 215 mA.
+- The default beam current limit of 1.5 mA is the highest beam current that the simulation covers. It is no rating of a tube or of the flyback. At 1.5 mA and HT 200 V the flyback pulse reaches 1354 V, which is 80 % of the rating of Q12, and the HT current is 281 mA.
 - The beam current limit latches. A picture that exceeds it stays blanked until a reset.
-- The flyback models lose 2 % to 40 % of the high voltage at 1.5 mA with JP1 closed. The largest loss is at HT 100 V in the model with winding capacitance.
+- The flyback models lose 2 % to 59 % of the high voltage at 1.5 mA with JP1 closed. The largest loss is at HT 100 V in the model with the turns ratio of the HR 7717 catalog.
 - The firmware expects revision 2.2. On revision 2.1 the comparator releases `HV_PROTECT` within a line, which the firmware can miss, and `BEAM_CURRENT` reads as 3.3 mA.
 - With JP1 closed, Q12 closes on up to twice the HT voltage while the tube charges, because no energy returns from the flyback. This lasts for the start, with and without the ramp. A regulated start closes Q12 on 8 V or less.
 - With a window of 10 us or more, Q1, Q2 and Q12 close at zero volts in simulation. With a 5 us window Q1 closes on 25 V to 32 V.
 - With JP1 closed, the board has no regulation. The flyback pulse follows the HT voltage and the line period. An on-time between 25 us and 40 us gives the same pulse, so the firmware cannot regulate with the on-time.
 - The regulator holds a voltage at the `EHT_VOLTAGE_DIVIDER` pin. The high voltage that belongs to it comes from a measurement with a high-voltage probe.
-- The microcontroller reads `EHT_VOLTAGE_DIVIDER` up to 3.3 V. The flyback model gives 3.9 V at 24.7 kV. A board whose divider reads above 3.3 V at the wanted high voltage needs a lower value for R7.
+- The microcontroller reads `EHT_VOLTAGE_DIVIDER` up to 3.3 V. The flyback models give 3.9 V at 24.7 kV and 3.3 V at 21 kV. A board whose divider reads above 3.3 V at the wanted high voltage needs a lower value for R7.
 - The regulator is slower than the tube. A step in beam current moves the high voltage by the full drop of the flyback first, and the regulator removes the error within 0.3 s. After the beam current falls, the high voltage stays above the target until the tube has discharged.
 - The firmware looks for a closed JP1 at each start of the drive only. Closing JP1 while the half bridge switches shorts HT to ground through Q2 until F1 opens.
 - At HT 200 V the half bridge transistors, rated for 250 V, carry 80 % of their rating.
@@ -247,9 +253,9 @@ TP6 moves to the connector side of R21. The board outline, the connector and the
 The statements in this section are reasoning from the recorded inductances and the K7000 manual. No measurement backs them.
 
 - Pins 4 and 5 are positive while Q12 is on, and pin 6 is positive during the flyback pulse. At the K7000's 123 V supply, the turns ratios give 26 V on pin 4 and 14 V on pin 5 while the supply is across the primary. Those voltages fit the +24 V and +12 V supplies that the K7000 rectifies from these pins. The dots on the symbol follow this reading. Both detectors of revision 2.2 depend on the sense of pin 6. With the opposite sense they would read the on-time voltage, about a fifth of the expected level. The winding diagram of the HR 7717 shows this sense, as [Supported flybacks](#supported-flybacks) describes. A scope on pin 6 at a low HT voltage confirms it for the part in hand before the first run with a tube.
-- The sense of the winding 10-9-7 comes from the HR 7717 diagram alone, and the symbol gives the winding no dot.
-- The HR 7717 catalog page gives 25.2 in a column headed MAT, which reads as an anode voltage of 25.2 kV. The tap voltages of the diagram and the turns ratios of this board put the primary pulse at 880 V to 940 V. The anode voltage would then be 27 to 29 times the pulse. The simulation gives 22 times, from its assumed turns ratio of 28. If the catalog figures hold, the real flyback gives about a quarter more high voltage than the simulation at the same pulse, and 25.2 kV needs a pulse of about 900 V. With JP1 closed that is an HT voltage near 150 V.
+- The sense of the winding 10-9-7, and the dot on pin 10 of the symbol, come from the HR 7717 diagram alone.
+- The HR 7717 catalog page gives 25.2 in a column headed MAT, which reads as an anode voltage of 25.2 kV. The tap voltages of the diagram and the turns ratios of this board put the primary pulse at 880 V to 940 V. The anode voltage would then be 27 to 29 times the pulse. The simulation gives 22 times, from its assumed turns ratio of 28, and 27 to 29 times with a ratio of 34 to 37. One flyback model of the simulation uses 37. If the catalog figures hold, the real flyback gives 20 % to 30 % more high voltage than the assumed ratio at the same pulse, and 25.2 kV needs a pulse of about 900 V. With JP1 closed that is an HT voltage of 145 V to 160 V.
 - The K7000 manual states a B+ of 123 V. Forum posts give 130 V for the 25 inch chassis. The manual gives no anode voltage and no X-ray limit in kilovolts. Its hold-down circuit watches the +12 V supply that pin 5 feeds, and the threshold is a trimmer setting.
 - The K7000 manual calls the +12 V supply flyback pulse derived. The tap voltages fit rectification during the scan, as the first item of this section describes: 14 V on pin 5 during the scan against a pulse of about 85 V.
-- The turns ratio of the high-voltage winding is unknown. The simulation assumes 28.
+- The turns ratio of the high-voltage winding is unknown. The simulation assumes 28, and one model version uses 37.
 - The regulator's gain and limits come from a model of the flyback and tube as a source resistance of 0.4 to 3 megohms, a tube capacitance of 1 to 4 nF and a 300 megohm divider. The values of a real K7000 flyback and tube are unknown. A flyback with a higher source resistance or a larger tube responds more slowly, and the high voltage could then overshoot the target at a start.

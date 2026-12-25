@@ -3,7 +3,7 @@ import re
 import unittest
 
 import hv_bench
-from flyback import coupling
+from flyback import coupling, dotted_pins
 from hv_bench import (Bench, EARLIER_FIRMWARE_ON_TIME, FIRMWARE_ON_TIME, LINE, firmware_constant, firmware_on_time,
                       firmware_start, firmware_start_delay)
 from hv_circuit import parse_value, rating
@@ -15,6 +15,7 @@ VARIANTS = {
     "nominal": {},
     "loose primary": {"primary_leakage": 0.10},
     "winding capacitance": {"hv_capacitance": 1.5e-9},
+    "catalog ratio": {"hv_ratio": 37.0},
 }
 DERATING = 0.8
 GATE_STILL_OFF_V = 1.5
@@ -23,6 +24,9 @@ DRIVER_INPUT_HIGH_V, DRIVER_INPUT_LOW_V = 2.4, 0.8
 COMPARATOR_INPUT_MAX_V = 12.0 - 2.0
 FUSE_A = 0.4
 K7000_SUPPLY_V = 123.0
+HR_7717_TAP_VPP = {4: 200.0, 5: 100.0, 6: 150.0, 9: 25.0, 10: 140.0}
+HR_7717_RISING_ENDS = {6, 10}
+HR_7717_ANODE_V = 25200.0
 R0805_W, R0805_V = 0.125, 150.0
 SENSE_OHMS = 0.01
 
@@ -74,6 +78,40 @@ class FlybackTests(unittest.TestCase):
     def test_taps_4_and_5_fit_the_k7000_scan_rectified_supplies(self):
         self.assertTrue(24.0 < self.flyback.ratio[4] * K7000_SUPPLY_V < 28.0)
         self.assertTrue(12.0 < self.flyback.ratio[5] * K7000_SUPPLY_V < 15.5)
+
+    def turns(self, pin):
+        common = 3 if pin in (4, 5, 6) else 7
+        return (self.measured[tuple(sorted((common, pin)))] / self.measured[(1, 2)]) ** 0.5
+
+    def test_taps_fit_the_hr_7717_diagram(self):
+        for pin, volts in HR_7717_TAP_VPP.items():
+            with self.subTest(pin):
+                by_turns = self.turns(pin) / self.turns(5) * HR_7717_TAP_VPP[5]
+                self.assertAlmostEqual(by_turns / volts, 1.0, delta=0.1)
+
+    def anode_volts_at_the_hr_7717_tap_voltages(self, variant):
+        b = bench(variant)
+        t = b.run(ht=K7000_SUPPLY_V, cycles=70)
+        return [t.mean(b.anode) / t.high(b.drain) * HR_7717_TAP_VPP[pin] / self.turns(pin) for pin in (4, 5, 6)]
+
+    def test_catalog_ratio_gives_the_hr_7717_anode_voltage_or_more(self):
+        volts = self.anode_volts_at_the_hr_7717_tap_voltages("catalog ratio")
+        self.assertAlmostEqual(min(volts) / HR_7717_ANODE_V, 1.0, delta=0.03)
+        self.assertLess(max(volts), 1.2 * HR_7717_ANODE_V)
+
+    def test_assumed_ratio_gives_less_than_the_hr_7717_anode_voltage(self):
+        self.assertLess(max(self.anode_volts_at_the_hr_7717_tap_voltages("nominal")), 0.92 * HR_7717_ANODE_V)
+
+    def test_symbol_dots_mark_the_ends_that_rise_in_the_flyback_pulse(self):
+        folder = os.path.dirname(hv_bench.SCHEMATIC)
+        rising = {pin for pin in HR_7717_RISING_ENDS if self.flyback.ratio[pin] < 0}
+        self.assertEqual(rising, HR_7717_RISING_ENDS)
+        self.assertGreater(self.flyback.ratio[4], 0)
+        for name in ("td-hv.kicad_sym", "flyback.kicad_sch"):
+            with self.subTest(name), open(os.path.join(folder, name), encoding="utf-8") as f:
+                dotted, anode_ends = dotted_pins(f.read())
+                self.assertEqual(dotted, {1} | HR_7717_RISING_ENDS)
+                self.assertEqual(anode_ends, 1)
 
     def test_symbol_has_a_pin_for_every_pad(self):
         footprint = os.path.join(os.path.dirname(hv_bench.SCHEMATIC), "td-hv.pretty", "053X0528-001.kicad_mod")

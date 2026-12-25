@@ -20,7 +20,7 @@ Run every test from the repository root:
 python -m unittest discover -s td-hv/sim -v
 ```
 
-The 58 tests take about 8 minutes.
+The 62 tests take about 9 minutes.
 
 Set `TD_HV_SCHEMATIC` to the path of another `td-hv.kicad_sch` to run the tests on a different revision.
 
@@ -38,7 +38,7 @@ Set `TD_HV_SCHEMATIC` to the path of another `td-hv.kicad_sch` to run the tests 
 
 | Group | Checks |
 | --- | --- |
-| `FlybackTests` | The inductance note covers every winding. The pair measurements give the winding sense. The tap voltages fit the K7000's supplies. The symbol has a pin for every footprint pad. |
+| `FlybackTests` | The inductance note covers every winding. The pair measurements give the winding sense. The tap voltages fit the K7000's supplies and the winding diagram of the HR 7717. The dots of the symbol, in the library and in the schematic, sit on pins 1, 6 and 10 and on the anode end. The model with the catalog turns ratio gives the anode voltage of the HR 7717 catalog. The symbol has a pin for every footprint pad. |
 | `LayoutTests` | KiCad's design rule check: the layout has the parts and nets of the schematic, every connection is routed, and no rule is broken. |
 | `DriveTests` | Flyback pulse against the voltage ratings of Q12, C24, C5 and R41. Turn-on at zero volts. Pulse width, switch current, gate drive levels and fuse current. The behavior with no drive signal and with JP1 open. The end of a stuck drive signal, the length of its last on-time across the thresholds of U1, and the pulse that follows. |
 | `StartTests` | The start sequence of the firmware against the overshoot of the flyback pulse, and a start at the full on-time for comparison. |
@@ -101,11 +101,11 @@ Figures for revision 2.2 with JP1 closed, a 15.734 kHz line rate, the firmware o
 
 | Quantity | Value |
 | --- | --- |
-| Pulse peak over supply voltage, across the three flyback models | 5.0 to 6.0 |
+| Pulse peak over supply voltage, across the four flyback models | 5.0 to 6.0 |
 | Pulse width | 16 to 19 us |
 | Pulse peak at 123 V with an on-time of 25, 33.4 and 40 us | 741, 733 and 732 V |
 | Pulse peak at 123 V with C24 at 2700 pF | 1008 V, with the detector level 43 % higher |
-| Detector level at 123 V, across the three flyback models | 1.88 to 2.31 V |
+| Detector level at 123 V, across the four flyback models | 1.88 to 2.32 V |
 | HT current with a 0.5 mA beam | 65 to 78 mA |
 | `BEAM_CURRENT` with a beam of 0, 0.5 and 1.5 mA | 3.22, 2.71 and 1.72 V |
 | Trip after HT steps from 123 V to 200 V, with the threshold at 2.76 V | 0.14 ms |
@@ -147,12 +147,26 @@ A beam of 1.5 mA, the default limit of the firmware, with JP1 closed:
 
 | Quantity | HT 100 V | HT 123 V | HT 200 V |
 | --- | --- | --- | --- |
-| Reading of the firmware, across the three flyback models | 1.53 to 1.54 mA | 1.54 to 1.56 mA | 1.57 to 1.59 mA |
+| Reading of the firmware, across the four flyback models | 1.53 to 1.54 mA | 1.54 to 1.60 mA | 1.57 to 1.62 mA |
 | Reading with no beam, nominal model | 0.05 mA | 0.06 mA | 0.09 mA |
-| HT current, across the models | 105 to 185 mA | 133 to 199 mA | 171 to 215 mA |
-| Flyback pulse peak, across the models | 395 to 725 V | 552 to 869 V | 1115 to 1336 V |
-| High voltage against the value with no beam, across the models | 60 % to 96 % | 75 % to 96 % | 93 % to 98 % |
+| HT current, across the models | 105 to 185 mA | 133 to 232 mA | 171 to 281 mA |
+| Flyback pulse peak, across the models | 395 to 725 V | 552 to 869 V | 1115 to 1354 V |
+| High voltage against the value with no beam, across the models | 41 % to 96 % | 75 % to 96 % | 93 % to 98 % |
 | Voltage across Q12 when it closes, highest of the models | 7 V | 16 V | 0 V |
+
+The turns ratio of the HR 7717 catalog against the assumed one, with no beam:
+
+| Quantity | Assumed ratio of 28 | Catalog ratio of 37 |
+| --- | --- | --- |
+| High voltage with JP1 closed at HT 100, 123, 150 and 200 V | 13.3, 16.3, 19.9 and 26.5 kV | 17.5, 21.5, 26.1 and 34.8 kV |
+| High voltage at HT 200 V with a window of 10, 20, 30, 40 and 44.1 us | 5.8, 11.4, 17.0, 22.5 and 24.7 kV | 7.7, 15.0, 22.3, 29.6 and 32.5 kV |
+| Flyback pulse with JP1 closed at HT 123 V and 200 V | 738 V and 1198 V | 743 V and 1205 V |
+| Detector level at U2 with JP1 closed at HT 123 V and 200 V | 2.31 V and 3.83 V | 2.32 V and 3.85 V |
+| `EHT_VOLTAGE_DIVIDER` with JP1 closed at HT 123 V and 200 V | 2.55 V and 4.14 V | 3.36 V and 5.45 V |
+| High voltage at 1.5 mA against no beam, JP1 closed, at HT 123 V | 93 % | 82 % |
+| HT current at 1.5 mA, JP1 closed, at HT 200 V | 214 mA | 281 mA |
+
+The pulse and the detector level do not depend on the turns ratio, so the detector level at a given high voltage does: 2.3 V stands for 16.3 kV with the assumed ratio and for 21.5 kV with the catalog ratio.
 
 Line rates, at HT 123 V with the nominal flyback model:
 
@@ -189,7 +203,8 @@ During a start with JP1 closed the switch closes on up to 402 V at HT 200 V, twi
 
 The items in this section are estimates. No datasheet or measurement backs them.
 
-- The high-voltage winding has 28 times the turns of the primary, a leakage inductance of 10 %, and a resistance of 300 ohms. The anode voltage in the simulation scales with this ratio, and no test checks it.
+- The high-voltage winding has 28 times the turns of the primary, a leakage inductance of 10 %, and a resistance of 300 ohms. The anode voltage in the simulation scales with this ratio.
+- One model version uses a turns ratio of 37. The HR 7717 catalog gives 25.2 kV, and its winding diagram gives 100, 200 and 150 Vpp on pins 5, 4 and 6. Those three tap voltages put the flyback pulse at 877 V, 943 V and 915 V, and the ratio that gives 25.2 kV at those pulses is 37, 34 and 35. The model takes the highest, which gives the most high voltage. The catalog does not state the conditions of its figures.
 - The primary has a leakage inductance of 2 % and a resistance of 1.5 ohms. One model version uses 10 %.
 - The capacitance of the high-voltage winding is zero in the nominal model. One model version places 1.5 nF across the winding, as seen from the primary.
 - The focus and screen divider is 300 megohms.
