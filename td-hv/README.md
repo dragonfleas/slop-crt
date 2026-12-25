@@ -138,7 +138,28 @@ The pin functions in the K7000 come from the schematic in the [K7000 service man
 
 The inductances of pin pairs on the flyback sheet give the sense of the windings. Pins 4 and 5 are wound in the same sense from pin 3, and pin 6 in the opposite sense. Pins 9 and 10 share a sense from pin 7. The symbol draws both windings in that order.
 
-Zenith-built K7000 chassis take a different flyback, which this board does not cover.
+## Supported flybacks
+
+The board is drawn for the flyback of the Wells-built K7000 and for the parts that replace it.
+
+| Part | Kind | Notes |
+| --- | --- | --- |
+| 053X0528-001 | Wells-Gardner part number | T1 in the parts list of the [K7000 service manual](https://archive.org/details/wells-gardner-k7000-service-manual), which covers the 9K7700, 13K7800, 19K7600 and 19K7900 series. A supplier listing, quoted in a [forum thread](https://forums.arcade-museum.com/threads/flyback-not-the-same.476879/), names the same part for the K70xx, K76xx and K79xx (19 inch), K71xx (25 inch), K77xx (9 inch) and K78xx (13 inch) series. |
+| TLF09-04 | Marking on some original parts | Named by a [supplier listing](https://www.arcadepartsandrepair.com/store/monitors/monitor-flybacks/053x0528-001-wells-gardner-k7000-series-flyback/) as the part its replacement stands in for. |
+| HR 7717 | Replacement by HR Diemen | The [catalog page](https://web.archive.org/web/20260103140238/https://www.hrdiemen.com/reparation/flyback/model/7717) lists it for the Wells-Gardner K 7000, and the [winding diagram](https://web.archive.org/web/20260103135048/https://www.hrdiemen.com/reparation/flyback/scheme/7717) gives the pins. |
+| Replacements sold as 053X0528-001 | Replacement | On sale at [Arcade Parts and Repair](https://www.arcadepartsandrepair.com/store/monitors/monitor-flybacks/053x0528-001-wells-gardner-k7000-series-flyback/) on 2026-12-25. That supplier has not tested the part in the medium-resolution K7000 chassis. |
+
+The K7000A chassis, which Zenith built, takes a different flyback: Wells-Gardner 053X0605-001, Zenith 95-4149 and A-15945. Forum posts report that the 053X0528-001 fits that chassis neither mechanically nor electrically, and that no replacement is made ([part numbers](https://forum.arcadecontrols.com/index.php/topic,156848.0.html), [description](https://forum.arcadecontrols.com/index.php/topic,32784.0.html)). This board does not cover it.
+
+The winding diagram of the HR 7717 agrees with this board on three points:
+
+- The windings are 1-2, 6-3-5-4 and 10-9-7, as the pin pair inductances on the flyback sheet show. The schematic in the K7000 manual draws them as 1-2, 3-4-6 and 5-7-9-10, and a [forum post](https://forums.arcade-museum.com/threads/k7000-flyback-schematic.391353/) reports the same difference between that schematic and a real part.
+- Pin 6 carries a positive pulse, and pins 4 and 5 carry a negative pulse. Both detectors of this board need the positive pulse on pin 6.
+- The diagram gives 150 Vpp on pin 6, 100 Vpp on pin 5 and 200 Vpp on pin 4. The turns ratios of this board's flyback sheet give 144 and 186 for a pin 5 at 100.
+
+The diagram also shows a positive pulse on pins 9 and 10, of 25 Vpp and 140 Vpp, where the turns ratios give 25 and 134. The winding 10-9-7 therefore has the sense of pin 6. The focus and screen divider returns to pin 7, and pin 8 is the low end of the high-voltage winding.
+
+No source for an original part gives its pin voltages. The comparison above is between this board's measured replacement part and the HR 7717 diagram.
 
 ## Connector
 
@@ -225,7 +246,10 @@ TP6 moves to the connector side of R21. The board outline, the connector and the
 
 The statements in this section are reasoning from the recorded inductances and the K7000 manual. No measurement backs them.
 
-- Pins 4 and 5 are positive while Q12 is on, and pin 6 is positive during the flyback pulse. At the K7000's 123 V supply, the turns ratios give 26 V on pin 4 and 14 V on pin 5 while the supply is across the primary. Those voltages fit the +24 V and +12 V supplies that the K7000 rectifies from these pins. The dots on the symbol follow this reading. Both detectors of revision 2.2 depend on the sense of pin 6. With the opposite sense they would read the on-time voltage, about a fifth of the expected level. A scope on pin 6 at a low HT voltage settles this before the first run with a tube.
-- The sense of the winding 10-9-7 relative to the primary is unknown, and the symbol gives it no dot.
+- Pins 4 and 5 are positive while Q12 is on, and pin 6 is positive during the flyback pulse. At the K7000's 123 V supply, the turns ratios give 26 V on pin 4 and 14 V on pin 5 while the supply is across the primary. Those voltages fit the +24 V and +12 V supplies that the K7000 rectifies from these pins. The dots on the symbol follow this reading. Both detectors of revision 2.2 depend on the sense of pin 6. With the opposite sense they would read the on-time voltage, about a fifth of the expected level. The winding diagram of the HR 7717 shows this sense, as [Supported flybacks](#supported-flybacks) describes. A scope on pin 6 at a low HT voltage confirms it for the part in hand before the first run with a tube.
+- The sense of the winding 10-9-7 comes from the HR 7717 diagram alone, and the symbol gives the winding no dot.
+- The HR 7717 catalog page gives 25.2 in a column headed MAT, which reads as an anode voltage of 25.2 kV. The tap voltages of the diagram and the turns ratios of this board put the primary pulse at 880 V to 940 V. The anode voltage would then be 27 to 29 times the pulse. The simulation gives 22 times, from its assumed turns ratio of 28. If the catalog figures hold, the real flyback gives about a quarter more high voltage than the simulation at the same pulse, and 25.2 kV needs a pulse of about 900 V. With JP1 closed that is an HT voltage near 150 V.
+- The K7000 manual states a B+ of 123 V. Forum posts give 130 V for the 25 inch chassis. The manual gives no anode voltage and no X-ray limit in kilovolts. Its hold-down circuit watches the +12 V supply that pin 5 feeds, and the threshold is a trimmer setting.
+- The K7000 manual calls the +12 V supply flyback pulse derived. The tap voltages fit rectification during the scan, as the first item of this section describes: 14 V on pin 5 during the scan against a pulse of about 85 V.
 - The turns ratio of the high-voltage winding is unknown. The simulation assumes 28.
 - The regulator's gain and limits come from a model of the flyback and tube as a source resistance of 0.4 to 3 megohms, a tube capacitance of 1 to 4 nF and a 300 megohm divider. The values of a real K7000 flyback and tube are unknown. A flyback with a higher source resistance or a larger tube responds more slowly, and the high voltage could then overshoot the target at a start.

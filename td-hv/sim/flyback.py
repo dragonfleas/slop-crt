@@ -12,7 +12,7 @@ ASSUMED = {
     "hv_capacitance": 0.0,
     "bleeder_ohms": 300e6,
     "core_loss_ohms": 1e6,
-    "heater_sense": 1,
+    "heater_sense": -1,
 }
 
 
