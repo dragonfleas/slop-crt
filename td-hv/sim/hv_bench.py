@@ -14,7 +14,8 @@ from hv_circuit import Circuit                    # noqa: E402
 SCHEMATIC = os.environ.get("TD_HV_SCHEMATIC") or os.path.join(HERE, "..", "td-hv.kicad_sch")
 
 LINE = 63.556e-6
-FIRMWARE_TIMING = os.path.join(HERE, "..", "..", "td-deflect", "td-deflect-core", "src", "eht.rs")
+FIRMWARE_SOURCE = os.path.join(HERE, "..", "..", "td-deflect", "td-deflect-core", "src")
+FIRMWARE_FILES = ("eht.rs", "bridge.rs")
 EARLIER_FIRMWARE_ON_TIME = 5483 / 170e6
 EDGE = 30e-9
 FAST_RESET = "1nF"
@@ -25,16 +26,35 @@ J1 = {"12v": 1, "ht": 3, "pwm": 5, "hv_hi": 6, "hv_lo": 7, "protect": 8, "tertia
 _cache = {}
 
 
-def firmware_constant(name):
+def firmware_text():
     if "firmware" not in _cache:
-        with open(FIRMWARE_TIMING, encoding="utf-8") as f:
-            _cache["firmware"] = f.read()
-    return int(re.search(r"const %s: \w+ = ([\d_]+);" % name, _cache["firmware"]).group(1).replace("_", ""))
+        text = ""
+        for source in FIRMWARE_FILES:
+            with open(os.path.join(FIRMWARE_SOURCE, source), encoding="utf-8") as f:
+                text += f.read()
+        _cache["firmware"] = text
+    return _cache["firmware"]
+
+
+def firmware_constant(name):
+    return int(re.search(r"const %s: u\d+ = ([\d_]+);" % name, firmware_text()).group(1).replace("_", ""))
+
+
+def firmware_float(name):
+    return float(re.search(r"const %s: f32 = ([\d_.]+);" % name, firmware_text()).group(1).replace("_", ""))
 
 
 def firmware_timing():
     return (firmware_constant("RETRACE_ALLOWANCE_NS") * 1e-9,
             firmware_constant("ON_TIME_NUMERATOR") / firmware_constant("ON_TIME_DENOMINATOR"))
+
+
+def firmware_bridge_timing():
+    return {"lead": firmware_constant("LEAD_NS") * 1e-9, "dead": firmware_constant("DEAD_NS") * 1e-9}
+
+
+def firmware_charge_limit(period):
+    return period - firmware_constant("RETRACE_ALLOWANCE_NS") * 1e-9 - firmware_constant("LEAD_NS") * 1e-9
 
 
 def firmware_start_delay():
@@ -54,6 +74,41 @@ def firmware_on_time(period):
 
 
 FIRMWARE_ON_TIME = firmware_on_time(LINE)
+
+
+def half_bridge_drive(charge, lines, period=LINE, on_time=None, lead=None, dead=None):
+    timing = firmware_bridge_timing()
+    lead = timing["lead"] if lead is None else lead
+    dead = timing["dead"] if dead is None else dead
+    if on_time is None:
+        on_time = firmware_on_time(period)
+    charges = [charge] * (lines + 1) if isinstance(charge, (int, float)) else list(charge)
+    charges += [charges[-1]] * (lines + 1 - len(charges))
+    high, low, low_from = [], [], None
+    for line in range(lines + 1):
+        off = line * period + on_time - lead
+        if charges[line] > 0:
+            on = off - charges[line]
+            if low_from is not None:
+                low.append((low_from, on - dead))
+            high.append((on, off))
+            low_from = off + dead
+        elif low_from is None:
+            low_from = 0.0
+    low.append((low_from, (lines + 2) * period))
+
+    def source(windows):
+        points = ["0 0"]
+        for start, stop in windows:
+            if stop <= 0:
+                continue
+            if start <= 0:
+                points = ["0 3.3"]
+            else:
+                points.append("%.9g 0 %.9g 3.3" % (start, start + EDGE))
+            points.append("%.9g 3.3 %.9g 0" % (stop, stop + EDGE))
+        return "PWL(%s)" % " ".join(points)
+    return source(high), source(low)
 
 
 def netlist():
@@ -116,6 +171,10 @@ class Bench:
         self.gate = c.pin("Q12", 1)
         self.primary_top = c.pin("L1", 2)
         self.tap = {n: c.pin("L1", n) for n in range(1, 11)}
+        self.bridge_node = c.pin("Q2", 5)
+        self.bootstrap = c.pin("U4", 8)
+        self.high_gate = c.pin("Q1", 4)
+        self.low_gate = c.pin("Q2", 4)
         self.anode = "tb_anode"
         self.threshold = c.pin("U2", 3)
         self.detector = c.pin("U2", 2)
@@ -174,6 +233,10 @@ class Bench:
         lines.append(".options method=gear reltol=1e-3 abstol=1e-9 vntol=1e-4")
         return lines
 
+    def regulated(self, charge, cycles=70, **arguments):
+        high, low = half_bridge_drive(charge, cycles, arguments.get("period", LINE), arguments.get("on_time"))
+        return self.run(jumper_closed=False, hv_hi=high, hv_lo=low, cycles=cycles, **arguments)
+
     def run(self, ht=123.0, period=LINE, on_time=None, pwm="pulse", hv_hi=0.0, hv_lo=0.0, beam=0.0,
             tube_farads=100e-12, cycles=45, keep=3, ht_step=None, stick_at=None, extra_vectors=(), step=50e-9,
             full_reset=False, on_times=None, **board):
@@ -192,7 +255,7 @@ class Bench:
         start = (cycles - keep) * period
         c = self.circuit
         vectors = ["time", self.drain, self.gate, self.primary_top, self.anode, self.threshold, self.detector,
-                   "i(vtbht)"] + sorted(set(self.j1.values()) | set(self.tap.values()) - {"0"}) + list(extra_vectors)
+                   self.bridge_node, self.bootstrap, self.high_gate, self.low_gate, "i(vtbht)"] + sorted(set(self.j1.values()) | set(self.tap.values()) - {"0"}) + list(extra_vectors)
         vectors = list(dict.fromkeys(v for v in vectors if v != "0"))
         deck = c.deck("td-hv", self.source_lines(ht, period, on_time, pwm, hv_hi, hv_lo, beam, tube_farads, ht_step, stick_at,
                                                  on_times),

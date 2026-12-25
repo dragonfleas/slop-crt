@@ -109,7 +109,7 @@ impl Default for Drive {
 
 const _: () = assert!(START_DELAY_NS <= NS_PER_SECOND && START_RAMP_NS <= NS_PER_SECOND);
 
-const fn ticks(nanoseconds: u64, clock_hz: u32) -> u64 {
+pub(crate) const fn ticks(nanoseconds: u64, clock_hz: u32) -> u64 {
     (nanoseconds as u128 * clock_hz as u128 / NS_PER_SECOND as u128) as u64
 }
 

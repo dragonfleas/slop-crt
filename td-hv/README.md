@@ -33,7 +33,59 @@ U1 is a 74HC132 with Schmitt inputs. Gates D and C pass the drive while `HV_PROT
 
 ## Primary supply
 
-HT arrives from td-deflect through the fuse F1 (400 mA). A half bridge (Q1, Q2 and the driver U4) sits between HT and pin 2 of the flyback, under the control of `HV_HI` and `HV_LO`. The firmware leaves both signals low, which keeps both transistors off. JP1 bypasses the half bridge. The board makes high voltage only with JP1 closed.
+HT arrives from td-deflect through the fuse F1 (400 mA). A half bridge (Q1, Q2 and the driver U4) sits between HT and pin 2 of the flyback, under the control of `HV_HI` and `HV_LO`. JP1 bypasses the half bridge.
+
+- With JP1 closed, pin 2 sits at HT and the high voltage follows the HT voltage and the line period.
+- With JP1 open, the firmware regulates the high voltage through the half bridge.
+
+## Regulation
+
+The half bridge has no inductor and no filter capacitor behind it, so it cannot make a lower supply voltage for the flyback. The firmware uses it as a switch on the primary instead.
+
+Once per line, Q1 connects pin 2 to HT for a window. The window ends 0.5 us before Q12 turns off. For the rest of the line, which includes the flyback pulse, Q2 holds pin 2 at ground. Between the windows the primary current circulates through Q2 and Q12 and keeps its value. The current at the end of the window sets the flyback pulse, so the high voltage is proportional to the length of the window.
+
+![Simulated waveforms of the half bridge, Q12 and the flyback over two lines with a 35 us window](images/regulation-waveforms.png)
+
+The figure shows a simulation with a 35 us window at HT 200 V. After the flyback pulse the current is negative and flows through Q2 and the body diode of Q12 until the next window starts.
+
+| Window at HT 200 V | 10 us | 20 us | 30 us | 40 us | 44.1 us | JP1 closed |
+| --- | --- | --- | --- | --- | --- | --- |
+| High voltage in simulation | 5.8 kV | 11.4 kV | 17.0 kV | 22.5 kV | 24.7 kV | 26.5 kV |
+
+The longest window is the line period less the 19 us that the firmware allows for the flyback pulse and the 0.5 us lead. That is 44.1 us at 15.734 kHz, and it gives 93 % of the voltage of a closed JP1. Regulation therefore needs an HT voltage above the one that suits the tube with JP1 closed: about 10 % for the window limit, plus the drop of the flyback under beam load.
+
+Timer 15 of the microcontroller drives `HV_HI` and `HV_LO` as one complementary output pair. The timer hardware inserts a dead time of 200 ns between the two signals.
+
+`EHT_VOLTAGE_DIVIDER` is the feedback. Under beam load it falls in proportion to the anode voltage. `EHT_TERTIARY_WINDING` rises under the same load, by 6 % at 1.5 mA in simulation while the anode falls by 3 %, so it cannot serve as feedback.
+
+The target is `hv_target_volts` in the tube configuration, in volts at the `EHT_VOLTAGE_DIVIDER` pin. The desktop app has a field for it. The default of zero turns regulation off.
+
+The regulator has five states, and the desktop app shows the state, the window and the divider voltage:
+
+| State | Half bridge | Meaning |
+| --- | --- | --- |
+| Off | Both transistors off | No target is set, or the drive is waiting or tripped. |
+| Probing | Both transistors off | The drive ramps up and then runs for 100 ms while the firmware checks that no high voltage appears. |
+| Bypassed | Both transistors off | High voltage appeared during the probe, which means JP1 is closed. The board runs without regulation until the drive starts again. |
+| Regulating | Switching | The window follows the divider voltage. |
+| Failed | Both transistors off | The window reached half its limit and the divider voltage stayed below a quarter of the target. The bridge stays off until the drive starts again. |
+
+The probe exists because Q2 would short HT to ground through a closed JP1. With JP1 open and the bridge off, the board makes no high voltage: the winding signal reads 0.00 V and the divider reads 0.03 V in simulation. With JP1 closed, the winding signal reads 0.81 V at HT 100 V and more at a higher supply. The firmware treats a winding signal above 0.2 V, or a divider voltage above a quarter of the target, as a closed jumper.
+
+While regulating, the firmware changes the window once per line by 20 times the relative error per second, as a share of the longest window. Two limits apply:
+
+- The window grows by its full range in 0.5 s at most. This is the start ramp of a regulated board.
+- An anode voltage above the target counts as an error of 1 % at most. A tube without beam current discharges only through the focus and screen divider, which takes about a second, and a window that followed the full error down would be too short when the beam returns.
+
+A trip of `HV_PROTECT` turns the half bridge off together with the drive. A firmware panic releases both signals, and R10 and R11 (10k) pull them low.
+
+The steps to set the target, which this fork has not run on hardware:
+
+1. Close JP1 and leave the target at zero.
+2. Set HT so that a high-voltage probe on the anode reads the voltage the tube needs.
+3. Read the divider voltage in the desktop app.
+4. Remove the power, open JP1 and raise HT by 15 % or more.
+5. Enter the divider voltage as the target.
 
 ## Protection
 
@@ -49,7 +101,7 @@ In simulation a trip follows a step of HT from 123 V to 200 V within 0.14 ms, wi
 - `BEAM_CURRENT` is the voltage on pin 8, the low end of the high-voltage winding. The beam current flows from +3.3 V through R8 (1k) into pin 8, so the signal is 3.3 V minus 1 V per mA. C6 filters it, D6 keeps it above ground, and R21 (10k) limits the current into the microcontroller pin. The current of the focus and screen divider also flows through R8. The signal reads 3.2 V with no beam, 2.71 V at 0.5 mA and 1.72 V at 1.5 mA in simulation. The firmware reports its mean over each field in the stats, and the desktop app shows it.
 - `EHT_FLYBACK_VOLTAGE` is the drain voltage of Q12 divided by 1001.
 - `EHT_FLYBACK_CURRENT` is the voltage across R36 (10 milliohms) in the source of Q12.
-- `EHT_VOLTAGE_DIVIDER` is the voltage across R7 (47k), which carries the current of the focus and screen divider.
+- `EHT_VOLTAGE_DIVIDER` is the voltage across R7 (47k), which carries the current of the focus and screen divider. It is the feedback of the regulator.
 
 ## Flyback
 
@@ -82,8 +134,8 @@ J1 connects to J9 of td-deflect with a straight cable.
 | 2, 4 | Ground | | |
 | 3 | HT | In | |
 | 5 | `EHT_PWM` | In | 3.3 V logic, high turns Q12 on |
-| 6 | `HV_HI` | In | 3.3 V logic, high turns Q1 on |
-| 7 | `HV_LO` | In | 3.3 V logic, high turns Q2 on |
+| 6 | `HV_HI` | In | 3.3 V logic, high turns Q1 on. Timer 15 channel 1 |
+| 7 | `HV_LO` | In | 3.3 V logic, high turns Q2 on. Timer 15 channel 1, complementary output |
 | 8 | `HV_PROTECT` | Out | Low from a trip until the power is removed |
 | 9 | `EHT_TERTIARY_WINDING` | Out | Flyback pulse on pin 6, 1.01 V at HT 123 V |
 | 10 | `EHT_FLYBACK_VOLTAGE` | Out | Drain voltage divided by 1001 |
@@ -137,8 +189,13 @@ TP6 moves to the connector side of R21. The board outline, the connector and the
 - With C24 open, the protection trips after about 15 lines. The drain reaches 1700 V on those lines.
 - The firmware reports the beam current and takes no action on it.
 - The firmware expects revision 2.2. On revision 2.1 the comparator releases `HV_PROTECT` within a line, which the firmware can miss, and `BEAM_CURRENT` reads as 3.3 mA.
-- While the tube charges, no energy returns from the flyback, and Q12 closes on up to twice the HT voltage. This lasts for the start, with and without the ramp.
-- The board has no regulation. The flyback pulse follows the HT voltage and the line period. An on-time between 25 us and 40 us gives the same pulse, so the firmware cannot regulate with the on-time.
+- With JP1 closed, Q12 closes on up to twice the HT voltage while the tube charges, because no energy returns from the flyback. This lasts for the start, with and without the ramp. A regulated start closes Q12 at zero volts.
+- With JP1 closed, the board has no regulation. The flyback pulse follows the HT voltage and the line period. An on-time between 25 us and 40 us gives the same pulse, so the firmware cannot regulate with the on-time.
+- The regulator holds a voltage at the `EHT_VOLTAGE_DIVIDER` pin. The high voltage that belongs to it comes from a measurement with a high-voltage probe.
+- The microcontroller reads `EHT_VOLTAGE_DIVIDER` up to 3.3 V. The flyback model gives 3.9 V at 24.7 kV. A board whose divider reads above 3.3 V at the wanted high voltage needs a lower value for R7.
+- The regulator is slower than the tube. A step in beam current moves the high voltage by the full drop of the flyback first, and the regulator removes the error within 0.3 s. After the beam current falls, the high voltage stays above the target until the tube has discharged.
+- The firmware looks for a closed JP1 at each start of the drive only. Closing JP1 while the half bridge switches shorts HT to ground through Q2 until F1 opens.
+- At HT 200 V the half bridge transistors, rated for 250 V, carry 80 % of their rating.
 - The pulse shrinks as the line rate rises: 6.0 times the supply at 15.7 kHz, 3.6 times at 24 kHz and 2.3 times at 31.5 kHz in the nominal flyback model. The high voltage falls with it unless HT rises.
 - Q12 turns on at zero volts up to 24 kHz in every flyback model. At 31.5 kHz the pulse takes half the line period. The nominal model still turns on near zero volts there, and the model with winding capacitance turns on with 120 V across Q12. At 38 kHz the nominal model turns on with 150 V.
 - The firmware accepts line rates from 15.5 kHz to 16 kHz only.
@@ -152,3 +209,4 @@ The statements in this section are reasoning from the recorded inductances and t
 - Pins 4 and 5 are positive while Q12 is on, and pin 6 is positive during the flyback pulse. At the K7000's 123 V supply, the turns ratios give 26 V on pin 4 and 14 V on pin 5 while the supply is across the primary. Those voltages fit the +24 V and +12 V supplies that the K7000 rectifies from these pins. The dots on the symbol follow this reading. Both detectors of revision 2.2 depend on the sense of pin 6. With the opposite sense they would read the on-time voltage, about a fifth of the expected level. A scope on pin 6 at a low HT voltage settles this before the first run with a tube.
 - The sense of the winding 10-9-7 relative to the primary is unknown, and the symbol gives it no dot.
 - The turns ratio of the high-voltage winding is unknown. The simulation assumes 28.
+- The regulator's gain and limits come from a model of the flyback and tube as a source resistance of 0.4 to 3 megohms, a tube capacitance of 1 to 4 nF and a 300 megohm divider. The values of a real K7000 flyback and tube are unknown. A flyback with a higher source resistance or a larger tube responds more slowly, and the high voltage could then overshoot the target at a start.

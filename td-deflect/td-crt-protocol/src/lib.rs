@@ -12,6 +12,16 @@ pub enum HvDrive {
     Tripped,
 }
 
+#[derive(Default, Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum HvBridge {
+    #[default]
+    Off,
+    Probing,
+    Bypassed,
+    Regulating,
+    Failed,
+}
+
 /// Debug stats
 #[derive(Default, Clone, Serialize, Deserialize)]
 pub struct CRTStats {
@@ -30,6 +40,12 @@ pub struct CRTStats {
     pub hv_drive: HvDrive,
     #[serde(default)]
     pub beam_current_ma: f32,
+    #[serde(default)]
+    pub hv_bridge: HvBridge,
+    #[serde(default)]
+    pub hv_divider_volts: f32,
+    #[serde(default)]
+    pub hv_charge_us: f32,
     pub vertical_class_d_current_per_scanline: Vec<f32, 512>,
     pub vertical_target_current_per_scanline: Vec<f32, 512>,
 }
@@ -47,6 +63,8 @@ pub struct CRTConfig {
     pub s_cap: u8,
     #[serde(default)]
     pub h_pincushion: f32,
+    #[serde(default)]
+    pub hv_target_volts: f32,
 }
 
 /// Configuration for a particular input

@@ -1,4 +1,6 @@
+use core::convert::TryFrom;
 use stm32g4::stm32g474::*;
+use td_deflect_core::bridge;
 use td_deflect_core::eht;
 
 use crate::app::AHB_CLOCK;
@@ -11,6 +13,9 @@ pub struct HOTDriver {
     pub tp: TIM1, // horizontal supply buck converter PWM
     thv: TIM4, // hv timer
     hv_drive: eht::Drive,
+    tbridge: TIM15,
+    hv_regulator: bridge::Regulator,
+    hv_charge_ticks: u32,
     pub duty_setpoint: f32,
     current_duty: f32,
     h_pin_period: u16,
@@ -19,7 +24,7 @@ pub struct HOTDriver {
 }
 
 impl HOTDriver {
-    pub fn new(tp: TIM1, thv: TIM4) -> HOTDriver {
+    pub fn new(tp: TIM1, thv: TIM4, tbridge: TIM15) -> HOTDriver {
         // TODO: check TP / THV register size
         // configuration for width
         tp.ccmr1_output().write(|w| { unsafe { w.oc1m().bits(0b110) } }); // PWM1
@@ -45,11 +50,21 @@ impl HOTDriver {
         thv.ccr1().write(|w| { unsafe { w.ccr().bits(0) } });
         thv.arr().write(|w| { unsafe { w.arr().bits(h_pin_period.into()) } });
         thv.cr1().write(|w| { w.cen().set_bit() });
+
+        tbridge.ccmr1_output().write(|w| { unsafe { w.oc1m().bits(0b110) } });
+        tbridge.ccr1().write(|w| { unsafe { w.ccr().bits(0) } });
+        tbridge.arr().write(|w| { unsafe { w.arr().bits(h_pin_period.into()) } });
+        tbridge.bdtr().write(|w| { unsafe { w.ossi().set_bit().dtg().bits(bridge::dead_ticks(AHB_CLOCK) as u8) }});
+        tbridge.ccer().write(|w| { w.cc1e().set_bit().cc1ne().set_bit() });
+        tbridge.cr1().write(|w| { w.cen().set_bit() });
         HOTDriver {
             //t,
             tp,
             thv,
             hv_drive: eht::Drive::new(),
+            tbridge,
+            hv_regulator: bridge::Regulator::new(),
+            hv_charge_ticks: 0,
             duty_setpoint: 0.9,
             current_duty: 0.0,
             h_pin_period,
@@ -58,7 +73,7 @@ impl HOTDriver {
         }
     }
     /// call once per horizontal period to update drive
-    pub fn update(&mut self, hv_protect_clear: bool) {
+    pub fn update(&mut self, hv_protect_clear: bool, hv_target_volts: f32, hv_sense: bridge::Sense) {
         // update error diffusion for h period
         let period_quantized = (self.period + self.accumulator) as u32;
         self.accumulator += self.period - period_quantized as f32;
@@ -69,8 +84,22 @@ impl HOTDriver {
         self.tp.ccr1().write(|w| { unsafe { w.ccr().bits((self.h_pin_period as f32 * self.current_duty) as u32)} });
         let hv_on_time = self.hv_drive.update(hv_protect_clear, self.h_pin_period.into(), AHB_CLOCK);
         self.thv.ccr1().write(|w| { unsafe { w.ccr().bits(hv_on_time) } });
+        let period: u32 = self.h_pin_period.into();
+        let charge = self.hv_regulator.update(self.hv_drive.state(), hv_target_volts, hv_sense, period, AHB_CLOCK);
+        let window = bridge::window(charge.unwrap_or(0), hv_on_time, period, AHB_CLOCK);
+        self.hv_charge_ticks = window.compare;
+        self.tbridge.arr().write(|w| { unsafe { w.arr().bits(period.saturating_sub(1)) } });
+        self.tbridge.ccr1().write(|w| { unsafe { w.ccr().bits(window.compare) } });
+        self.tbridge.bdtr().modify(|_,w| { w.moe().bit(charge.is_some()) });
         // trigger hv
         self.thv.cnt().write(|w| { unsafe { w.cnt().bits(0) } });
+        self.tbridge.cnt().write(|w| { unsafe { w.cnt().bits(u16::try_from(window.counter).unwrap_or(0)) } });
+    }
+    pub fn hv_bridge_mode(&self) -> bridge::Mode {
+        self.hv_regulator.mode()
+    }
+    pub fn hv_charge_ticks(&self) -> u32 {
+        self.hv_charge_ticks
     }
     pub fn hv_drive_state(&self) -> eht::DriveState {
         self.hv_drive.state()

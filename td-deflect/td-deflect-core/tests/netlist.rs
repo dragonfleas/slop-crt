@@ -220,6 +220,18 @@ fn beam_current_pin_matches_the_board() {
 }
 
 #[test]
+fn half_bridge_pins_match_the_board() {
+    assert_matches_board(pins::HV_HI);
+    assert_matches_board(pins::HV_LO);
+}
+
+#[test]
+fn high_voltage_sense_pins_match_the_board() {
+    assert_matches_board(pins::EHT_VOLTAGE_DIVIDER);
+    assert_matches_board(pins::EHT_TERTIARY_WINDING);
+}
+
+#[test]
 fn field_odd_even_net_comes_from_the_sync_separator_field_output() {
     let board = load_board(RGB_BOARD);
 
