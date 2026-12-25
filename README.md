@@ -1,15 +1,38 @@
+> this is a slop fork of the genius tdaede's open source crt chassis design to help speed up iteration, i don't intend to push this upstream ever, don't ask me to, use at your own risk, with any luck we'll end up accidentally blasting xrays straight into our face if we use this
+
+___
+
 # td-crt
 
-This repo contains work-in-progress electronics to control a CRT monitor (aka a CRT chassis).
+This repo contains work-in-progress electronics that drive a CRT monitor, also called a CRT chassis. It is a fork of [tdaede/td-crt](https://github.com/tdaede/td-crt).
 
-It is divided up into several separate projects, as follows:
+A CRT chassis produces lethal voltages, and a tube can emit X-rays when its high voltage is set too high. The changes made in this fork are checked with simulation and automated tests, and are untested on hardware.
 
-* **[td-deflect](td-deflect/)** - Main PCB, containing microcontroller, horizontal and vertical deflection circuits, RGB amplifier, B+ power supply, 12V and -12V power supplies, and heater power supply. Functional with an enormous amount of rework.
+## Projects
 
-* **[td-hv](td-hv/)** - Regulated HV/focus/screen power supply, based on K7000 clone flyback. Currently marginally functional, demos were done with the original monitor's HV.
+Each folder is a separate KiCad project. The files were saved by KiCad versions 5 through 9.
 
-* **[td-rgbinput](td-rgbinput/)** - Poorly named RGB amplifier that replaces the version on td-deflect, using more modern parts. Currently untested.
+### Main board
 
-* **[td-180v](td-180v/)** - 180V (and heater) boost converter, designed to be installed on a neck board to provide an optional dedicated power supply for the cathode amplifiers.
+* **[td-deflect](td-deflect/)** is the main PCB, at revision 0.3. It holds the STM32G474 microcontroller, the horizontal and vertical deflection circuits, the degaussing circuit, and the sockets for the B+ supply modules. The folder also holds the firmware (`td-deflect-firmware`), a desktop control program (`td-deflect-gui`), and the serial protocol they share (`td-crt-protocol`). The firmware locks to 15 kHz video only.
 
-* **[td-rgb](td-rgb/)** - Old RGB mod PCB, I should move it to a separate repo at some point.
+### Power
+
+* **[td-bplus-psu](td-bplus-psu/)** is a plug-in boost converter module based on the LT3758A, with a trimmer that sets its output voltage. The main board takes several of them.
+* **[td-bplus-psu-gan](td-bplus-psu-gan/)** is a version of td-bplus-psu for a GaN transistor.
+* **[td-split-rail-psu](td-split-rail-psu/)** is a split-rail supply module based on the BD9G341A buck converter.
+* **[td-hv](td-hv/)** is the high-voltage supply. It drives a 053X0528-001 replacement flyback, which also provides the focus and screen voltages.
+* **[td-180v](td-180v/)** is a 180 V and heater boost converter that mounts on a neck board and supplies the cathode amplifiers. Its README describes the design as too noisy for practical use.
+
+### Video
+
+* **[td-rgbinput-lm1205](td-rgbinput-lm1205/)** is the RGB input board that matches td-deflect revision 0.3. It uses the LM1205 video preamplifier, which is out of production, and the LMH1980 sync separator.
+* **[td-rgbinput](td-rgbinput/)** is an RGB input board that uses parts still in production: three AD8337 variable-gain amplifiers and an ADA4861-3 output amplifier. It is at revision 1.1, which is older than td-deflect revision 0.3, and its connector to the main board has a different pinout.
+* **[td-combined-remote](td-combined-remote/)** is a potentiometer board for the picture controls. It has one connector for the video controls and one for the geometry controls.
+* **[td-rgbinput-remote](td-rgbinput-remote/)** is a potentiometer board for the video controls only.
+* **[td-neck-294](td-neck-294/)** is a neck board with an LM2406 cathode driver.
+* **[td-neck-cr31](td-neck-cr31/)** is a neck board with discrete 2N6517 cathode amplifiers.
+
+### Other
+
+* **[td-rgb](td-rgb/)** is an old RGB mod PCB that is unrelated to the chassis.
