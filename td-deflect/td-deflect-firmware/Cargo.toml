@@ -15,6 +15,9 @@ micromath = "2.1.0"
 [dependencies.td-crt-protocol]
 path = "../td-crt-protocol"
 
+[dependencies.td-deflect-core]
+path = "../td-deflect-core"
+
 [dependencies.rtic]
 version = "2.1.1"
 features = ["thumbv7-backend"]

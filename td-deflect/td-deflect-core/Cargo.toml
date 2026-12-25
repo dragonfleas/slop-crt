@@ -1,0 +1,7 @@
+[package]
+name = "td-deflect-core"
+version = "0.1.0"
+edition = "2021"
+description = "Hardware-independent parts of the td-deflect firmware, testable on the host"
+
+[dependencies]

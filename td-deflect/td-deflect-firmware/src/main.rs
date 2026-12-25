@@ -23,6 +23,8 @@ mod app {
     use crate::serial::{Serial, SerialProtocol};
     use crate::v_class_d::VDriveClassD;
     use crate::scan_fault::ScanFault;
+    use td_deflect_core::blanking;
+    use td_deflect_core::pins::{self, Port};
     use crate::horizontal::HOTDriver;
 
     pub const AHB_CLOCK: u32 = 170_000_000;
@@ -38,11 +40,24 @@ mod app {
 
     static FAULTED: AtomicBool = AtomicBool::new(false);
 
+    // The code below reaches these signals through GPIOE. These fail the build
+    // if the pin map moves them to another port.
+    const _: () = assert!(pins::VIDEO_BLANK.pin.is_on(Port::E));
+    const _: () = assert!(pins::FIELD_ODD_EVEN.pin.is_on(Port::E));
+
     /// Immediately blanks the video signal.
     /// Used in case of deflection failure to prevent burn-in.
     fn fault_blank() {
-        // read-modify-write is a bit unfortunate here
-        unsafe { (*GPIOC::ptr()).odr().modify(|_,w| {w.odr14().bit(true)}); }
+        // SAFETY: GPIOE is a valid, always-mapped peripheral. BSRR and BRR are
+        // write-only set/reset registers, so this single write cannot disturb
+        // the read-modify-write of ODR in the horizontal interrupt, which owns
+        // the GPIOE handle.
+        let gpioe = unsafe { &*GPIOE::ptr() };
+        if blanking::BLANKED_LEVEL {
+            gpioe.bsrr().write(|w| w.bs(pins::VIDEO_BLANK.pin.index).set_bit());
+        } else {
+            gpioe.brr().write(|w| w.br(pins::VIDEO_BLANK.pin.index).set_bit());
+        }
     }
 
     #[inline(never)]
@@ -154,7 +169,9 @@ mod app {
         gpiob.pupdr().modify(|_,w| {w.pupdr0().pull_up()});
         gpioa.moder().modify(|_,w| {w.moder7().input()});
         gpioa.pupdr().modify(|_,w| {w.pupdr7().pull_up()});
-        //gpioc.moder.modify(|_,w| {w.moder15().input()}); // oddeven
+        // odd/even field input from the sync separator
+        gpioe.moder().modify(|_,w| {w.moder(pins::FIELD_ODD_EVEN.pin.index).input()});
+        gpioe.pupdr().modify(|_,w| {w.pupdr(pins::FIELD_ODD_EVEN.pin.index).pull_up()});
 
         // horizontal PWM
         gpioa.afrh().modify(|_,w| {w.afrh8().af6()});
@@ -167,8 +184,9 @@ mod app {
         gpiob.moder().modify(|_,w| {w.moder6().alternate()});
 
         // blanking output to lm1205
-        gpioe.moder().modify(|_,w| {w.moder7().output()});
-        gpioe.odr().modify(|_,w| {w.odr7().bit(true)}); // start up with blanking enabled
+        // set the level before enabling the output so the video starts up blanked
+        gpioe.odr().modify(|_,w| {w.odr(pins::VIDEO_BLANK.pin.index).bit(blanking::pin_level(false))});
+        gpioe.moder().modify(|_,w| {w.moder(pins::VIDEO_BLANK.pin.index).output()});
 
         // S-cap lines
         // start with all S caps on, will change later in hsync timer interrupt
@@ -282,7 +300,7 @@ mod app {
         let separated_vsync = gpioa.idr().read().idr7().bit(); // composite sync input
         //let vsync = vga_vsync & separated_vsync;
         let vsync = separated_vsync;
-        let odd = gpioc.idr().read().idr15().bit();
+        let odd = gpioe.idr().read().idr(pins::FIELD_ODD_EVEN.pin.index).bit();
         // negative edge triggered
         let total_lines = 262;
         let center_line = total_lines / 2;
@@ -293,16 +311,10 @@ mod app {
         }
         crt_state.previous_vga_vsync = vsync;
         if *current_scanline >= (total_lines + 10) { *current_scanline = 0 };
-        // handle vertical blanking
-        if *current_scanline >= VERTICAL_BLANKING_SCANLINES {
-            if !FAULTED.load(Ordering::Relaxed) &&
-                !crt_state.v_scan_fault.get_fault() {
-                gpioe.odr().modify(|_,w| {w.odr7().bit(true)}); // show image
-            }
-        } else {
-            gpioe.odr().modify(|_,w| {w.odr7().bit(false)}); // blank image
-        }
-        //gpioe.odr().modify(|_,w| {w.odr7().bit(true)}); // show image
+        // handle vertical blanking, and keep the image blanked during a fault
+        let fault = FAULTED.load(Ordering::Relaxed) || crt_state.v_scan_fault.get_fault();
+        let beam_on = blanking::beam_on(*current_scanline, VERTICAL_BLANKING_SCANLINES, fault);
+        gpioe.odr().modify(|_,w| {w.odr(pins::VIDEO_BLANK.pin.index).bit(blanking::pin_level(beam_on))});
 
         // convert scanline to a (+1, -1) range coordinate (+1 is top of screen)
         let horizontal_pos_coordinate = (((if *current_scanline > 250 { 0 } else { *current_scanline }) - center_line) as f32 + if odd { 0.0 } else { -0.5 }) / (total_lines as f32) * -2.0;

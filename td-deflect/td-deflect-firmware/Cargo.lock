@@ -414,6 +414,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "td-deflect-core"
+version = "0.1.0"
+
+[[package]]
 name = "td-deflect-firmware"
 version = "0.1.0"
 dependencies = [
@@ -426,6 +430,7 @@ dependencies = [
  "serde-json-core",
  "stm32g4",
  "td-crt-protocol",
+ "td-deflect-core",
 ]
 
 [[package]]
