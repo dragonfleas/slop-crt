@@ -95,10 +95,26 @@ U2 compares the detector level with a threshold from RV1, which spans 0 V to 6 V
 
 In simulation a trip follows a step of HT from 123 V to 200 V within 0.14 ms, with RV1 at 2.76 V.
 
+## Beam current limit
+
+The firmware limits the beam current that `BEAM_CURRENT` reports. It filters the reading with a time constant of 0.5 s and compares it with `beam_limit_ma` in the tube configuration. The default is 1.5 mA, the desktop app has a field for it, and zero turns the limit off.
+
+| State | Action | Entered when |
+| --- | --- | --- |
+| Clear | None | |
+| Blanked | The video is blanked | The filtered current exceeds the limit. Twice the limit takes 0.35 s, and 10 % above the limit takes 1.2 s. |
+| Stopped | The video is blanked and the drive stops as on a trip | The video has been blanked for 1 s or more and the filtered current exceeds the limit. Blanking did not remove the beam. |
+
+Both states hold until the microcontroller resets. A limit of zero releases the Blanked state. The firmware ignores the reading while the drive is waiting or tripped.
+
+The chassis has no control over the video gain, so blanking is the only step below a stop.
+
+The reading includes the current of the focus and screen divider, which is 0.04 mA to 0.09 mA in simulation. At a beam of 1.5 mA the firmware reads 1.53 mA to 1.59 mA.
+
 ## Sense signals
 
 - `EHT_TERTIARY_WINDING` is a second detector on pin 6, made of R16, R17, D4 and C7. R105 and R106 halve its level. It reads 0.81 V at HT 100 V, 1.01 V at 123 V and 1.68 V at 200 V in simulation.
-- `BEAM_CURRENT` is the voltage on pin 8, the low end of the high-voltage winding. The beam current flows from +3.3 V through R8 (1k) into pin 8, so the signal is 3.3 V minus 1 V per mA. C6 filters it, D6 keeps it above ground, and R21 (10k) limits the current into the microcontroller pin. The current of the focus and screen divider also flows through R8. The signal reads 3.2 V with no beam, 2.71 V at 0.5 mA and 1.72 V at 1.5 mA in simulation. The firmware reports its mean over each field in the stats, and the desktop app shows it.
+- `BEAM_CURRENT` is the voltage on pin 8, the low end of the high-voltage winding. The beam current flows from +3.3 V through R8 (1k) into pin 8, so the signal is 3.3 V minus 1 V per mA. C6 filters it, D6 keeps it above ground, and R21 (10k) limits the current into the microcontroller pin. The current of the focus and screen divider also flows through R8. The signal reads 3.2 V with no beam, 2.71 V at 0.5 mA and 1.72 V at 1.5 mA in simulation. The firmware reports its mean over each field in the stats, and the desktop app shows it. The [beam current limit](#beam-current-limit) acts on it.
 - `EHT_FLYBACK_VOLTAGE` is the drain voltage of Q12 divided by 1001.
 - `EHT_FLYBACK_CURRENT` is the voltage across R36 (10 milliohms) in the source of Q12.
 - `EHT_VOLTAGE_DIVIDER` is the voltage across R7 (47k), which carries the current of the focus and screen divider. It is the feedback of the regulator.
@@ -187,9 +203,12 @@ TP6 moves to the connector side of R21. The board outline, the connector and the
 - RV1 has no calibrated setting. The detector level at a given high voltage depends on the flyback, and the three flyback models give 1.88 V to 2.31 V at HT 123 V. The threshold is set on the bench with a high-voltage probe.
 - A stuck `EHT_PWM` signal costs one on-time of 41 us to 111 us, against 33.4 us in normal operation. The flyback pulse that follows is higher. At HT 123 V the drain reaches 840 V to 1460 V, and the high voltage rises by 4 % to 44 % for that pulse in a model with a 100 pF tube. Above about HT 140 V, a gate with the lowest thresholds lets the drain reach the 1700 V rating of Q12. The datasheet of Q12 gives no avalanche rating.
 - With C24 open, the protection trips after about 15 lines. The drain reaches 1700 V on those lines.
-- The firmware reports the beam current and takes no action on it.
+- The default beam current limit of 1.5 mA is the highest beam current that the simulation covers. It is no rating of a tube or of the flyback. At 1.5 mA and HT 200 V the flyback pulse reaches 1336 V, which is 79 % of the rating of Q12, and the HT current is 215 mA.
+- The beam current limit latches. A picture that exceeds it stays blanked until a reset.
+- The flyback models lose 2 % to 40 % of the high voltage at 1.5 mA with JP1 closed. The largest loss is at HT 100 V in the model with winding capacitance.
 - The firmware expects revision 2.2. On revision 2.1 the comparator releases `HV_PROTECT` within a line, which the firmware can miss, and `BEAM_CURRENT` reads as 3.3 mA.
-- With JP1 closed, Q12 closes on up to twice the HT voltage while the tube charges, because no energy returns from the flyback. This lasts for the start, with and without the ramp. A regulated start closes Q12 at zero volts.
+- With JP1 closed, Q12 closes on up to twice the HT voltage while the tube charges, because no energy returns from the flyback. This lasts for the start, with and without the ramp. A regulated start closes Q12 on 8 V or less.
+- With a window of 10 us or more, Q1, Q2 and Q12 close at zero volts in simulation. With a 5 us window Q1 closes on 25 V to 32 V.
 - With JP1 closed, the board has no regulation. The flyback pulse follows the HT voltage and the line period. An on-time between 25 us and 40 us gives the same pulse, so the firmware cannot regulate with the on-time.
 - The regulator holds a voltage at the `EHT_VOLTAGE_DIVIDER` pin. The high voltage that belongs to it comes from a measurement with a high-voltage probe.
 - The microcontroller reads `EHT_VOLTAGE_DIVIDER` up to 3.3 V. The flyback model gives 3.9 V at 24.7 kV. A board whose divider reads above 3.3 V at the wanted high voltage needs a lower value for R7.
@@ -197,7 +216,7 @@ TP6 moves to the connector side of R21. The board outline, the connector and the
 - The firmware looks for a closed JP1 at each start of the drive only. Closing JP1 while the half bridge switches shorts HT to ground through Q2 until F1 opens.
 - At HT 200 V the half bridge transistors, rated for 250 V, carry 80 % of their rating.
 - The pulse shrinks as the line rate rises: 6.0 times the supply at 15.7 kHz, 3.6 times at 24 kHz and 2.3 times at 31.5 kHz in the nominal flyback model. The high voltage falls with it unless HT rises.
-- Q12 turns on at zero volts up to 24 kHz in every flyback model. At 31.5 kHz the pulse takes half the line period. The nominal model still turns on near zero volts there, and the model with winding capacitance turns on with 120 V across Q12. At 38 kHz the nominal model turns on with 150 V.
+- Q12 turns on at zero volts up to 24 kHz in every flyback model. At 31.5 kHz the pulse takes half the line period. The nominal model turns on with 32 V across Q12 there, and the model with winding capacitance with 123 V. At 38 kHz the nominal model turns on with 152 V.
 - The firmware accepts line rates from 15.5 kHz to 16 kHz only.
 - The scale of `EHT_VOLTAGE_DIVIDER` in volts per kilovolt depends on the resistance of the focus and screen divider, which is not recorded.
 - The layout carries the part values of the schematic. The schematic names the IMBF170R650M1 for Q12 and the BSC16DN25NS3 for Q1.

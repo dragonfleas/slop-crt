@@ -17,6 +17,7 @@ VARIANTS = {
     "winding capacitance": {"hv_capacitance": 1.5e-9},
 }
 DERATING = 0.8
+GATE_STILL_OFF_V = 1.5
 MCU_INPUT_LOW_V = 0.3 * 3.3
 DRIVER_INPUT_HIGH_V, DRIVER_INPUT_LOW_V = 2.4, 0.8
 COMPARATOR_INPUT_MAX_V = 12.0 - 2.0
@@ -37,6 +38,14 @@ def bench(variant="nominal"):
 def gate_rises(trace, node, after=0.0):
     t, g = trace.time, trace.v[node]
     return [k for k in range(1, len(t)) if g[k - 1] < 6.0 <= g[k] and t[k] > after]
+
+
+def closing_volts(trace, gate, node, source=None, after=None):
+    after = trace.start if after is None else after
+    drive = trace.v[gate] if source is None else [g - s for g, s in zip(trace.v[gate], trace.v[source])]
+    across = trace.v[node] if source is None else [n - s for n, s in zip(trace.v[node], trace.v[source])]
+    return [across[k - 1] for k in range(1, len(drive))
+            if drive[k - 1] < GATE_STILL_OFF_V <= drive[k] and trace.time[k] > after]
 
 
 def gate_falls(trace, node, after=0.0):
@@ -107,19 +116,27 @@ class DriveTests(unittest.TestCase):
     def test_switch_turns_on_at_zero_volts(self):
         for b, ht in self.cases():
             t = b.run(ht=ht)
-            for k in gate_rises(t, b.gate, after=t.start):
-                self.assertLess(t.v[b.drain][k - 3], 10.0)
+            volts = closing_volts(t, b.gate, b.drain)
+            self.assertEqual(len(volts), 3)
+            self.assertLess(max(volts), 10.0)
 
-    def test_switch_turns_on_near_zero_volts_at_higher_line_rates(self):
+    def test_switch_turns_on_at_zero_volts_up_to_24_khz(self):
+        for variant in VARIANTS:
+            b = bench(variant)
+            t = b.run(period=1 / 24000.0, cycles=70)
+            with self.subTest(variant=variant):
+                self.assertLess(max(closing_volts(t, b.gate, b.drain)), 10.0)
         b = bench()
-        for rate in (24000.0, 31500.0):
-            t = b.run(period=1 / rate, cycles=70)
-            with self.subTest(rate=rate):
-                for k in gate_rises(t, b.gate, after=t.start):
-                    self.assertLess(t.v[b.drain][k - 3], 0.1 * 123.0)
         self.assertGreater(EARLIER_FIRMWARE_ON_TIME, 1 / 31500.0)
         early = b.run(period=1 / 24000.0, on_time=EARLIER_FIRMWARE_ON_TIME, cycles=70)
-        self.assertGreater(max(early.v[b.drain][k - 3] for k in gate_rises(early, b.gate, after=early.start)), 123.0)
+        self.assertGreater(max(closing_volts(early, b.gate, b.drain)), 123.0)
+
+    def test_switch_turns_on_with_voltage_across_it_at_31_khz(self):
+        for variant in VARIANTS:
+            b = bench(variant)
+            t = b.run(period=1 / 31500.0, cycles=70)
+            with self.subTest(variant=variant):
+                self.assertGreater(max(closing_volts(t, b.gate, b.drain)), 0.2 * 123.0)
 
     def test_pulse_ends_before_the_next_on_time(self):
         for b, ht in self.cases():
@@ -245,13 +262,8 @@ class RegulationTests(unittest.TestCase):
         cls.limit = hv_bench.firmware_charge_limit(LINE)
 
     def switch_voltages(self, b, t):
-        time, node = t.time, t.v[b.bridge_node]
-        first = next(k for k in range(len(time)) if time[k] >= t.start)
-        high = [t.v[b.high_gate][k] - node[k] for k in range(len(time))]
-        low = t.v[b.low_gate]
-        at_high = [self.HT - node[k - 2] for k in range(first + 2, len(time)) if high[k - 1] < 6.0 <= high[k]]
-        at_low = [node[k - 2] for k in range(first + 2, len(time)) if low[k - 1] < 6.0 <= low[k]]
-        return at_high, at_low
+        return (closing_volts(t, b.high_gate, b.j1["ht"], source=b.bridge_node),
+                closing_volts(t, b.low_gate, b.bridge_node))
 
     def test_window_sets_the_high_voltage_in_proportion(self):
         b = bench()
@@ -288,12 +300,19 @@ class RegulationTests(unittest.TestCase):
 
     def test_both_switches_close_on_less_than_a_tenth_of_the_supply(self):
         b = bench()
-        for window in (20e-6, self.limit):
+        for window in (10e-6, 20e-6, self.limit):
             with self.subTest(window=window):
                 at_high, at_low = self.switch_voltages(b, b.regulated(window, ht=self.HT))
                 self.assertEqual((len(at_high), len(at_low)), (3, 3))
                 self.assertLess(max(at_high), 0.1 * self.HT)
                 self.assertLess(max(at_low), 0.1 * self.HT)
+                self.assertLess(max(closing_volts(b.regulated(window, ht=self.HT), b.gate, b.drain)), 10.0)
+
+    def test_window_of_5_us_closes_the_high_side_with_voltage_across_it(self):
+        b = bench()
+        at_high, _ = self.switch_voltages(b, b.regulated(5e-6, ht=self.HT))
+        self.assertGreater(max(at_high), 0.1 * self.HT)
+        self.assertLess(max(at_high), 0.3 * self.HT)
 
     def test_switches_never_conduct_together(self):
         b = bench()
@@ -357,7 +376,7 @@ class RegulationTests(unittest.TestCase):
         settled = t.high(b.drain, (lines - 3) * LINE)
         self.assertLess(t.high(b.drain, 0.0), 1.05 * settled)
         self.assertLess(t.high(b.anode, 0.0), 1.02 * t.at(b.anode, t.time[-1]))
-        self.assertLess(max(t.v[b.drain][k - 2] for k in gate_rises(t, b.gate)), 0.05 * self.HT)
+        self.assertLess(max(closing_volts(t, b.gate, b.drain, after=0.0)), 0.05 * self.HT)
 
 
 class SenseTests(unittest.TestCase):
@@ -394,6 +413,44 @@ class SenseTests(unittest.TestCase):
         b = bench()
         low, high = (b.run(beam=beam, cycles=80).mean(b.j1["beam"]) for beam in (0.5e-3, 1.5e-3))
         self.assertAlmostEqual((low - high) / 1e-3, 1000.0, delta=50.0)
+
+
+class BeamLimitTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.limit = hv_bench.firmware_float("DEFAULT_BEAM_LIMIT_MA") * 1e-3
+
+    def cases(self):
+        yield from (("nominal", ht) for ht in SUPPLIES)
+        yield from ((variant, max(SUPPLIES)) for variant in VARIANTS if variant != "nominal")
+
+    def at_the_limit(self, variant, ht):
+        b = bench(variant)
+        return b, b.run(ht=ht, beam=self.limit, cycles=120)
+
+    def test_firmware_reads_the_default_limit_within_a_tenth(self):
+        for variant, ht in self.cases():
+            b, t = self.at_the_limit(variant, ht)
+            reading = (3.3 - t.mean(b.j1["beam"])) / 1000.0
+            with self.subTest(variant=variant, ht=ht):
+                self.assertGreater(reading, self.limit)
+                self.assertLess(reading, 1.1 * self.limit)
+                self.assertGreater(t.low(b.j1["beam"]), 0.5)
+
+    def test_board_is_inside_its_ratings_at_the_default_limit(self):
+        for variant, ht in self.cases():
+            b, t = self.at_the_limit(variant, ht)
+            with self.subTest(variant=variant, ht=ht):
+                self.assertLess(-t.mean("i(vtbht)"), DERATING * FUSE_A)
+                self.assertLess(t.high(b.drain), DERATING * Q12_DRAIN_V)
+                self.assertLess(max(closing_volts(t, b.gate, b.drain)), 0.1 * ht)
+
+    def test_reading_without_a_beam_is_a_tenth_of_the_default_limit_or_less(self):
+        b = bench()
+        for ht in SUPPLIES:
+            reading = (3.3 - b.run(ht=ht, cycles=120).mean(b.j1["beam"])) / 1000.0
+            with self.subTest(ht=ht):
+                self.assertLess(reading, 0.1 * self.limit)
 
 
 class DetectorTests(unittest.TestCase):

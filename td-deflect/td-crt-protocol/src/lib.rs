@@ -12,6 +12,20 @@ pub enum HvDrive {
     Tripped,
 }
 
+pub const DEFAULT_BEAM_LIMIT_MA: f32 = 1.5;
+
+const fn default_beam_limit_ma() -> f32 {
+    DEFAULT_BEAM_LIMIT_MA
+}
+
+#[derive(Default, Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum BeamLimit {
+    #[default]
+    Clear,
+    Blanked,
+    Stopped,
+}
+
 #[derive(Default, Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum HvBridge {
     #[default]
@@ -46,6 +60,8 @@ pub struct CRTStats {
     pub hv_divider_volts: f32,
     #[serde(default)]
     pub hv_charge_us: f32,
+    #[serde(default)]
+    pub beam_limit: BeamLimit,
     pub vertical_class_d_current_per_scanline: Vec<f32, 512>,
     pub vertical_target_current_per_scanline: Vec<f32, 512>,
 }
@@ -65,6 +81,8 @@ pub struct CRTConfig {
     pub h_pincushion: f32,
     #[serde(default)]
     pub hv_target_volts: f32,
+    #[serde(default = "default_beam_limit_ma")]
+    pub beam_limit_ma: f32,
 }
 
 /// Configuration for a particular input

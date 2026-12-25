@@ -21,7 +21,7 @@ mod app {
     use crate::adc::ADC;
     use crate::serial::{Serial, SerialProtocol};
     use crate::v_class_d::VDriveClassD;
-    use td_deflect_core::beam::FieldMean;
+    use td_deflect_core::beam::{FieldMean, LimitState, Limiter};
     use td_deflect_core::blanking;
     use td_deflect_core::bridge;
     use td_deflect_core::eht;
@@ -311,7 +311,8 @@ mod app {
         }
 
         let hv_protect_clear = gpiob.idr().read().idr(pins::HV_PROTECT.pin.index).bit();
-        hot_driver.update(hv_protect_clear, config.crt.hv_target_volts, crt_state.hv_sense);
+        let hv_allowed = hv_protect_clear && !crt_state.beam_limit.stops_drive();
+        hot_driver.update(hv_allowed, config.crt.hv_target_volts, crt_state.hv_sense);
 
         let VERTICAL_MAX_AMPS = 1.0;
         let VERTICAL_BLANKING_SCANLINES = 20;
@@ -332,7 +333,7 @@ mod app {
         }
         crt_state.previous_vga_vsync = vsync;
         if *current_scanline >= (total_lines + 10) { *current_scanline = 0 };
-        let fault = FAULTED.load(Ordering::Relaxed) || crt_state.v_scan_fault.is_faulted();
+        let fault = FAULTED.load(Ordering::Relaxed) || crt_state.v_scan_fault.is_faulted() || crt_state.beam_limit.blanks_video();
         let beam_on = blanking::beam_on(*current_scanline, VERTICAL_BLANKING_SCANLINES, fault);
         gpioe.odr().modify(|_,w| {w.odr(pins::VIDEO_BLANK.pin.index).bit(blanking::pin_level(beam_on))});
 
@@ -381,6 +382,12 @@ mod app {
             scan_fault::threshold_amps(config.crt.v_mag_amps));
         crt_stats.s_voltage = adc_horiz_data.s_voltage;
         crt_state.beam_mean.push(adc_horiz_data.beam_sense_volts);
+        crt_state.beam_limit.update(
+            adc_horiz_data.beam_sense_volts,
+            config.crt.beam_limit_ma,
+            hot_driver.hv_drive_state(),
+            output_period as u32,
+            AHB_CLOCK);
         crt_state.hv_sense = bridge::Sense {
             divider_volts: adc_horiz_data.eht_divider_volts,
             tertiary_volts: adc_horiz_data.eht_tertiary_volts,
@@ -407,6 +414,11 @@ mod app {
             bridge::Mode::Bypassed => HvBridge::Bypassed,
             bridge::Mode::Regulating => HvBridge::Regulating,
             bridge::Mode::Failed => HvBridge::Failed,
+        };
+        crt_stats.beam_limit = match crt_state.beam_limit.state() {
+            LimitState::Clear => BeamLimit::Clear,
+            LimitState::Blanked => BeamLimit::Blanked,
+            LimitState::Stopped => BeamLimit::Stopped,
         };
         crt_stats.hv_divider_volts = adc_horiz_data.eht_divider_volts;
         crt_stats.hv_charge_us = hot_driver.hv_charge_ticks() as f32 * 1.0e6 / AHB_CLOCK as f32;
@@ -474,6 +486,7 @@ mod app {
         previous_vga_vsync: bool, // used to detect negative edge sync
         v_scan_fault: ScanFault,
         beam_mean: FieldMean,
+        beam_limit: Limiter,
         hv_sense: bridge::Sense,
     }
 
@@ -485,6 +498,7 @@ mod app {
         s_cap: 1,
         h_pincushion: 0.0,
         hv_target_volts: 0.0,
+        beam_limit_ma: DEFAULT_BEAM_LIMIT_MA,
     };
 
     #[allow(unused)]
@@ -495,6 +509,7 @@ mod app {
         s_cap: 1,
         h_pincushion: 0.0,
         hv_target_volts: 0.0,
+        beam_limit_ma: DEFAULT_BEAM_LIMIT_MA,
     };
 
     #[allow(unused)]
@@ -505,6 +520,7 @@ mod app {
         s_cap: 1,
         h_pincushion: 0.01,
         hv_target_volts: 0.0,
+        beam_limit_ma: DEFAULT_BEAM_LIMIT_MA,
     };
 
     static CRT_CONFIG_NEC_KD_252: CRTConfig = CRTConfig {
@@ -514,6 +530,7 @@ mod app {
         s_cap: 1,
         h_pincushion: 0.0,
         hv_target_volts: 0.0,
+        beam_limit_ma: DEFAULT_BEAM_LIMIT_MA,
     };
 
     /// Complete runtime configuration, both CRT config + input config

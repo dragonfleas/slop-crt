@@ -20,7 +20,7 @@ Run every test from the repository root:
 python -m unittest discover -s td-hv/sim -v
 ```
 
-The 53 tests take about 7 minutes.
+The 58 tests take about 8 minutes.
 
 Set `TD_HV_SCHEMATIC` to the path of another `td-hv.kicad_sch` to run the tests on a different revision.
 
@@ -44,6 +44,7 @@ Set `TD_HV_SCHEMATIC` to the path of another `td-hv.kicad_sch` to run the tests 
 | `StartTests` | The start sequence of the firmware against the overshoot of the flyback pulse, and a start at the full on-time for comparison. |
 | `RegulationTests` | The half bridge with JP1 open and the window timing of the firmware: the high voltage against the window, the longest window against the flyback pulse, the voltage across Q1 and Q2 when they close, the dead time, the supply of the high-side driver, the fuse current, the two sense signals under beam load, the probe for a closed JP1, and a start by a window ramp. |
 | `SenseTests` | The signals to the microcontroller against its pin limits, and their scale. The winding signal against the flyback pulse. |
+| `BeamLimitTests` | The board at the default beam current limit of the firmware: the reading of the firmware against the beam current, the fuse current, the flyback pulse and the turn-on voltage. The reading with no beam. |
 | `DetectorTests` | Reverse voltage on the detector diodes. Voltage and power in the divider resistors. |
 | `ProtectionTests` | Threshold range, comparator input range, the trip signal to td-deflect, the hold after a trip, the power-on reset against the start delay of the firmware, the margin at start-up, and the response to a higher flyback pulse and to an open retrace capacitor. |
 
@@ -131,14 +132,26 @@ The half bridge with JP1 open, at HT 200 V with the nominal flyback model:
 | High voltage with the longest window of 44.1 us | 24.7 kV, against 26.5 kV with JP1 closed |
 | Flyback pulse peak with the longest window | 932 V, against 1197 V with JP1 closed |
 | High voltage with a window of 50 us and 60 us, which both start inside the flyback pulse | 27.9 kV and 24.6 kV |
-| Voltage across Q1 and across Q2 when each closes | Below 1 V |
+| Voltage across Q1, Q2 and Q12 when each closes, with a window of 10 us or more | 0 V, with the body diode conducting |
+| Voltage across Q1 and Q2 when each closes, with a 5 us window | 25 V and 3 V. At HT 123 V: 32 V and 17 V |
 | Supply of the high-side driver, lowest value | 11.1 V |
 | High voltage with a 35 us window and a beam of 0, 0.5, 1.0 and 1.5 mA | 19.7, 19.5, 19.4 and 19.2 kV |
 | `EHT_TERTIARY_WINDING` at the same four beam currents | 1.24, 1.27, 1.30 and 1.32 V |
 | HT current with a 35 us window and a 1.5 mA beam | 157 mA |
 | `EHT_TERTIARY_WINDING` and `EHT_VOLTAGE_DIVIDER` with the bridge off | 0.00 V and 0.03 V |
-| Start by a window ramp to 40 us: highest pulse, against 848 V settled | 863 V, with Q12 closing at 1 V |
-| Start at a 40 us window from the first line | 1059 V, with Q12 closing on up to 434 V and the anode 10 % above its settled value |
+| Start by a window ramp to 40 us: highest pulse, against 848 V settled | 863 V, with Q12 closing on 8 V or less |
+| Start at a 40 us window from the first line | 1059 V, with Q12 closing on up to 435 V and the anode 10 % above its settled value |
+
+A beam of 1.5 mA, the default limit of the firmware, with JP1 closed:
+
+| Quantity | HT 100 V | HT 123 V | HT 200 V |
+| --- | --- | --- | --- |
+| Reading of the firmware, across the three flyback models | 1.53 to 1.54 mA | 1.54 to 1.56 mA | 1.57 to 1.59 mA |
+| Reading with no beam, nominal model | 0.05 mA | 0.06 mA | 0.09 mA |
+| HT current, across the models | 105 to 185 mA | 133 to 199 mA | 171 to 215 mA |
+| Flyback pulse peak, across the models | 395 to 725 V | 552 to 869 V | 1115 to 1336 V |
+| High voltage against the value with no beam, across the models | 60 % to 96 % | 75 % to 96 % | 93 % to 98 % |
+| Voltage across Q12 when it closes, highest of the models | 7 V | 16 V | 0 V |
 
 Line rates, at HT 123 V with the nominal flyback model:
 
@@ -146,13 +159,13 @@ Line rates, at HT 123 V with the nominal flyback model:
 | --- | --- | --- | --- |
 | 15.7 kHz | 33.4 us | 6.0 | 0 V |
 | 24 kHz | 17.0 us | 3.6 | 0 V |
-| 31.5 kHz | 9.6 us | 2.3 | 6 V |
+| 31.5 kHz | 9.6 us | 2.3 | 32 V |
 | 38 kHz | 5.5 us | 2.0 | 152 V |
-| 24 kHz | 32.3 us | 6.6 | 800 V |
+| 24 kHz | 32.3 us | 6.6 | 801 V |
 
 The first four rows use the on-time of the firmware, which the bench reads from `td-deflect/td-deflect-core/src/eht.rs`. The last row is the fixed on-time the firmware used before, which is also longer than a 31.5 kHz line.
 
-The model with 1.5 nF of winding capacitance gives 3.0 times the supply and 0 V at 24 kHz. At 31.5 kHz it turns on with 121 V. It turns on with 120 V or more there at on-times of 9, 11 and 13 us, so no on-time removes that.
+The model with 1.5 nF of winding capacitance gives 3.0 times the supply and 0 V at 24 kHz. At 31.5 kHz it turns on with 123 V. It turns on with 122 V or more there at on-times of 9, 11 and 13 us, so no on-time removes that.
 
 A drive that starts at the full on-time overshoots. While the tube charges, no energy returns from the flyback, so the primary current rises from zero through the whole on-time and ends higher than in settled operation. The pulse is high when the tube stops taking that energy. A rising on-time removes the overshoot when the rise is long against the charge time of the tube.
 
@@ -169,7 +182,7 @@ Highest drain pulse of a start at HT 200 V, against 1197 V settled:
 
 The firmware raises the on-time over 0.5 s, which is 7868 lines. A run of that length is too long to simulate. The 315-line row stands for it: 100 pF with 315 lines has the ratio of ramp to tube capacitance of 2.5 nF with 7868 lines. The anode peaks 0.7 % above its settled voltage in that run.
 
-During a start the switch closes on up to 402 V at HT 200 V, twice the supply, with and without the ramp.
+During a start with JP1 closed the switch closes on up to 402 V at HT 200 V, twice the supply. With the ramp this lasts for the ramp. At the full on-time it happens on 2 lines, with up to 321 V.
 
 ## Assumptions
 
@@ -186,6 +199,7 @@ The items in this section are estimates. No datasheet or measurement backs them.
 - The thresholds of U1 at 3.3 V are interpolated between the 2 V and 4.5 V rows of the datasheet.
 - The switch model has a fixed on-resistance. The current of a turn-on with voltage across the switch is higher in the model than in the part.
 - The fuse is 0.5 ohms and does not open.
+- The tests read the voltage across a switch at the last sample before its gate reaches 1.5 V. Revisions of these tests before the beam limit read it after the switch of the model had closed, which under-read the voltage.
 - The half bridge transistors are switches with a fixed on-resistance and a fixed output capacitance. The voltage across them when they close depends on that capacitance and on the dead time.
 - The regulation tests drive the half bridge with a fixed window or a ramp. The control loop of the firmware runs in the unit tests of `td-deflect-core`, against a tube model with a source resistance of 0.4 to 3 megohms and a capacitance of 1 to 4 nF.
 - The circuit has no layout parasitics.
