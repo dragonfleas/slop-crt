@@ -29,6 +29,11 @@ _TRIPLE_AMPS = {
     "ADA4861-3": "ADA4861_AMP",
     "ADA4891-3": "ADA4891_AMP",
 }
+# dual op amps in the standard 8-pin pinout: value prefix -> subcircuit of one amplifier
+_DUAL_AMPS = {
+    "TLC272": "TLC272_AMP",
+    "TLV9152": "TLV9152_AMP",
+}
 _TRIPLE_PINS = (("5", "6", "7", "1"), ("12", "13", "14", "2"), ("10", "9", "8", "3"))
 
 
@@ -123,15 +128,20 @@ class Board:
                 for i, (inp, inn, out, pd) in enumerate(_TRIPLE_PINS, 1):
                     lines.append("X%s_%d %s %s %s %s %s %s %s" % (ref, i, p(comp, inp), p(comp, inn), p(comp, out),
                                                                   p(comp, 4), p(comp, 11), p(comp, pd), sub))
-            elif value.startswith("TLC272"):
-                lines.append("X%s_a %s %s %s %s %s TLC272_AMP" % (ref, p(comp, 3), p(comp, 2), p(comp, 1), p(comp, 8), p(comp, 4)))
-                lines.append("X%s_b %s %s %s %s %s TLC272_AMP" % (ref, p(comp, 5), p(comp, 6), p(comp, 7), p(comp, 8), p(comp, 4)))
+            elif any(value.startswith(k) for k in _DUAL_AMPS):
+                sub = next(v for k, v in _DUAL_AMPS.items() if value.startswith(k))
+                lines.append("X%s_a %s %s %s %s %s %s" % (ref, p(comp, 3), p(comp, 2), p(comp, 1), p(comp, 8), p(comp, 4), sub))
+                lines.append("X%s_b %s %s %s %s %s %s" % (ref, p(comp, 5), p(comp, 6), p(comp, 7), p(comp, 8), p(comp, 4), sub))
             elif value.startswith("74HCT00"):
                 for i, (a, b, y) in enumerate((("1", "2", "3"), ("4", "5", "6"), ("9", "10", "8"), ("12", "13", "11")), 1):
                     lines.append("X%s_%d %s %s %s %s %s HCT_NAND" % (ref, i, p(comp, a), p(comp, b), p(comp, y), p(comp, 14), p(comp, 7)))
             elif value.startswith("ADP7142"):
                 # pins 1-3 output and sense, 7-8 input, 4 and 9 ground, 5 enable
                 lines.append("X%s %s %s %s LDO vnom=5 dropout=0.2 ignd=50u" % (ref, p(comp, 7), p(comp, 1), p(comp, 4)))
+            elif value.startswith("ADP7104"):
+                # 1 output, 2 sense, 8 input, 3, 6 and 9 ground, 5 enable, 7 power good
+                # dropout and ground current: the maximum figures at 300 mA
+                lines.append("X%s %s %s %s LDO vnom=5 dropout=0.325 ignd=1.4m" % (ref, p(comp, 8), p(comp, 1), p(comp, 3)))
             elif value.startswith("AP2205"):
                 lines.append("X%s %s %s %s LDO vnom=3.3 dropout=0.35 ignd=40u" % (ref, p(comp, 1), p(comp, 5), p(comp, 2)))
             elif value.startswith("MAX1720"):

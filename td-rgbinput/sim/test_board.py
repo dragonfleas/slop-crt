@@ -30,10 +30,13 @@ POT_CORNERS = {
     "gain maximum, bias minimum": pots(1, 0, 1, 0),
 }
 
-ADP7142_RATED_A = 0.200         # maximum output current
-ADP7142_LIMIT_MIN_A = 0.250     # current-limit threshold, minimum
-ADP7142_DROPOUT_MAX_V = 0.42    # at 200 mA
-ADP7142_THETA_JA = 52.7         # 8-lead SOIC, degrees C per watt
+# +5 V regulators by part number: maximum output current, maximum dropout at that
+# current or the nearest figure above the board's load, and junction-to-ambient
+# thermal resistance of the 8-lead SOIC in degrees C per watt.
+REGULATORS = {
+    "ADP7104": {"rated_a": 0.500, "dropout_max_v": 0.325, "theta_ja": 48.5},     # dropout at 300 mA
+    "ADP7142": {"rated_a": 0.200, "dropout_max_v": 0.42, "theta_ja": 52.7},
+}
 LM2776_RATED_A = 0.200
 AD8337_IQ_MAX_A = 0.0255        # quiescent current, maximum
 ADA4891_SUPPLY_MAX_V = 5.5
@@ -125,6 +128,8 @@ class SupplyTests(unittest.TestCase):
     def setUpClass(cls):
         cls.bench = b = Bench()
         cls.i5 = b.current("U2", "+5V")
+        part = b.net.components["U2"].value
+        cls.regulator = next(limits for name, limits in REGULATORS.items() if part.startswith(name))
         cls.ineg = b.current("U11", "-5V")
         cls.vectors = [b.node("+5V"), b.node("-5V"), b.node("+3.3V"), b.board.pin("U2", 8), cls.i5, cls.ineg]
         cls.typical = {name: b.op(cls.vectors, meters=cls.METERS, pot=p, video=NO_VIDEO) for name, p in POT_CORNERS.items()}
@@ -148,27 +153,22 @@ class SupplyTests(unittest.TestCase):
                 self.assertGreater(r[b.node("-5V")], -5.05)
 
     def test_5v_regulator_load_is_inside_its_rating(self):
-        for name, r in self.typical.items():
+        # The worst case has every AD8337 at its maximum quiescent current and the
+        # bias pots at maximum. It leaves a fifth of the rating spare.
+        for name, r in self.every_case():
             with self.subTest(name):
-                self.assertLess(r[self.i5], 0.9 * ADP7142_RATED_A)
-
-    def test_5v_regulator_stays_out_of_current_limit_with_maximum_quiescent_current(self):
-        # With every AD8337 at its maximum quiescent current the load passes the 200 mA
-        # rating. It has to stay under the lowest current-limit threshold.
-        for supply, r in self.worst.items():
-            with self.subTest(supply=supply):
-                self.assertLess(r[self.i5], 0.9 * ADP7142_LIMIT_MIN_A)
+                self.assertLess(r[self.i5], 0.8 * self.regulator["rated_a"])
 
     def test_5v_regulator_has_headroom_at_low_supply(self):
         b = self.bench
         r = self.worst[10.8]
-        self.assertGreater(r[b.board.pin("U2", 8)] - r[b.node("+5V")], ADP7142_DROPOUT_MAX_V + 1.0)
+        self.assertGreater(r[b.board.pin("U2", 8)] - r[b.node("+5V")], self.regulator["dropout_max_v"] + 1.0)
 
     def test_5v_regulator_temperature_rise(self):
         b = self.bench
         r = self.worst[13.2]
         watts = (r[b.board.pin("U2", 8)] - r[b.node("+5V")]) * r[self.i5]
-        self.assertLess(watts * ADP7142_THETA_JA, 65.0, "junction rise above ambient, degrees C")
+        self.assertLess(watts * self.regulator["theta_ja"], 65.0, "junction rise above ambient, degrees C")
 
     def test_series_resistor_dissipation(self):
         dropper = self.bench.net.components["R59"]
@@ -215,6 +215,17 @@ class OutputStageTests(unittest.TestCase):
             with self.subTest(ch):
                 self.assertLess(low[b.out[ch]], 0.1)
                 self.assertGreater(high[b.out[ch]], 2.0)
+
+    def test_bias_pots_work_across_their_travel(self):
+        # Each tenth of the travel moves the black level. The last tenth moves it less,
+        # because the buffer output stops just short of the +5 V rail under load.
+        b = self.bench
+        steps = [i / 10 for i in range(11)]
+        for name, setting in (("global", lambda s: pots(bias=s)), ("channel", lambda s: pots(channel_bias=s))):
+            blacks = [self.levels(setting(s))[b.out["red"]] for s in steps]
+            for s, lower, upper in zip(steps, blacks, blacks[1:]):
+                with self.subTest(pot=name, position=s):
+                    self.assertGreater(upper - lower, 0.1 if s < 0.9 else 0.02)
 
     def test_black_level_does_not_move_with_gain(self):
         b = self.bench
@@ -270,15 +281,14 @@ class GainTests(unittest.TestCase):
         self.assertGreater(top * 0.7, 3.0)
         self.assertLess(top * 0.7, 3.6)
 
-    def test_gain_rises_across_the_pot_travel(self):
-        steps = [i / 8 for i in range(9)]
+    def test_gain_pot_works_across_its_travel(self):
+        # Each twentieth of the travel raises the gain. The first and the last
+        # twentieth raise it less, where the AD8337 reaches the end of its range.
+        steps = [i / 20 for i in range(21)]
         gains = [self.gain(pots(gain=s)) for s in steps]
-        for lower, upper in zip(gains, gains[1:]):
-            self.assertGreaterEqual(upper, lower * 0.999)
-        # the middle half of the travel is the working range
         for s, lower, upper in zip(steps, gains, gains[1:]):
-            if 0.25 <= s < 0.75:
-                self.assertGreater(upper, lower * 1.2, "between %.3f and %.3f" % (s, s + 0.125))
+            with self.subTest(position=s):
+                self.assertGreater(upper / lower, 1.1 if 0.05 <= s < 0.95 else 1.02)
 
     def test_trim_range(self):
         centered = self.gain(pots())
@@ -306,6 +316,35 @@ class GainTests(unittest.TestCase):
         frequency, gain = self.response(pots(gain=1.0), neck="cr31")
         self.assertGreater(corner_frequency(frequency, gain), 8e6)
         self.assertLess(max(db(abs(g) / abs(gain[0])) for g in gain), 1.5, "peaking, dB")
+
+
+class BufferTests(unittest.TestCase):
+    """The op amp buffers that drive the bypassed control voltages."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.bench = b = Bench()
+        cls.nodes = {
+            "global bias": b.node("/bias_buffered"),
+            "global gain": b.node("/gain_buffered"),
+            "channel bias": b.board.pin("C34", 1),
+        }
+
+    def test_buffers_settle_after_a_load_step(self):
+        # A 1 mA step into each bypassed node. The op amp sees the bypass capacitor
+        # through its output impedance, so this is where a buffer would ring.
+        b = self.bench
+        for name, node in self.nodes.items():
+            for position in (0.05, 0.5, 0.9):
+                with self.subTest(buffer=name, pots=position):
+                    times, deviation = b.load_step(node, 1e-3, pot=pots(position, position, position, position))
+                    peak = max(abs(d) for d in deviation)
+                    self.assertLess(peak, 0.05)
+                    crossings = sum(1 for d1, d2 in zip(deviation, deviation[1:])
+                                    if d1 * d2 < 0 and max(abs(d1), abs(d2)) > 0.02 * peak)
+                    self.assertLessEqual(crossings, 2)
+                    late = [abs(d) for t, d in zip(times, deviation) if t > 60e-6]
+                    self.assertLess(max(late), 0.05 * peak)
 
 
 class BlankingTests(unittest.TestCase):
