@@ -60,6 +60,7 @@ The flyback model has one node that carries the voltage of the magnetizing induc
 - The turns ratio of a winding comes from its inductance in the note.
 - The sense of a winding comes from the inductance of a pin pair in the note. The coupling factors are 0.98 for pins 4 and 5, -0.88 for pins 5 and 6, and 0.92 for pins 9 and 10.
 - The leakage inductance of a winding comes from the same coupling factors.
+- The winding 10-9-7 has the sense of pin 6, after the winding diagram of the HR 7717 replacement part. Nothing on the board connects to it.
 
 The switch models conduct in both directions when on and carry a body diode with the forward voltage and the avalanche voltage from the datasheet. The Schottky model has no breakdown, so that a test can read the reverse voltage the circuit applies.
 
@@ -179,7 +180,6 @@ The items in this section are estimates. No datasheet or measurement backs them.
 - The primary has a leakage inductance of 2 % and a resistance of 1.5 ohms. One model version uses 10 %.
 - The capacitance of the high-voltage winding is zero in the nominal model. One model version places 1.5 nF across the winding, as seen from the primary.
 - The focus and screen divider is 300 megohms.
-- The winding 10-9-7 has the sense of pins 4 and 5.
 - The core does not saturate. The stuck drive result understates the current in a real core.
 - The overshoot of a start depends on the ratio of ramp time to tube capacitance. The table of starts supports this: 500 pF with 256 lines gives 1344 V and 100 pF with 64 lines gives 1350 V.
 - The tube is a 100 pF capacitor with a current sink for the beam. A tube with more capacitance takes more of the energy of a long pulse and rises less.
