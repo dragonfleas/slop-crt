@@ -14,8 +14,9 @@ from hv_circuit import Circuit                    # noqa: E402
 SCHEMATIC = os.environ.get("TD_HV_SCHEMATIC") or os.path.join(HERE, "..", "td-hv.kicad_sch")
 
 LINE = 63.556e-6
-FIRMWARE_SOURCE = os.path.join(HERE, "..", "..", "td-deflect", "td-deflect-core", "src")
-FIRMWARE_FILES = ("eht.rs", "bridge.rs")
+FIRMWARE_SOURCE = os.path.join(HERE, "..", "..", "td-deflect")
+FIRMWARE_FILES = ("td-deflect-core/src/eht.rs", "td-deflect-core/src/bridge.rs", "td-deflect-core/src/beam.rs",
+                  "td-crt-protocol/src/lib.rs")
 EARLIER_FIRMWARE_ON_TIME = 5483 / 170e6
 EDGE = 30e-9
 FAST_RESET = "1nF"

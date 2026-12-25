@@ -1,6 +1,8 @@
-use td_crt_protocol::{CRTConfig, CRTStats, HvBridge, HvDrive};
+use td_crt_protocol::{BeamLimit, CRTConfig, CRTStats, HvBridge, HvDrive, DEFAULT_BEAM_LIMIT_MA};
 
 const FIRMWARE_BUFFER: usize = 8192;
+
+const _: () = assert!(DEFAULT_BEAM_LIMIT_MA > 0.0);
 
 fn firmware_json(stats: &CRTStats) -> Vec<u8> {
     let mut buffer = [0u8; FIRMWARE_BUFFER];
@@ -90,6 +92,39 @@ fn a_config_without_a_high_voltage_target_leaves_regulation_off() {
 }
 
 #[test]
+fn every_beam_limit_state_survives_the_trip_to_the_app() {
+    for state in [BeamLimit::Clear, BeamLimit::Blanked, BeamLimit::Stopped] {
+        let stats = CRTStats {
+            beam_limit: state,
+            ..CRTStats::default()
+        };
+
+        let parsed: CRTStats = serde_json::from_slice(&firmware_json(&stats)).expect("the app cannot parse the stats");
+
+        assert_eq!(parsed.beam_limit, state);
+    }
+}
+
+#[test]
+fn a_config_without_a_beam_limit_keeps_the_default_limit() {
+    let (config, _): (CRTConfig, usize) =
+        serde_json_core::from_slice(br#"{"v_mag_amps":0.23,"v_offset_amps":0.0}"#).expect("the firmware cannot parse the config");
+
+    assert_eq!(config.beam_limit_ma, DEFAULT_BEAM_LIMIT_MA);
+}
+
+#[test]
+fn a_beam_limit_reaches_the_firmware() {
+    for limit in [0.0, 0.8] {
+        let json = format!(r#"{{"v_mag_amps":0.23,"v_offset_amps":0.0,"beam_limit_ma":{limit:?}}}"#);
+
+        let (config, _): (CRTConfig, usize) = serde_json_core::from_slice(json.as_bytes()).expect("the firmware cannot parse the config");
+
+        assert_eq!(config.beam_limit_ma, limit);
+    }
+}
+
+#[test]
 fn a_high_voltage_target_reaches_the_firmware() {
     let (config, _): (CRTConfig, usize) =
         serde_json_core::from_slice(br#"{"v_mag_amps":0.23,"v_offset_amps":0.0,"hv_target_volts":2.4}"#)
@@ -107,6 +142,7 @@ fn a_field_of_scan_currents_fits_the_firmware_buffer() {
         hv_bridge: HvBridge::Regulating,
         hv_divider_volts: 2.123_456_7,
         hv_charge_us: 35.123_456,
+        beam_limit: BeamLimit::Blanked,
         ..CRTStats::default()
     };
     for line in 0..lines {

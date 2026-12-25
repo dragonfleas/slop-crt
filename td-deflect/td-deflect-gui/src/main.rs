@@ -12,7 +12,7 @@ use gtk::pango::{AttrList, AttrFontFeatures};
 use std::sync::mpsc::channel;
 use std::rc::Rc;
 use glib::clone;
-use td_crt_protocol::CRTStats;
+use td_crt_protocol::{CRTStats, DEFAULT_BEAM_LIMIT_MA};
 use scope::Scope;
 
 const SYSTEM_CLOCK: f32 = 170000000.0;
@@ -28,6 +28,7 @@ pub struct CRTConfig {
     #[serde(default)]
     s_cap: u8,
     hv_target_volts: f32,
+    beam_limit_ma: f32,
 }
 
 /// Configuration for a particular input
@@ -116,6 +117,8 @@ fn build_ui(app: &Application) {
     let beam_current_label = Label::new(Some("Beam current: 0 mA"));
     beam_current_label.set_attributes(Some(&tnum));
     stats_box.append(&beam_current_label);
+    let beam_limit_label = Label::new(Some("Beam current limit: Clear"));
+    stats_box.append(&beam_limit_label);
     let hv_bridge_label = Label::new(Some("High voltage regulator: Off"));
     stats_box.append(&hv_bridge_label);
     let hv_divider_label = Label::new(Some("High voltage divider: 0 V"));
@@ -167,6 +170,13 @@ fn build_ui(app: &Application) {
     config_spin_widgets.push(&hv_target);
     hv_target.set_value(0.0);
     geometry_settings_grid.attach(&hv_target, 1, y_pos, 1, 1);
+    y_pos += 1;
+
+    geometry_settings_grid.attach(&Label::new(Some("Beam current limit (mA, 0 is off):")), 0, y_pos, 1, 1);
+    let beam_limit = SpinButton::with_range(0.0, 3.0, 0.05);
+    config_spin_widgets.push(&beam_limit);
+    beam_limit.set_value(DEFAULT_BEAM_LIMIT_MA as f64);
+    geometry_settings_grid.attach(&beam_limit, 1, y_pos, 1, 1);
 
     stats_box.append(&geometry_settings_frame);
 
@@ -213,6 +223,7 @@ fn build_ui(app: &Application) {
         #[weak] v_lin,
         #[weak] s_cap,
         #[weak] hv_target,
+        #[weak] beam_limit,
         #[weak] input_settings_h_size,
         #[weak] h_phase,
         move || {
@@ -222,6 +233,7 @@ fn build_ui(app: &Application) {
                 vertical_linearity: v_lin.value() as f32,
                 s_cap: s_cap.value() as u8,
                 hv_target_volts: hv_target.value() as f32,
+                beam_limit_ma: beam_limit.value() as f32,
             };
             let input_config = InputConfig {
                 h_size: input_settings_h_size.value() as f32,
@@ -281,6 +293,7 @@ fn build_ui(app: &Application) {
                 s_voltage_label.set_label(&format!("S-cap voltage: {:.2} V", a.s_voltage));
                 hv_drive_label.set_label(&format!("High voltage: {:?}", a.hv_drive));
                 beam_current_label.set_label(&format!("Beam current: {:.2} mA", a.beam_current_ma));
+                beam_limit_label.set_label(&format!("Beam current limit: {:?}", a.beam_limit));
                 hv_bridge_label.set_label(&format!("High voltage regulator: {:?}, window {:.1} us", a.hv_bridge, a.hv_charge_us));
                 hv_divider_label.set_label(&format!("High voltage divider: {:.3} V", a.hv_divider_volts));
                 vertical_scope.set_values(vec![a.vertical_target_current_per_scanline.to_vec(), a.vertical_class_d_current_per_scanline.to_vec()]);
