@@ -5,7 +5,7 @@ so the simulation cannot silently leave a part out.
 """
 import re
 
-from hv_parts import LIBRARY
+from hv_parts import LIBRARY, SCHMITT_3V3
 
 _SUFFIX = {"p": 1e-12, "n": 1e-9, "u": 1e-6, "µ": 1e-6, "m": 1e-3, "k": 1e3, "K": 1e3, "M": 1e6, "G": 1e9, "": 1.0}
 
@@ -60,13 +60,14 @@ class Circuit:
     def populated(self, ref):
         return not self.netlist.components[ref].dnp
 
-    def elements(self, jumper_closed=True, pot=0.5, values=None, removed=()):
+    def elements(self, jumper_closed=True, pot=0.5, values=None, removed=(), schmitt="typical"):
         """SPICE lines for the board.
 
         jumper_closed: JP1, which connects the primary to HT past the half bridge.
         pot: position of RV1, 0 with the wiper at pin 1 and 1 with the wiper at pin 3.
         values: {ref: value text} in place of the schematic values.
         removed: refs to leave out, for a part that has failed open.
+        schmitt: which pair of input thresholds a Schmitt trigger gate has, a key of SCHMITT_3V3.
         """
         values = values or {}
         lines = []
@@ -106,6 +107,12 @@ class Circuit:
             elif value.startswith("74HC00"):
                 for a, b, y in ((1, 2, 3), (4, 5, 6), (9, 10, 8), (12, 13, 11)):
                     lines.append("X%s_%d %s %s %s %s NAND2" % (ref, y, p(ref, a), p(ref, b), p(ref, y), p(ref, 14)))
+                    lines.append("R%s_%d %s 0 1g" % (ref, y, p(ref, y)))
+            elif value.startswith("74HC132"):
+                rising, falling = SCHMITT_3V3[schmitt]
+                for a, b, y in ((1, 2, 3), (4, 5, 6), (9, 10, 8), (12, 13, 11)):
+                    lines.append("X%s_%d %s %s %s %s NAND2S vtp=%g vtn=%g" % (
+                        ref, y, p(ref, a), p(ref, b), p(ref, y), p(ref, 14), rising, falling))
                     lines.append("R%s_%d %s 0 1g" % (ref, y, p(ref, y)))
             elif value.startswith("LM2903"):
                 lines.append("X%s_a %s %s %s %s COMP_OC" % (ref, p(ref, 3), p(ref, 2), p(ref, 1), p(ref, 4)))

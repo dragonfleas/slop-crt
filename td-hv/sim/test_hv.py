@@ -1,9 +1,6 @@
 """Simulation checks of td-hv, built from the KiCad schematic.
 
     python -m unittest discover -s td-hv/sim -v
-
-A test marked as an expected failure describes a fault of the board as drawn. It reports an
-unexpected success once the schematic fixes the fault.
 """
 import os
 import re
@@ -12,8 +9,8 @@ import unittest
 import hv_bench
 from flyback import coupling
 from hv_bench import Bench, EARLIER_FIRMWARE_ON_TIME, FIRMWARE_ON_TIME, LINE, firmware_on_time
-from hv_circuit import rating
-from hv_parts import (BAT54_REVERSE_V, MCU_PIN_MAX_V, MCU_PIN_MIN_V, Q12_DRAIN_V, Q12_PEAK_A)
+from hv_circuit import parse_value, rating
+from hv_parts import (BAT54_REVERSE_V, MCU_PIN_MAX_V, MCU_PIN_MIN_V, Q12_DRAIN_V, Q12_PEAK_A, SCHMITT_3V3)
 
 # The B+ modules on td-deflect supply 100 V to 200 V. The K7000 runs this flyback from 123 V.
 SUPPLIES = (100.0, 123.0, 200.0)
@@ -29,6 +26,8 @@ DRIVER_INPUT_HIGH_V, DRIVER_INPUT_LOW_V = 2.4, 0.8      # MCP1416
 COMPARATOR_INPUT_MAX_V = 12.0 - 2.0                     # LM2903 on 12 V
 FUSE_A = 0.4
 K7000_SUPPLY_V = 123.0
+R0805_W, R0805_V = 0.125, 150.0                        # thick film 0805: power and working voltage
+SENSE_OHMS = 0.01                                       # R36
 
 _benches = {}
 
@@ -42,6 +41,11 @@ def bench(variant="nominal"):
 def gate_rises(trace, node, after=0.0):
     t, g = trace.time, trace.v[node]
     return [k for k in range(1, len(t)) if g[k - 1] < 6.0 <= g[k] and t[k] > after]
+
+
+def gate_falls(trace, node, after=0.0):
+    t, g = trace.time, trace.v[node]
+    return [k for k in range(1, len(t)) if g[k - 1] >= 6.0 > g[k] and t[k] > after]
 
 
 class FlybackTests(unittest.TestCase):
@@ -189,13 +193,44 @@ class DriveTests(unittest.TestCase):
                 amps = -b.run(beam=0.5e-3, cycles=80).mean("i(vtbht)")
                 self.assertLess(amps, DERATING * FUSE_A)
 
-    @unittest.expectedFailure
     def test_board_ends_a_stuck_drive_signal(self):
-        # EHT_PWM held high keeps the switch on. The primary current then rises until the fuse
-        # opens. Nothing on the board ends the on-time.
+        # C10 passes the edges of EHT_PWM only. R33 discharges it, and the gate input falls
+        # below its threshold. Revision 2.1 kept the switch on until the fuse opened.
         b = bench()
         t = b.run(pwm="high", cycles=30, keep=30)
         self.assertLess(t.at(b.gate, 1.5e-3), 0.5)
+
+    def test_stuck_drive_signal_costs_one_long_pulse(self):
+        # EHT_PWM sticks high in the middle of normal operation, at the highest supply. The
+        # length of the last on-time depends on the input threshold of U1, which varies widely.
+        b = bench()
+        stick_at = 40 * LINE + 5e-6
+        lengths = {}
+        for thresholds in SCHMITT_3V3:
+            t = b.run(ht=max(SUPPLIES), cycles=60, keep=22, stick_at=stick_at, schmitt=thresholds)
+            start = t.time[gate_rises(t, b.gate, after=stick_at - 10e-6)[0]]
+            falls = gate_falls(t, b.gate, after=start)
+            end = t.time[falls[-1]]
+            lengths[thresholds] = end - start
+            with self.subTest(thresholds=thresholds):
+                self.assertEqual(len(gate_rises(t, b.gate, after=end)), 0)
+                self.assertLess(end - start, 150e-6)
+                self.assertLess(t.at(b.j1["current"], end - 1e-6) / SENSE_OHMS, DERATING * Q12_PEAK_A)
+        # The limit never cuts an on-time the firmware asks for at a supported line rate. The
+        # margin covers the tolerance of C10 and R33.
+        self.assertGreater(min(lengths.values()), 1.1 * firmware_on_time(1 / 15500.0))
+
+
+    def test_stuck_drive_pulse_stays_below_the_drain_rating_at_the_k7000_supply(self):
+        # The long on-time stores more energy than a normal line, and the flyback pulse that
+        # follows is higher. The datasheet of Q12 gives no avalanche rating. Above about 140 V of
+        # supply, a gate with low thresholds lets this pulse reach the drain rating.
+        b = bench()
+        stick_at = 40 * LINE + 5e-6
+        for thresholds in SCHMITT_3V3:
+            t = b.run(ht=K7000_SUPPLY_V, cycles=60, keep=22, stick_at=stick_at, schmitt=thresholds)
+            with self.subTest(thresholds=thresholds):
+                self.assertLess(t.high(b.drain, stick_at), 0.9 * Q12_DRAIN_V)
 
 
 class SenseTests(unittest.TestCase):
@@ -215,27 +250,36 @@ class SenseTests(unittest.TestCase):
         t = b.run()
         self.assertAlmostEqual(t.high(b.j1["drain_sense"]) * 1001.0 / t.high(b.drain), 1.0, delta=0.02)
 
-    def test_winding_signal_follows_the_supply(self):
-        # Characterization: the rectified pin 4 voltage is the on-time voltage of the tap.
+    def test_winding_signal_follows_the_flyback_pulse(self):
+        # EHT_TERTIARY_WINDING is the rectified peak of pin 6, which carries the flyback pulse.
         b = bench()
-        low, high = (b.run(ht=ht).mean(b.j1["tertiary"]) for ht in (100.0, 200.0))
-        self.assertAlmostEqual(high / low, 2.0, delta=0.1)
+        low, high = (b.run(ht=ht, cycles=120) for ht in (100.0, 200.0))
+        signal = high.mean(b.j1["tertiary"]) / low.mean(b.j1["tertiary"])
+        pulse = (high.high(b.drain) - 200.0) / (low.high(b.drain) - 100.0)
+        self.assertAlmostEqual(signal / pulse, 1.0, delta=0.1)
 
-    @unittest.expectedFailure
     def test_beam_current_signal_is_inside_the_pin_limits(self):
-        # The beam current returns from ground through R8 into pin 8, so BEAM_CURRENT sits
-        # below ground by 1 V per mA. The K7000 returns pin 8 to +12 V for this reason.
+        # The beam current flows from +3.3 V through R8 into pin 8, so BEAM_CURRENT falls from
+        # 3.3 V by 1 V per mA. Revision 2.1 returned pin 8 to ground, which put the signal below it.
         b = bench()
-        t = b.run(beam=0.5e-3, cycles=80)
-        self.assertGreater(t.low(b.j1["beam"]), MCU_PIN_MIN_V)
-        self.assertLess(t.high(b.j1["beam"]), MCU_PIN_MAX_V)
+        for beam in (0.0, 0.5e-3, 1.5e-3):
+            t = b.run(beam=beam, cycles=80)
+            with self.subTest(beam=beam):
+                self.assertGreater(t.low(b.j1["beam"]), 0.0)
+                self.assertLess(t.high(b.j1["beam"]), 3.3 + 0.01)
+
+    def test_beam_current_signal_scale(self):
+        b = bench()
+        low, high = (b.run(beam=beam, cycles=80).mean(b.j1["beam"]) for beam in (0.5e-3, 1.5e-3))
+        self.assertAlmostEqual((low - high) / 1e-3, 1000.0, delta=50.0)
 
 
 class DetectorTests(unittest.TestCase):
-    @unittest.expectedFailure
+    """The two rectifiers on pin 6 of the flyback, each behind a resistor divider."""
+
     def test_detector_diodes_are_inside_their_reverse_rating(self):
-        # Each tap swings to several times its on-time voltage during the flyback pulse. One of
-        # the two polarities reverse biases the diode whichever way the winding is phased.
+        # The tap swings both ways, by 142 V at the highest supply. The dividers R14, R19 and
+        # R16, R17 bring that down ahead of each diode. Revision 2.1 put the tap on the diodes.
         b = bench()
         c = b.circuit
         nodes = {ref: (c.pin(ref, 2), c.pin(ref, 3)) for ref in ("D3", "D4")}
@@ -250,10 +294,27 @@ class DetectorTests(unittest.TestCase):
                 self.assertLess(volts, BAT54_REVERSE_V)
 
 
-class ProtectionTests(unittest.TestCase):
-    """The comparator that blocks the drive. RV1 sets its threshold to 6 V times the pot position."""
+    def test_divider_resistors_are_inside_their_ratings(self):
+        b = bench()
+        c = b.circuit
+        parts = hv_bench.netlist().components
+        for ref in ("R14", "R16"):
+            ends = (c.pin(ref, 1), c.pin(ref, 2))
+            t = b.run(ht=max(SUPPLIES), extra_vectors=ends)
+            across = t.difference(*ends)
+            mean_square = sum(v * v for v in across) / len(across)
+            with self.subTest(ref):
+                self.assertLess(mean_square ** 0.5, DERATING * R0805_V)
+                self.assertLess(mean_square / parse_value(parts[ref].value), DERATING * R0805_W)
 
-    TRIP_POT = 0.2           # 1.2 V: above the detector level at 123 V, below the level at 200 V
+
+class ProtectionTests(unittest.TestCase):
+    """The comparator and the latch that block the drive.
+
+    RV1 sets the threshold to 6 V times the pot position. A trip sets a latch, which holds the
+    drive off and HV_PROTECT low until the power is removed."""
+
+    TRIP_POT = 0.46          # 2.76 V: 1.2 times the detector level at 123 V, below the level at 200 V
     STEP_AT = 2e-3
 
     def trip(self):
@@ -285,26 +346,51 @@ class ProtectionTests(unittest.TestCase):
         self.assertGreater(t.low(b.j1["protect"], 0.5e-3, self.STEP_AT), 3.0)
         self.assertLess(t.low(b.j1["protect"], self.STEP_AT), MCU_INPUT_LOW_V)
 
-    @unittest.expectedFailure
+    def test_trip_level_sits_between_the_two_supplies(self):
+        b = bench()
+        normal, high = (b.run(ht=ht, cycles=120).mean(b.detector) for ht in (123.0, 200.0))
+        self.assertGreater(6.0 * self.TRIP_POT, 1.15 * normal)
+        self.assertLess(6.0 * self.TRIP_POT, 0.85 * high)
+
     def test_trip_holds_the_drive_off(self):
-        # The comparator has no latch and no hysteresis. It releases the drive as soon as the
-        # detector capacitor discharges, in the middle of a flyback pulse.
+        # The detector capacitor discharges once the drive stops. The latch keeps the drive off
+        # all the same. Revision 2.1 had no latch and drove the switch again in mid pulse.
         b, t = self.trip()
         tripped = next(t.time[k] for k in range(len(t.time))
                        if t.time[k] > self.STEP_AT and t.v[b.j1["protect"]][k] < MCU_INPUT_LOW_V)
-        self.assertEqual(len(gate_rises(t, b.gate, after=tripped + 100e-6)), 0)
+        self.assertLess(tripped - self.STEP_AT, 1e-3)
+        self.assertEqual(len(gate_rises(t, b.gate, after=tripped + 1e-6)), 0)
+        self.assertLess(t.at(b.detector, t.time[-1]), 0.5 * 6.0 * self.TRIP_POT)
+        self.assertLess(t.at(b.j1["protect"], t.time[-1]), MCU_INPUT_LOW_V)
 
-    @unittest.expectedFailure
+    def test_protection_stays_clear_at_start_up(self):
+        # The pulse overshoots while the tube capacitance charges.
+        b = bench()
+        for tube in (100e-12, 500e-12, 1.5e-9):
+            t = b.run(pot=self.TRIP_POT, tube_farads=tube, cycles=60, keep=60)
+            with self.subTest(tube=tube):
+                self.assertGreater(t.low(b.j1["protect"], 0.5e-3), 3.0)
+
+    def test_power_on_reset_clears_the_latch(self):
+        # With the reset capacitor at its real value. The drive signal is idle.
+        b = bench()
+        reset = b.reset
+        t = b.run(pwm="low", full_reset=True, period=1e-3, cycles=400, keep=400, step=20e-6, extra_vectors=(reset,))
+        released = next(t.time[k] for k in range(len(t.time)) if t.v[reset][k] > SCHMITT_3V3["typical"][0])
+        self.assertGreater(released, 50e-3)
+        self.assertLess(released, 150e-3)
+        self.assertGreater(t.low(b.j1["protect"], 1e-3), 3.0)
+        self.assertLess(t.high(b.gate, 1e-3), 0.5)
+
     def test_detector_follows_the_flyback_pulse(self):
         # A smaller retrace capacitor raises the pulse, and with it the high voltage, at the
-        # same supply voltage. The detector on pin 5 rectifies the on-time voltage and misses it.
+        # same supply voltage. Revision 2.1 rectified the on-time voltage of pin 5 and missed it.
         b = bench()
         normal, raised = b.run(), b.run(values={"C24": "2700pF"})
         pulse = raised.high(b.drain) / normal.high(b.drain)
         self.assertGreater(pulse, 1.25)
         self.assertGreater(raised.mean(b.detector) / normal.mean(b.detector), 1 + 0.5 * (pulse - 1))
 
-    @unittest.expectedFailure
     def test_open_retrace_capacitor_trips_the_protection(self):
         b = bench()
         t = b.run(pot=self.TRIP_POT, removed=("C24",))

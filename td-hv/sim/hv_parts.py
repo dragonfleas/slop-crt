@@ -4,7 +4,8 @@ Each model implements the datasheet figures that the tests depend on.
 
 Datasheets:
   IMBF170R650M1  Infineon, Revision 1.10. 1700 V, 650 mOhm at a 12 V gate, 4.5 V threshold,
-                 body diode 3.9 V at 1.5 A, 18.7 A peak drain current.
+                 body diode 3.9 V at 1.5 A, 18.7 A peak drain current. The maximum ratings give no
+                 avalanche energy.
   BSC16DN25NS3   Infineon. 250 V, 165 mOhm.
   BSZ42DN25NS3   Infineon. 250 V, 425 mOhm. The on-resistance comes from the part number.
   2ED2101S06F    Infineon. Lockout below 8.9 V on each supply, inputs switch near 2.1 V and 0.9 V,
@@ -12,6 +13,7 @@ Datasheets:
   MCP1416        Microchip DS20002092. Non-inverting, input high above 2.4 V and low below 0.8 V.
   LM2903         TI SLCS005. Open collector, 150 mV at 4 mA, inputs work from 0 V to VCC - 2 V.
   SN74HC00       TI SCLS181. Switches near half the supply.
+  SN74HC132      TI SCLS034. Schmitt inputs. SCHMITT_3V3 below holds the thresholds.
   BAT54A         Diodes Incorporated. 30 V reverse, 200 mA. Two diodes with a common anode on pin 3.
   AP2205         Diodes Incorporated. 3.3 V regulator.
 """
@@ -22,6 +24,10 @@ Q12_PEAK_A = 18.7
 HALF_BRIDGE_DRAIN_V = 250.0
 MCU_PIN_MIN_V = -0.3        # STM32G474 datasheet, absolute minimum on any pin
 MCU_PIN_MAX_V = 3.6         # VDDA + 0.3 V on an analog input
+
+# SN74HC132 input thresholds (rising, falling) at 3.3 V and 25 C, interpolated between the 2 V and
+# 4.5 V rows of the datasheet: the lowest, the typical and the highest pair.
+SCHMITT_3V3 = {"low": (1.14, 0.61), "typical": (1.88, 1.12), "high": (2.36, 1.75)}
 
 LIBRARY = r"""
 * ---- diodes ----
@@ -52,6 +58,21 @@ Cy y 0 50p
 .ends
 
 * ---- MCP1416 gate driver ----
+.subckt NAND2S a b y vcc vtp=1.88 vtn=1.12
+Ra a 0 100meg
+Rb b 0 100meg
+Bta ta 0 V = {vtp} - ({vtp} - {vtn}) * V(qa)
+Bqa qax 0 V = 0.5 + 0.5 * tanh(100 * (V(a) - V(ta)))
+Rqa qax qa 1k
+Cqa qa 0 20p
+Btb tb 0 V = {vtp} - ({vtp} - {vtn}) * V(qb)
+Bqb qbx 0 V = 0.5 + 0.5 * tanh(100 * (V(b) - V(tb)))
+Rqb qbx qb 1k
+Cqb qb 0 20p
+Bx x 0 V = V(vcc) * (1 - V(qa) * V(qb))
+Rx x y 100
+Cy y 0 50p
+.ends
 .subckt GATE_DRIVER in out vdd gnd
 Rin in gnd 100meg
 Bx x gnd V = V(vdd, gnd) * (0.5 + 0.5 * tanh(10 * (V(in, gnd) - 1.75)))

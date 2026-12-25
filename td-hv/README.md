@@ -1,6 +1,6 @@
 **td-hv** is the high-voltage board. It drives the flyback transformer of the Wells-Gardner K7000 arcade monitor, part 053X0528-001, as a supply that is separate from horizontal deflection. The flyback also provides the focus and screen voltages.
 
-The design files are at revision 2.1. This fork has not built or measured the board. A simulation checks the board as drawn, and [sim/README.md](sim/README.md) describes it. The simulation finds the faults listed under [Faults](#faults).
+The design files are at revision 2.2. This fork has not built or measured the board. A simulation checks the board as drawn, and [sim/README.md](sim/README.md) describes it. Revision 2.2 fixes five faults that the simulation found in revision 2.1, listed under [Changes](#changes).
 
 High voltage work on this board is lethal, and a tube emits X-rays when its high voltage is set too high. Bench work uses a dummy load and a high-voltage probe before any tube is connected.
 
@@ -18,7 +18,11 @@ In simulation the pulse peaks at about 6 times the supply voltage at a 15.7 kHz 
 
 ## Drive
 
-The microcontroller on td-deflect sends one `EHT_PWM` pulse per line, and the firmware sets the on-time from the line period. It allows 19 us for the flyback pulse and keeps Q12 on for three quarters of the rest of the line, which is 33.4 us at 15.734 kHz. The signal passes through U1, where the protection comparator can block it. U13 drives the gate of Q12. R33 holds the drive off while the cable is unplugged.
+The microcontroller on td-deflect sends one `EHT_PWM` pulse per line, and the firmware sets the on-time from the line period. It allows 19 us for the flyback pulse and keeps Q12 on for three quarters of the rest of the line, which is 33.4 us at 15.734 kHz. U13 drives the gate of Q12.
+
+The signal reaches U1 through the capacitor C10 (6.8 nF), so U1 sees the edges of `EHT_PWM` and no steady level. R33 (10k) discharges C10 during the on-time, and D5 returns the charge at the falling edge. With an `EHT_PWM` signal that stays high, the on-time ends by itself, 41 us to 111 us after the rising edge. The spread comes from the input threshold of U1. R33 also holds the drive off while the cable is unplugged.
+
+U1 is a 74HC132 with Schmitt inputs. Gates D and C pass the drive while `HV_PROTECT` is high. Gates A and B form the protection latch.
 
 ## Primary supply
 
@@ -26,7 +30,19 @@ HT arrives from td-deflect through the fuse F1 (400 mA). A half bridge (Q1, Q2 a
 
 ## Protection
 
-U2 compares a rectified winding voltage with a threshold from RV1, which spans 0 V to 6 V. Above the threshold, U2 blocks the drive at U1, pulls `HV_PROTECT` low and lights D1. The detector rectifies pin 5 of the flyback through R13 and D3.
+The detector follows the flyback pulse. Pin 6 of the flyback carries the pulse at 0.164 times the primary voltage. R14 and R19 divide it by 32, and D3 rectifies it into C4. In simulation the detector level is 1.86 V at HT 100 V, 2.31 V at 123 V and 3.83 V at 200 V.
+
+U2 compares the detector level with a threshold from RV1, which spans 0 V to 6 V. A level above the threshold sets the latch in U1. The latch blocks the drive, holds `HV_PROTECT` low and lights D1 until the power is removed. R20 and C11 clear the latch at power-on.
+
+In simulation a trip follows a step of HT from 123 V to 200 V within 0.14 ms, with RV1 at 2.76 V.
+
+## Sense signals
+
+- `EHT_TERTIARY_WINDING` is a second detector on pin 6, made of R16, R17, D4 and C7. R105 and R106 halve its level. It reads 0.81 V at HT 100 V, 1.01 V at 123 V and 1.68 V at 200 V in simulation.
+- `BEAM_CURRENT` is the voltage on pin 8, the low end of the high-voltage winding. The beam current flows from +3.3 V through R8 (1k) into pin 8, so the signal is 3.3 V minus 1 V per mA. C6 filters it, D6 keeps it above ground, and R21 (10k) limits the current into the microcontroller pin. The current of the focus and screen divider also flows through R8. The signal reads 3.2 V with no beam, 2.71 V at 0.5 mA and 1.72 V at 1.5 mA in simulation.
+- `EHT_FLYBACK_VOLTAGE` is the drain voltage of Q12 divided by 1001.
+- `EHT_FLYBACK_CURRENT` is the voltage across R36 (10 milliohms) in the source of Q12.
+- `EHT_VOLTAGE_DIVIDER` is the voltage across R7 (47k), which carries the current of the focus and screen divider.
 
 ## Flyback
 
@@ -37,11 +53,11 @@ The pin functions in the K7000 come from the schematic in the [K7000 service man
 | 1 | Primary, switched end | | Horizontal output transistor | Drain of Q12, C24 |
 | 2 | Primary, supply end | 1 | B+ (123 V) | HT through JP1 or the half bridge |
 | 3 | Common of the tapped winding 4-5-3-6 | | Ground | Ground |
-| 4 | Tap | 0.212 | Rectifier of the +24 V supply | R15 and D4 to `EHT_TERTIARY_WINDING` |
-| 5 | Tap | 0.114 | Rectifier of the +12 V supply | R13 and D3 to the protection comparator |
-| 6 | End of the tapped winding | 0.164 | Unused | R14 and R16, both unpopulated |
+| 4 | Tap | 0.212 | Rectifier of the +24 V supply | R15, unpopulated |
+| 5 | Tap | 0.114 | Rectifier of the +12 V supply | R13, unpopulated |
+| 6 | End of the tapped winding | 0.164 | Unused | R14 to the protection detector, R16 to `EHT_TERTIARY_WINDING` |
 | 7 | Return of the focus and screen divider, common of the winding 10-9-7 | | Ground | R7 (47k) to ground, `EHT_VOLTAGE_DIVIDER` |
-| 8 | Low end of the high-voltage winding | | 1k to +12 V | R8 (1k) to ground, `BEAM_CURRENT` |
+| 8 | Low end of the high-voltage winding | | 1k to +12 V | R8 (1k) to +3.3 V, `BEAM_CURRENT` through R21 |
 | 9 | Tap | 0.028 | Tube heater | Unconnected |
 | 10 | End of the winding 10-9-7 | 0.153 | Pulse for horizontal AFC and blanking | Unconnected |
 
@@ -61,26 +77,59 @@ J1 connects to J9 of td-deflect with a straight cable.
 | 5 | `EHT_PWM` | In | 3.3 V logic, high turns Q12 on |
 | 6 | `HV_HI` | In | 3.3 V logic, high turns Q1 on |
 | 7 | `HV_LO` | In | 3.3 V logic, high turns Q2 on |
-| 8 | `HV_PROTECT` | Out | Low while the comparator is tripped |
-| 9 | `EHT_TERTIARY_WINDING` | Out | Peak of pin 4 divided by 23 |
+| 8 | `HV_PROTECT` | Out | Low from a trip until the power is removed |
+| 9 | `EHT_TERTIARY_WINDING` | Out | Flyback pulse on pin 6, 1.01 V at HT 123 V |
 | 10 | `EHT_FLYBACK_VOLTAGE` | Out | Drain voltage divided by 1001 |
-| 11 | `BEAM_CURRENT` | Out | -1 V per mA |
+| 11 | `BEAM_CURRENT` | Out | 3.3 V minus 1 V per mA |
 | 12 | `EHT_VOLTAGE_DIVIDER` | Out | 47 mV per uA of divider current |
 | 13 | `EHT_FLYBACK_CURRENT` | Out | 10 mV per A in Q12 |
 | 14 | Unconnected | | |
 
-## Faults
+## Changes
 
-The simulation finds these faults in revision 2.1 as drawn. Each has a test that is marked as an expected failure.
+Revision 2.2 answers five faults that the simulation found in revision 2.1.
 
-1. D3 and D4 are BAT54A diodes with a 30 V reverse rating. They see 56 V to 244 V in reverse during each flyback pulse, across the HT range of 100 V to 200 V. Each tap swings both ways, so one of the two polarities exceeds the rating whichever way the winding is phased.
-2. `BEAM_CURRENT` is negative. The beam current returns from ground through R8 into pin 8, which puts the signal at -1 V per mA on a microcontroller pin with a lower limit of -0.3 V. The K7000 returns pin 8 to +12 V for this reason.
-3. The protection detector follows the supply voltage. It rectifies pin 5 during the on-time, when the tap carries 0.114 times the supply. A higher flyback pulse at the same supply voltage leaves the detector unchanged. With C24 open, the drain reaches the 1700 V limit of Q12 and the comparator stays quiet.
-4. A trip does not hold. The comparator has no latch and no hysteresis. It releases the drive as the detector capacitor discharges, in the middle of a flyback pulse, and Q12 then turns on with several hundred volts across it. The K7000 keeps its oscillator off until power is removed.
-5. Nothing on the board ends a stuck drive signal. `EHT_PWM` held high keeps Q12 on, and the primary current rises until F1 opens.
+| Fault in revision 2.1 | Revision 2.2 |
+| --- | --- |
+| D3 and D4, rated for 30 V, saw 56 V to 244 V in reverse on each flyback pulse. | The dividers R14, R19 and R16, R17 sit ahead of the diodes. The reverse voltage is 4.8 V at HT 200 V. |
+| `BEAM_CURRENT` went to -1 V per mA on a microcontroller pin with a lower limit of -0.3 V. | R8 returns pin 8 to +3.3 V, as the K7000 returns it to +12 V. D6 and R21 protect the pin. |
+| The protection detector rectified pin 5 during the on-time and followed the supply voltage only. | Both detectors rectify the flyback pulse on pin 6. A smaller retrace capacitor raises the detector level with the pulse. |
+| A trip released the drive in the middle of a flyback pulse. | The latch in U1 holds the drive off until the power is removed. |
+| `EHT_PWM` stuck high kept Q12 on until F1 opened. | C10 passes edges only, and a stuck signal costs one long pulse. |
+
+Parts that differ from revision 2.1:
+
+| Ref | Revision 2.1 | Revision 2.2 |
+| --- | --- | --- |
+| U1 | 74HC00 | 74HC132, with the gates reassigned |
+| R13, R15, R9 | 10k, 1k, 1k | Unpopulated |
+| R14, R16 | Unpopulated | 47k |
+| R19, R17 | Unpopulated | 1.5k |
+| R12 | 1k | 330k |
+| C4 | 0.1 uF | 10 nF |
+| R105, R106 | 22k, 1k | 47k, 47k |
+| C6 | 0.01 uF | 1 uF |
+| R8 | 1k to ground | 1k to +3.3 V |
+| C10 | | 6.8 nF NP0, 0805 |
+| C11 | | 1 uF, 0805 |
+| R20, R21 | | 100k, 10k, 0805 |
+| D5, D6 | | BAT54A |
+
+TP6 moves to the connector side of R21. The board outline, the connector and the mounting holes are the same.
+
+![Drive and protection logic, revision 2.1 above revision 2.2](images/schematic-logic-v2.2.png)
+
+![Detectors and beam current sense, revision 2.1 above revision 2.2](images/schematic-sense-v2.2.png)
+
+![Layout around J1, U1 and the beam current sense, revision 2.1 beside revision 2.2](images/layout-v2.2.png)
 
 ## Limits
 
+- RV1 has no calibrated setting. The detector level at a given high voltage depends on the flyback, and the three flyback models give 1.88 V to 2.31 V at HT 123 V. The threshold is set on the bench with a high-voltage probe.
+- The latch cannot block the drive during its own power-on reset, which lasts 42 ms to 126 ms. The firmware starts the drive at boot, so the protection is inactive for that time. A detector level that is still above the threshold when the reset ends sets the latch.
+- A stuck `EHT_PWM` signal costs one on-time of 41 us to 111 us, against 33.4 us in normal operation. The flyback pulse that follows is higher. At HT 123 V the drain reaches 840 V to 1460 V, and the high voltage rises by 4 % to 44 % for that pulse in a model with a 100 pF tube. Above about HT 140 V, a gate with the lowest thresholds lets the drain reach the 1700 V rating of Q12. The datasheet of Q12 gives no avalanche rating.
+- With C24 open, the protection trips after about 15 lines. The drain reaches 1700 V on those lines.
+- The firmware does not read `HV_PROTECT` or `BEAM_CURRENT`.
 - The board has no regulation. The flyback pulse follows the HT voltage and the line period. An on-time between 25 us and 40 us gives the same pulse, so the firmware cannot regulate with the on-time.
 - The pulse shrinks as the line rate rises: 6.0 times the supply at 15.7 kHz, 3.6 times at 24 kHz and 2.3 times at 31.5 kHz in the nominal flyback model. The high voltage falls with it unless HT rises.
 - Q12 turns on at zero volts up to 24 kHz in every flyback model. At 31.5 kHz the pulse takes half the line period. The nominal model still turns on near zero volts there, and the model with winding capacitance turns on with 120 V across Q12. At 38 kHz the nominal model turns on with 150 V.
@@ -92,6 +141,6 @@ The simulation finds these faults in revision 2.1 as drawn. Each has a test that
 
 The statements in this section are reasoning from the recorded inductances and the K7000 manual. No measurement backs them.
 
-- Pins 4 and 5 are positive while Q12 is on, and pin 6 is positive during the flyback pulse. At the K7000's 123 V supply, the turns ratios give 26 V on pin 4 and 14 V on pin 5 while the supply is across the primary. Those voltages fit the +24 V and +12 V supplies that the K7000 rectifies from these pins. The dots on the symbol follow this reading.
+- Pins 4 and 5 are positive while Q12 is on, and pin 6 is positive during the flyback pulse. At the K7000's 123 V supply, the turns ratios give 26 V on pin 4 and 14 V on pin 5 while the supply is across the primary. Those voltages fit the +24 V and +12 V supplies that the K7000 rectifies from these pins. The dots on the symbol follow this reading. Both detectors of revision 2.2 depend on the sense of pin 6. With the opposite sense they would read the on-time voltage, about a fifth of the expected level. A scope on pin 6 at a low HT voltage settles this before the first run with a tube.
 - The sense of the winding 10-9-7 relative to the primary is unknown, and the symbol gives it no dot.
 - The turns ratio of the high-voltage winding is unknown. The simulation assumes 28.
