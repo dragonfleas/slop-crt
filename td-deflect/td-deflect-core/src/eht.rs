@@ -1,95 +1,32 @@
-//! Drive timing for the flyback switch on the td-hv high-voltage board.
-//!
-//! The switch conducts for the on-time, then opens, and the flyback primary
-//! rings with the retrace capacitor for one pulse. After the pulse the body
-//! diode of the switch carries the returning current. The switch has to close
-//! while that diode conducts, which is the first half of the time left in the
-//! line after the pulse. Closing later finds voltage on the retrace capacitor
-//! and discharges it through the switch.
-//!
-//! The firmware once used a fixed on-time of half the longest line period,
-//! 32.3 us. That suits 15.7 kHz. At 24 kHz it closes the switch at the top of
-//! the pulse, and above 31 kHz it is longer than the line, which holds the
-//! switch closed for good. The on-time here follows the line period.
-//!
-//! [`Drive`] decides line by line whether the switch runs. It waits for td-hv
-//! to report no trip, raises the on-time gradually, and stops for good when
-//! td-hv reports a trip.
-//!
-//! The constants come from the simulation in `td-hv/sim`, which runs on
-//! winding inductances noted on the td-hv schematic. No flyback has been
-//! measured on a bench.
-
-/// Timer output mode that drives the switch: PWM mode 1, high while the
-/// counter is below the compare value.
 pub const OUTPUT_MODE_DRIVE: u8 = 0b110;
 
-/// Timer output mode that holds the drive signal low: forced inactive level.
 pub const OUTPUT_MODE_OFF: u8 = 0b100;
 
-/// Time set aside for the flyback pulse, in nanoseconds.
-///
-/// The simulated pulse lasts 16 us to 19 us with the 4700 pF retrace
-/// capacitor, and up to 22 us with added winding capacitance.
 pub const RETRACE_ALLOWANCE_NS: u32 = 19_000;
 
-/// Share of the line left after the pulse that the on-time takes, as a
-/// fraction `ON_TIME_NUMERATOR / ON_TIME_DENOMINATOR`.
-///
-/// The switch is on for the last three quarters of that time, so it closes one
-/// quarter of the way in, the middle of the span in which the body diode
-/// conducts.
 const ON_TIME_NUMERATOR: u64 = 3;
 const ON_TIME_DENOMINATOR: u64 = 4;
 
 const NS_PER_SECOND: u64 = 1_000_000_000;
 
-/// Time `HV_PROTECT` has to stay clear before the drive starts, in
-/// nanoseconds.
-///
-/// The trip latch on td-hv cannot block the drive during its own power-on
-/// reset, which lasts 42 ms to 126 ms in simulation, and it reports no trip
-/// for that time. The delay keeps the switch off until the latch works.
 pub const START_DELAY_NS: u64 = 250_000_000;
 
-/// Time over which the on-time rises from zero to its full value, in
-/// nanoseconds.
-///
-/// A drive that starts at the full on-time charges the tube as fast as the
-/// supply allows, and the flyback pulse overshoots when the tube is full. In
-/// simulation that overshoot is 16 % to 21 % of the settled pulse. A slow rise
-/// lets the tube follow, and this one leaves 2 % with a 2.5 nF tube.
 pub const START_RAMP_NS: u64 = 500_000_000;
 
-/// Lines in a row on which td-hv has to report a trip before the drive stops.
-///
-/// A single reading can come from noise on the cable, such as a tube arc.
-/// td-hv blocks the drive by itself on a real trip, so the wait costs nothing.
 pub const TRIP_LINES: u32 = 4;
 
-/// What the flyback drive is doing.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum DriveState {
-    /// Off until td-hv has reported no trip for [`START_DELAY_NS`].
     Waiting {
-        /// Timer ticks for which td-hv has reported no trip so far.
         clear_ticks: u64,
     },
-    /// On, with the on-time rising over [`START_RAMP_NS`].
     Starting {
-        /// Timer ticks since the start of the rise.
         ramp_ticks: u64,
     },
-    /// On, with the full on-time.
     Running,
-    /// Off until the microcontroller resets, after td-hv reported a trip.
     Tripped,
 }
 
-/// Start sequence and trip handling of the flyback drive.
-///
-/// The firmware calls [`Drive::update`] once per line and writes the result
-/// to the compare register of the drive timer.
 #[derive(Debug)]
 pub struct Drive {
     state: DriveState,
@@ -97,7 +34,6 @@ pub struct Drive {
 }
 
 impl Drive {
-    /// Creates a drive that is off and waits for td-hv.
     pub const fn new() -> Self {
         Self {
             state: DriveState::Waiting { clear_ticks: 0 },
@@ -105,24 +41,16 @@ impl Drive {
         }
     }
 
-    /// Returns what the drive is doing.
     #[must_use]
     pub const fn state(&self) -> DriveState {
         self.state
     }
 
-    /// Returns whether the drive stopped because td-hv reported a trip.
     #[must_use]
     pub const fn is_tripped(&self) -> bool {
         matches!(self.state, DriveState::Tripped)
     }
 
-    /// Advances the drive by one line and returns the on-time for the next
-    /// line, in timer ticks. Zero keeps the switch off.
-    ///
-    /// `protect_clear` is the level of `HV_PROTECT`, which is high while td-hv
-    /// reports no trip. `period_ticks` is the line period and `clock_hz` the
-    /// timer clock.
     #[must_use = "the on-time has to reach the drive timer"]
     pub fn update(&mut self, protect_clear: bool, period_ticks: u32, clock_hz: u32) -> u32 {
         let period = u64::from(period_ticks);
@@ -160,13 +88,9 @@ impl Drive {
             return full;
         }
         self.state = DriveState::Starting { ramp_ticks };
-        // `ramp_ticks` is below `ramp_end`, so the result is below `full` and
-        // fits in a `u32`.
         (u128::from(full) * u128::from(ramp_ticks) / u128::from(ramp_end)) as u32
     }
 
-    /// Counts lines with a trip reported and returns whether enough came in a
-    /// row.
     fn trip_confirmed(&mut self, protect_clear: bool) -> bool {
         self.trip_lines = if protect_clear {
             0
@@ -183,24 +107,15 @@ impl Default for Drive {
     }
 }
 
-// `ticks` relies on both times being a second at most.
 const _: () = assert!(START_DELAY_NS <= NS_PER_SECOND && START_RAMP_NS <= NS_PER_SECOND);
 
-/// Converts a time of up to one second, in nanoseconds, to timer ticks.
 const fn ticks(nanoseconds: u64, clock_hz: u32) -> u64 {
-    // The result is `clock_hz` at most, so it fits in a `u64`.
     (nanoseconds as u128 * clock_hz as u128 / NS_PER_SECOND as u128) as u64
 }
 
-/// Returns the on-time of the flyback switch for one line, in timer ticks.
-///
-/// `period_ticks` is the line period and `clock_hz` the timer clock. The
-/// result is zero when the line is too short to hold a flyback pulse, which
-/// keeps the switch off.
 pub const fn on_time_ticks(period_ticks: u32, clock_hz: u32) -> u32 {
     let retrace_ticks = clock_hz as u64 * RETRACE_ALLOWANCE_NS as u64 / NS_PER_SECOND;
     let after_pulse = (period_ticks as u64).saturating_sub(retrace_ticks);
-    // The result is below `period_ticks`, so it fits in a `u32`.
     (after_pulse * ON_TIME_NUMERATOR / ON_TIME_DENOMINATOR) as u32
 }
 
@@ -218,8 +133,6 @@ mod tests {
         f64::from(on_time_ticks(period_ticks(line_hz), CLOCK_HZ)) * 1e6 / f64::from(CLOCK_HZ)
     }
 
-    /// On-times, in microseconds, at which the simulated switch closes at
-    /// zero volts for each line rate (`td-hv/sim/README.md`).
     const ZERO_VOLT_WINDOWS: [(u32, f64, f64); 3] = [
         (15_734, 25.0, 40.0),
         (24_000, 14.0, 18.0),
@@ -296,15 +209,12 @@ mod tests {
         f64::from(lines) * f64::from(period_ticks(LINE_HZ)) / f64::from(CLOCK_HZ)
     }
 
-    /// Runs lines with `HV_PROTECT` at one level and returns the on-times.
     fn run(drive: &mut Drive, protect_clear: bool, lines: u32) -> Vec<u32> {
         (0..lines)
             .map(|_| drive.update(protect_clear, period_ticks(LINE_HZ), CLOCK_HZ))
             .collect()
     }
 
-    /// Runs clear lines until the drive reaches `state` and returns how many
-    /// it took.
     fn lines_until(drive: &mut Drive, state: fn(DriveState) -> bool) -> u32 {
         let mut lines = 0;
         while !state(drive.state()) {
@@ -336,7 +246,6 @@ mod tests {
 
     #[test]
     fn the_start_delay_outlasts_the_reset_of_the_trip_latch() {
-        // td-hv/sim gives 126 ms for the longest reset.
         let longest_reset_ns = 126_000_000;
 
         assert!(START_DELAY_NS >= longest_reset_ns * 3 / 2);
@@ -371,7 +280,6 @@ mod tests {
         let mut drive = Drive::new();
         lines_until(&mut drive, |state| matches!(state, DriveState::Starting { .. }));
         let full = on_time_ticks(period_ticks(LINE_HZ), CLOCK_HZ);
-        // One percent of the full on-time, about 0.3 us.
         let largest_step = full / 100;
 
         let ramp_lines = lines_until(&mut drive, |state| state == DriveState::Running);

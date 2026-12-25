@@ -1,5 +1,3 @@
-"""Export and read the board's netlist with kicad-cli, so that the simulation
-is built from the schematic itself. Also runs KiCad's design rule check on the layout."""
 import json
 import os
 import re
@@ -41,8 +39,8 @@ def _val(node, name, default=None):
 class Component:
     def __init__(self, ref, value, part, footprint, sheet, dnp):
         self.ref, self.value, self.part, self.footprint, self.sheet, self.dnp = ref, value, part, footprint, sheet, dnp
-        self.pins = {}       # pin number -> net name
-        self.functions = {}  # pin number -> pin name from the symbol
+        self.pins = {}
+        self.functions = {}
 
     def __repr__(self):
         return "<%s %s>" % (self.ref, self.value)
@@ -75,13 +73,11 @@ class Netlist:
         return sorted((c for c in self.components.values() if c.value.startswith(prefix)), key=lambda c: c.ref)
 
     def between(self, net_a, net_b, prefix=""):
-        """Two-pin parts that connect the two nets."""
         return [c for c in self.components.values() if c.ref.startswith(prefix) and len(c.pins) == 2
                 and set(c.pins.values()) == {net_a, net_b}]
 
 
 def export_netlist(schematic):
-    """Run kicad-cli on a schematic and return its parsed netlist."""
     cli = os.path.join(find_kicad_bin(), "kicad-cli")
     with tempfile.TemporaryDirectory() as tmp:
         out = os.path.join(tmp, "board.net")
@@ -94,9 +90,6 @@ def export_netlist(schematic):
 
 
 def design_rule_check(board):
-    """Run KiCad's design rule check on a layout, with the comparison against its schematic.
-
-    Returns the report: lists under "violations", "unconnected_items" and "schematic_parity"."""
     cli = os.path.join(find_kicad_bin(), "kicad-cli")
     with tempfile.TemporaryDirectory() as tmp:
         out = os.path.join(tmp, "drc.json")

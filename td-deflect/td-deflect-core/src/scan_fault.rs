@@ -1,33 +1,13 @@
-//! Vertical scan fault detection, to blank the video before it burns the tube.
-//!
-//! A collapsed vertical scan draws the whole picture on a few lines of
-//! phosphor. The detector watches the measured vertical deflection current
-//! and requires the beam to spend part of every window well above the centre
-//! of the scan and part of it well below. A beam that does both crosses the
-//! area in between, so the scan covers at least the band between the two
-//! thresholds.
-//!
-//! The threshold follows the commanded scan amplitude. Yokes differ widely
-//! in the current a full scan takes (0.22 A to 0.53 A across the presets in
-//! the firmware), and a fixed threshold sized for one yoke either trips on a
-//! smaller one or misses a partial collapse on a larger one.
-
-/// Fraction of the commanded amplitude the beam must reach on each side.
 const THRESHOLD_FRACTION: f32 = 0.25;
 
-/// Lowest threshold used, in amps, so that sensor noise around zero never
-/// counts as a scan when the commanded amplitude is very small.
 const THRESHOLD_FLOOR_AMPS: f32 = 0.03;
 
-/// Fraction of each window the beam must spend beyond each threshold.
 const MIN_FRACTION: f32 = 0.2;
 
-/// Samples per window. One sample per scanline makes this about two fields.
 pub const WINDOW: u32 = 512;
 
 const MIN_SAMPLES: u32 = (WINDOW as f32 * MIN_FRACTION) as u32;
 
-/// Returns the detection threshold for a commanded scan amplitude, in amps.
 pub fn threshold_amps(commanded_amplitude_amps: f32) -> f32 {
     let amplitude = if commanded_amplitude_amps < 0.0 {
         -commanded_amplitude_amps
@@ -37,11 +17,6 @@ pub fn threshold_amps(commanded_amplitude_amps: f32) -> f32 {
     (amplitude * THRESHOLD_FRACTION).max(THRESHOLD_FLOOR_AMPS)
 }
 
-/// Detects a vertical scan that no longer covers the screen.
-///
-/// No fault is reported before the first full window, so the detector does
-/// not trip while the scan starts up. The verdict is renewed every window,
-/// so a fault clears once the scan recovers.
 #[derive(Debug, Default)]
 pub struct ScanFault {
     samples: u32,
@@ -51,7 +26,6 @@ pub struct ScanFault {
 }
 
 impl ScanFault {
-    /// Creates a detector with no fault and an empty window.
     pub const fn new() -> Self {
         Self {
             samples: 0,
@@ -61,11 +35,6 @@ impl ScanFault {
         }
     }
 
-    /// Records one sample of deflection current, taken once per scanline.
-    ///
-    /// `deflection_amps` is the measured current relative to the centre of
-    /// the scan, so the caller subtracts any commanded offset first.
-    /// `threshold_amps` comes from [`threshold_amps`].
     pub fn push(&mut self, deflection_amps: f32, threshold_amps: f32) {
         if deflection_amps >= threshold_amps {
             self.above += 1;
@@ -82,7 +51,6 @@ impl ScanFault {
         }
     }
 
-    /// Returns whether the last full window failed to cover the screen.
     pub fn is_faulted(&self) -> bool {
         self.fault
     }
@@ -95,8 +63,6 @@ mod tests {
     const LINES_PER_FIELD: usize = 262;
     const RETRACE_LINES: usize = 11;
 
-    /// One field of deflection current: a linear sweep from `top` to
-    /// `bottom`, then retrace lines held at `top`.
     fn field(top: f32, bottom: f32) -> impl Iterator<Item = f32> {
         let sweep_lines = LINES_PER_FIELD - RETRACE_LINES;
         let sweep = (0..sweep_lines).map(move |line| {
@@ -106,7 +72,6 @@ mod tests {
         sweep.chain(std::iter::repeat_n(top, RETRACE_LINES))
     }
 
-    /// Feeds whole fields until at least `windows` windows have completed.
     fn run(top: f32, bottom: f32, threshold: f32, windows: u32) -> ScanFault {
         let mut detector = ScanFault::new();
         let samples = (WINDOW * windows) as usize + LINES_PER_FIELD;
@@ -121,7 +86,6 @@ mod tests {
 
     #[test]
     fn full_scan_does_not_fault_at_any_preset_amplitude() {
-        // Vertical amplitudes of the CRT presets in the firmware, in amps.
         for amplitude in [0.22, 0.23, 0.414, 0.53] {
             let detector = run(amplitude, -amplitude, threshold_amps(amplitude), 4);
 
@@ -152,8 +116,6 @@ mod tests {
 
     #[test]
     fn scan_covering_only_the_top_half_faults() {
-        // The detector once counted every sample below the positive threshold
-        // as a visit to the bottom, so a scan stuck in one half passed.
         let detector = run(0.23, 0.0, threshold_amps(0.23), 2);
 
         assert!(detector.is_faulted());

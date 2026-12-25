@@ -60,7 +60,16 @@ Set `TD_RGBINPUT_SCHEMATIC` to the path of another `td-rgbinput.kicad_sch` to ru
 
 ## Models
 
-Each model in `models.py` implements the datasheet figures that the tests depend on. A model is linear inside the part's specified input and output ranges, and the tests check that every part stays inside those ranges. The header of `models.py` lists the datasheets.
+Each model in `models.py` implements the datasheet figures that the tests depend on. A model is linear inside the part's specified input and output ranges, and the tests check that every part stays inside those ranges.
+
+The models use these datasheets:
+
+| Maker | Datasheets |
+| --- | --- |
+| Analog Devices | AD8337 Rev. C, ADA4861-3 Rev. A, ADA4891-1/-2/-3/-4 Rev. F, ADP7104 Rev. I, ADP7142 Rev. A, MAX1719/MAX1720/MAX1721 19-1439 Rev 2 |
+| Texas Instruments | TLV9152 SBOS986E, TLC272 SLOS091F, LMH1980 SNLS263A, LM2776 SNVSA56B |
+| Nexperia | 2N7002NXBK, 74HC00/74HCT00 Rev. 9 |
+| Diodes Incorporated | AP2205 DS41592 |
 
 The charge pumps are averaged models: an ideal inverter behind the output resistance from the datasheet. The models have no switching ripple.
 

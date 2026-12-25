@@ -41,24 +41,16 @@ mod app {
 
     static FAULTED: AtomicBool = AtomicBool::new(false);
 
-    // The code below reaches these signals through GPIOE. These fail the build
-    // if the pin map moves them to another port.
     const _: () = assert!(pins::VIDEO_BLANK.pin.is_on(Port::E));
     const _: () = assert!(pins::FIELD_ODD_EVEN.pin.is_on(Port::E));
-    // The flyback switch drive is TIM4 channel 1, which reaches PB6 only.
     const _: () = assert!(pins::EHT_PWM.pin.is_on(Port::B) && pins::EHT_PWM.pin.index == 6);
-    // The trip report from td-hv is read through GPIOB.
     const _: () = assert!(pins::HV_PROTECT.pin.is_on(Port::B));
-    // The beam current is read on ADC2 channel 13, which reaches PA5 only.
     const _: () = assert!(pins::BEAM_CURRENT.pin.is_on(Port::A) && pins::BEAM_CURRENT.pin.index == 5);
 
     /// Immediately blanks the video signal.
     /// Used in case of deflection failure to prevent burn-in.
     fn fault_blank() {
-        // SAFETY: GPIOE is a valid, always-mapped peripheral. BSRR and BRR are
-        // write-only set/reset registers, so this single write cannot disturb
-        // the read-modify-write of ODR in the horizontal interrupt, which owns
-        // the GPIOE handle.
+        // SAFETY: BSRR and BRR are write-only, so this cannot disturb the interrupt that owns GPIOE.
         let gpioe = unsafe { &*GPIOE::ptr() };
         if blanking::BLANKED_LEVEL {
             gpioe.bsrr().write(|w| w.bs(pins::VIDEO_BLANK.pin.index).set_bit());
@@ -67,18 +59,10 @@ mod app {
         }
     }
 
-    /// Stops the high-voltage flyback drive and holds its signal low.
-    /// Nothing regulates or supervises the high voltage once the firmware has
-    /// stopped, and td-hv keeps the switch off while the signal is low.
     fn eht_off() {
-        // SAFETY: TIM4 is a valid, always-mapped peripheral. Its channel 1
-        // output mode is the only field `HOTDriver` sets in CCMR1, and it is
-        // written once, at start-up. After that the horizontal interrupt
-        // writes the TIM4 counter and compare value only, so this single
-        // write cannot race with it.
+        // SAFETY: after start-up the interrupt writes only the TIM4 counter and compare value, never CCMR1.
         let tim4 = unsafe { &*TIM4::ptr() };
-        // SAFETY: `OUTPUT_MODE_OFF` is a valid channel output mode, forced
-        // inactive level.
+        // SAFETY: OUTPUT_MODE_OFF is a valid output mode.
         tim4.ccmr1_output().write(|w| unsafe { w.oc1m().bits(eht::OUTPUT_MODE_OFF) });
     }
 
@@ -192,7 +176,6 @@ mod app {
         gpiob.pupdr().modify(|_,w| {w.pupdr0().pull_up()});
         gpioa.moder().modify(|_,w| {w.moder7().input()});
         gpioa.pupdr().modify(|_,w| {w.pupdr7().pull_up()});
-        // odd/even field input from the sync separator
         gpioe.moder().modify(|_,w| {w.moder(pins::FIELD_ODD_EVEN.pin.index).input()});
         gpioe.pupdr().modify(|_,w| {w.pupdr(pins::FIELD_ODD_EVEN.pin.index).pull_up()});
 
@@ -206,13 +189,10 @@ mod app {
         gpiob.afrl().modify(|_,w| {w.afrl6().af2()});
         gpiob.moder().modify(|_,w| {w.moder6().alternate()});
 
-        // trip report from td-hv, low for a trip
-        // the pull-down makes an unplugged td-hv read as tripped, which keeps the flyback drive off
         gpiob.moder().modify(|_,w| {w.moder(pins::HV_PROTECT.pin.index).input()});
         gpiob.pupdr().modify(|_,w| {w.pupdr(pins::HV_PROTECT.pin.index).pull_down()});
 
         // blanking output to lm1205
-        // set the level before enabling the output so the video starts up blanked
         gpioe.odr().modify(|_,w| {w.odr(pins::VIDEO_BLANK.pin.index).bit(blanking::pin_level(false))});
         gpioe.moder().modify(|_,w| {w.moder(pins::VIDEO_BLANK.pin.index).output()});
 
@@ -340,7 +320,6 @@ mod app {
         }
         crt_state.previous_vga_vsync = vsync;
         if *current_scanline >= (total_lines + 10) { *current_scanline = 0 };
-        // handle vertical blanking, and keep the image blanked during a fault
         let fault = FAULTED.load(Ordering::Relaxed) || crt_state.v_scan_fault.is_faulted();
         let beam_on = blanking::beam_on(*current_scanline, VERTICAL_BLANKING_SCANLINES, fault);
         gpioe.odr().modify(|_,w| {w.odr(pins::VIDEO_BLANK.pin.index).bit(blanking::pin_level(beam_on))});
@@ -385,7 +364,6 @@ mod app {
         // perform analog reads
         // todo: trigger these with timer
         let adc_horiz_data = adc.read_all_horiz();
-        // the scan fault detector looks at deflection around the centre of the scan
         crt_state.v_scan_fault.push(
             adc_horiz_data.vertical_class_d_current_post - config.crt.v_offset_amps,
             scan_fault::threshold_amps(config.crt.v_mag_amps));
@@ -457,7 +435,6 @@ mod app {
             }
         });
     }
-
 
     #[idle()]
     fn idle(_cx: idle::Context) -> ! {
