@@ -1,11 +1,5 @@
-//! Checks that stats written by the firmware parse in the desktop app.
-//!
-//! The firmware writes JSON with `serde-json-core` into a fixed buffer, and
-//! the app reads it with `serde_json`.
-
 use td_crt_protocol::{CRTStats, HvDrive};
 
-/// Size of the buffer the firmware serializes stats into.
 const FIRMWARE_BUFFER: usize = 8192;
 
 fn firmware_json(stats: &CRTStats) -> Vec<u8> {
@@ -57,7 +51,6 @@ fn stats_from_firmware_without_the_high_voltage_fields_still_parse() {
 
 #[test]
 fn a_field_of_scan_currents_fits_the_firmware_buffer() {
-    // One sample per line of a 272-line field, with every digit an `f32` can carry.
     let lines = 272;
     let mut stats = CRTStats {
         hv_drive: HvDrive::Starting,

@@ -60,7 +60,22 @@ The flyback model has one node that carries the voltage of the magnetizing induc
 - The sense of a winding comes from the inductance of a pin pair in the note. The coupling factors are 0.98 for pins 4 and 5, -0.88 for pins 5 and 6, and 0.92 for pins 9 and 10.
 - The leakage inductance of a winding comes from the same coupling factors.
 
-The switch models conduct in both directions when on and carry a body diode with the forward voltage and the avalanche voltage from the datasheet. The Schottky model has no breakdown, so that a test can read the reverse voltage the circuit applies. The header of `hv_parts.py` lists the datasheets.
+The switch models conduct in both directions when on and carry a body diode with the forward voltage and the avalanche voltage from the datasheet. The Schottky model has no breakdown, so that a test can read the reverse voltage the circuit applies.
+
+The models in `hv_parts.py` use these datasheet figures:
+
+| Part | Datasheet | Figures |
+| --- | --- | --- |
+| IMBF170R650M1 | Infineon, Revision 1.10 | 1700 V, 650 milliohms at a 12 V gate, 4.5 V threshold, body diode 3.9 V at 1.5 A, 18.7 A peak drain current. The maximum ratings give no avalanche energy. |
+| BSC16DN25NS3 | Infineon | 250 V, 165 milliohms |
+| BSZ42DN25NS3 | Infineon | 250 V, 425 milliohms, taken from the part number |
+| 2ED2101S06F | Infineon | Lockout below 8.9 V on each supply, inputs switch near 2.1 V and 0.9 V, bootstrap diode inside the part with 36 ohms |
+| MCP1416 | Microchip DS20002092 | Non-inverting, input high above 2.4 V and low below 0.8 V |
+| LM2903 | TI SLCS005 | Open collector, 150 mV at 4 mA, inputs work from 0 V to 2 V below the supply |
+| SN74HC00 | TI SCLS181 | Switches near half the supply |
+| SN74HC132 | TI SCLS034 | Schmitt input thresholds |
+| BAT54A | Diodes Incorporated | 30 V reverse, 200 mA, two diodes with a common anode on pin 3 |
+| AP2205 | Diodes Incorporated | 3.3 V regulator |
 
 The model of U1 has the rising and falling input thresholds of the 74HC132 at 3.3 V. `hv_parts.py` holds three pairs: the lowest, the typical and the highest. The tests of the stuck drive signal run on all three.
 

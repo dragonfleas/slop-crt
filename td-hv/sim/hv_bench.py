@@ -1,11 +1,9 @@
-"""Test bench around td-hv: the supplies, the drive signals from the main board, and the tube."""
 import bisect
 import os
 import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-# The netlist export and the ngspice runner are shared with the td-rgbinput tests.
 sys.path.append(os.path.join(HERE, "..", "..", "td-rgbinput", "sim"))
 
 import kicad      # noqa: E402
@@ -13,13 +11,11 @@ import ngspice    # noqa: E402
 from flyback import Flyback, read_measurements    # noqa: E402
 from hv_circuit import Circuit                    # noqa: E402
 
-# TD_HV_SCHEMATIC points the bench at another revision of the schematic.
 SCHEMATIC = os.environ.get("TD_HV_SCHEMATIC") or os.path.join(HERE, "..", "td-hv.kicad_sch")
 
-LINE = 63.556e-6               # NTSC line period
-# The firmware module that sets the on-time of the flyback switch.
+LINE = 63.556e-6
 FIRMWARE_TIMING = os.path.join(HERE, "..", "..", "td-deflect", "td-deflect-core", "src", "eht.rs")
-EARLIER_FIRMWARE_ON_TIME = 5483 / 170e6     # fixed value before the on-time followed the line period
+EARLIER_FIRMWARE_ON_TIME = 5483 / 170e6
 EDGE = 30e-9
 FAST_RESET = "1nF"
 GATE_INPUTS = ("1", "2", "4", "5", "9", "10", "12", "13")
@@ -30,7 +26,6 @@ _cache = {}
 
 
 def firmware_constant(name):
-    """An integer constant of the firmware module that drives the flyback switch."""
     if "firmware" not in _cache:
         with open(FIRMWARE_TIMING, encoding="utf-8") as f:
             _cache["firmware"] = f.read()
@@ -38,21 +33,15 @@ def firmware_constant(name):
 
 
 def firmware_timing():
-    """Retrace allowance in seconds and on-time share, read from the firmware source."""
     return (firmware_constant("RETRACE_ALLOWANCE_NS") * 1e-9,
             firmware_constant("ON_TIME_NUMERATOR") / firmware_constant("ON_TIME_DENOMINATOR"))
 
 
 def firmware_start_delay():
-    """Time the firmware keeps the switch off after td-hv reports no trip, in seconds."""
     return firmware_constant("START_DELAY_NS") * 1e-9
 
 
 def firmware_start(period, lines, ramp=None):
-    """On-times of the first lines of the firmware's start sequence.
-
-    The on-time rises linearly to its full value over the ramp time, which comes from the
-    firmware unless ramp gives another one in seconds."""
     if ramp is None:
         ramp = firmware_constant("START_RAMP_NS") * 1e-9
     full = firmware_on_time(period)
@@ -60,7 +49,6 @@ def firmware_start(period, lines, ramp=None):
 
 
 def firmware_on_time(period):
-    """On-time the td-deflect firmware gives the flyback switch for a line period."""
     allowance, share = firmware_timing()
     return max(0.0, share * (period - allowance))
 
@@ -112,7 +100,6 @@ class Trace:
         return [x - y for x, y in zip(self.window(a, t0, t1), self.window(b, t0, t1))]
 
     def width_above(self, name, level, t0=None, t1=None):
-        """Total time the signal spends above a level inside the window."""
         i = bisect.bisect_left(self.time, self.start if t0 is None else t0)
         j = len(self.time) if t1 is None else bisect.bisect_right(self.time, t1)
         return sum(self.time[k + 1] - self.time[k] for k in range(i, j - 1) if self.v[name][k] > level)
@@ -132,8 +119,6 @@ class Bench:
         self.anode = "tb_anode"
         self.threshold = c.pin("U2", 3)
         self.detector = c.pin("U2", 2)
-        # The gate input that holds the trip latch in reset at power-on and its capacitor, if the
-        # board has them: the input of U1 with a capacitor to ground.
         self.reset = self.reset_capacitor = None
         gates = self.net.components.get("U1")
         if gates is not None and gates.value.startswith("74HC132"):
@@ -153,7 +138,6 @@ class Bench:
         else:
             lines.append("Vtbht %s 0 %g" % (j["ht"], ht))
         if pwm == "pulse" and on_times is not None:
-            # one pulse per line, each with its own on-time
             points = ["0 0"]
             for line, width in enumerate(on_times):
                 if width > 2 * EDGE:
@@ -162,7 +146,6 @@ class Bench:
             lines.append("Vtbpwm tb_pwm 0 PWL(%s)" % " ".join(points))
             lines.append("Rtbpwm tb_pwm %s 50" % j["pwm"])
         elif pwm == "pulse" and stick_at is not None:
-            # normal drive pulses until stick_at, then the signal stays high
             lines.append("Vtbpulse tb_pulse 0 PULSE(0 3.3 0 %g %g %.9g %.9g)" % (EDGE, EDGE, on_time - EDGE, period))
             lines.append("Vtbstick tb_stick 0 PWL(0 0 %.9g 0 %.9g 3.3)" % (stick_at, stick_at + EDGE))
             lines.append("Btbpwm tb_pwm 0 V = max(V(tb_pulse), V(tb_stick))")
@@ -183,12 +166,10 @@ class Bench:
             else:
                 lines.append("Vtb%s tb_%s 0 %g" % (name, name, level))
             lines.append("Rtb%s tb_%s %s 50" % (name, name, j[name]))
-        # the microcontroller inputs on the main board
         for name in ("protect", "tertiary", "drain_sense", "beam", "divider", "current"):
             lines.append("Rtbin_%s %s 0 100meg" % (name, j[name]))
         lines.append("Ctbtube %s 0 %.6g" % (self.anode, tube_farads))
         if beam:
-            # the beam returns through the cathodes to ground
             lines.append("Btbbeam %s 0 I = %.6g * (0.5 + 0.5 * tanh((V(%s) - 500) / 100))" % (self.anode, beam, self.anode))
         lines.append(".options method=gear reltol=1e-3 abstol=1e-9 vntol=1e-4")
         return lines
@@ -196,15 +177,6 @@ class Bench:
     def run(self, ht=123.0, period=LINE, on_time=None, pwm="pulse", hv_hi=0.0, hv_lo=0.0, beam=0.0,
             tube_farads=100e-12, cycles=45, keep=3, ht_step=None, stick_at=None, extra_vectors=(), step=50e-9,
             full_reset=False, on_times=None, **board):
-        """Run the board for a number of line periods and keep the last few.
-
-        The power-on reset of the trip latch lasts about 0.1 s, longer than a run. A run gives the
-        reset capacitor 1 nF, which ends the reset inside the first two lines, unless full_reset is set.
-
-        on_times gives each line its own on-time, for a start sequence. It replaces on_time.
-
-        Returns a Trace whose default window is the kept periods."""
-        # RV1 sits at the top of its range, 6 V, unless a test sets it.
         board.setdefault("pot", 1.0)
         if self.reset_capacitor and not full_reset:
             board = dict(board, values=dict({self.reset_capacitor: FAST_RESET}, **(board.get("values") or {})))

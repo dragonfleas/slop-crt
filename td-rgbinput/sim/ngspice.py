@@ -1,8 +1,3 @@
-"""Run ngspice decks through the ngspice shared library that ships with KiCad.
-
-Each deck runs in its own Python process, so a failed simulation cannot leave
-state behind for the next one.
-"""
 import ctypes
 import json
 import os
@@ -29,7 +24,6 @@ class _VectorInfo(ctypes.Structure):
 
 
 def find_kicad_bin():
-    """Directory that holds kicad-cli and the ngspice library."""
     on_path = shutil.which("kicad-cli")
     candidates = [os.environ.get("KICAD_BIN"), os.path.dirname(on_path) if on_path else None,
                   r"C:\Program Files\KiCad\10.0\bin", "/usr/bin", "/usr/local/bin",
@@ -94,11 +88,6 @@ class SimulationError(RuntimeError):
 
 
 def run(deck, commands, vectors, timeout=600):
-    """Load a deck, run ngspice commands, and return the named vectors.
-
-    deck: list of netlist lines, first line is the title, last line is ".end".
-    Returns {vector name: list of floats, or list of (re, im) pairs for AC results}.
-    """
     job = json.dumps({"deck": deck, "commands": commands, "vectors": vectors})
     proc = subprocess.run([sys.executable, os.path.abspath(__file__)], input=job, capture_output=True,
                           text=True, timeout=timeout)

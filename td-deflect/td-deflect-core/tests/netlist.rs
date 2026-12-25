@@ -1,10 +1,3 @@
-//! Checks the firmware pin map against the KiCad board files in this repository.
-//!
-//! The firmware once read the odd/even field flag from PC15 and drove fault
-//! blanking on PC14, while the board routes those nets to PE0 and PE7. These
-//! tests read the netlists from the `.kicad_pcb` files, so a pin map that
-//! drifts from the board fails here.
-
 use std::fs;
 use std::path::PathBuf;
 
@@ -14,7 +7,6 @@ use td_deflect_core::pins::{self, Pin, Port, Signal};
 const DEFLECT_BOARD: &str = "../td-deflect.kicad_pcb";
 const RGB_BOARD: &str = "../../td-rgbinput-lm1205/td-rgbinput-lm1205.kicad_pcb";
 
-/// A node of a KiCad s-expression file.
 enum Sexp {
     Atom(String),
     List(Vec<Sexp>),
@@ -84,15 +76,12 @@ impl Sexp {
         }
     }
 
-    /// Child lists whose first element is `name`.
     fn children<'a>(&'a self, name: &'a str) -> impl Iterator<Item = &'a Sexp> {
         self.items()
             .iter()
             .filter(move |child| child.items().first().and_then(Sexp::atom) == Some(name))
     }
 
-    /// Last atom of the first child list named `name`, such as the net name
-    /// in `(net 19 "SEP_OE")`.
     fn last_atom_of(&self, name: &str) -> Option<String> {
         let child = self.children(name).next()?;
         child.items().last()?.atom().map(str::to_owned)
@@ -153,7 +142,6 @@ fn load_board(relative_path: &str) -> Vec<Footprint> {
     footprints
 }
 
-/// Parses a pad function such as `PE7` into a pin.
 fn parse_pin(function: &str) -> Option<Pin> {
     let mut chars = function.chars();
     if chars.next()? != 'P' {
@@ -173,7 +161,6 @@ fn parse_pin(function: &str) -> Option<Pin> {
     Some(Pin { port, index })
 }
 
-/// Returns the microcontroller pin the td-deflect board routes `net` to.
 fn board_pin_for(net: &str) -> Pin {
     let board = load_board(DEFLECT_BOARD);
     let mcu = board
@@ -261,15 +248,12 @@ fn blanked_level_matches_the_blank_gate_polarity() {
                 .is_some_and(|f| f.contains("BLANK_GATE"))
         })
         .expect("no blank gate pad on the LM1205");
-    // KiCad writes an active-low pin name as `~{NAME}`.
     let gate_is_active_low = gate
         .function
         .as_deref()
         .is_some_and(|f| f.starts_with("~{"));
     let gate_net = gate.net.as_deref().expect("blank gate is not connected");
 
-    // The only part between the blank net and the gate is a series resistor,
-    // so the level the microcontroller drives reaches the gate uninverted.
     let links: Vec<&Footprint> = board
         .iter()
         .filter(|footprint| {

@@ -1,8 +1,3 @@
-"""Turn the td-hv netlist into a SPICE circuit.
-
-Every component in the netlist must be handled here. A part with no model stops the build,
-so the simulation cannot silently leave a part out.
-"""
 import re
 
 from hv_parts import LIBRARY, SCHMITT_3V3
@@ -10,7 +5,6 @@ from hv_parts import LIBRARY, SCHMITT_3V3
 _SUFFIX = {"p": 1e-12, "n": 1e-9, "u": 1e-6, "µ": 1e-6, "m": 1e-3, "k": 1e3, "K": 1e3, "M": 1e6, "G": 1e9, "": 1.0}
 
 _IGNORED_PARTS = ("MountingHole", "TestPoint", "Conn_")
-# value prefix -> on-resistance, avalanche voltage, threshold, body diode emission factor
 _FETS = {
     "IMBF170R650": dict(ron=0.65, bv=1700, vt=4.5, nd=4, coss="200p"),
     "BSC16DN25": dict(ron=0.165, bv=250, vt=3, nd=1.2, coss="400p"),
@@ -20,7 +14,6 @@ FUSE_OHMS = 0.5
 
 
 def parse_value(text):
-    """'0.1uF' -> 1e-7, '47pF 2000V NP0' -> 4.7e-11, '1M 3000V' -> 1e6, '0.01' -> 0.01."""
     m = re.match(r"\s*(\d+(?:\.\d+)?)\s*([pnuµmkKMG]?)(?:F|R|ohm)?(?:\s|$)", text)
     if not m:
         raise ValueError("cannot read component value %r" % text)
@@ -28,7 +21,6 @@ def parse_value(text):
 
 
 def rating(text):
-    """Voltage rating written in a value, such as '4700pF 2000V'. None when the value has none."""
     m = re.search(r"(\d+)\s*V\b", text)
     return float(m.group(1)) if m else None
 
@@ -61,14 +53,6 @@ class Circuit:
         return not self.netlist.components[ref].dnp
 
     def elements(self, jumper_closed=True, pot=0.5, values=None, removed=(), schmitt="typical"):
-        """SPICE lines for the board.
-
-        jumper_closed: JP1, which connects the primary to HT past the half bridge.
-        pot: position of RV1, 0 with the wiper at pin 1 and 1 with the wiper at pin 3.
-        values: {ref: value text} in place of the schematic values.
-        removed: refs to leave out, for a part that has failed open.
-        schmitt: which pair of input thresholds a Schmitt trigger gate has, a key of SCHMITT_3V3.
-        """
         values = values or {}
         lines = []
         p = self.pin
@@ -97,7 +81,6 @@ class Circuit:
                 lines.append("R%s_1 %s 0 1g" % (ref, p(ref, 1)))
             elif any(value.startswith(k) for k in _FETS):
                 f = next(v for k, v in _FETS.items() if value.startswith(k))
-                # KiCad names repeated pins S_1, S_2 and so on
                 pins = {}
                 for number in sorted(comp.functions, key=int):
                     pins.setdefault(comp.functions[number].split("_")[0], number)

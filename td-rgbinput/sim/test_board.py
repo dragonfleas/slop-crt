@@ -1,12 +1,3 @@
-"""Electrical checks of td-rgbinput, run on the netlist of the schematic.
-
-Run from the repository root:
-
-    python -m unittest discover -s td-rgbinput/sim -v
-
-The limits come from the datasheets of the parts on the board and from the
-boards that connect to it. Each test names its source.
-"""
 import os
 import unittest
 
@@ -18,10 +9,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.join(HERE, "..", "..")
 
 NO_VIDEO = {ch: 0.0 for ch in CHANNELS}
-FULL_VIDEO = {ch: 0.7 for ch in CHANNELS}       # 0.7 V is full white for analog RGB
+FULL_VIDEO = {ch: 0.7 for ch in CHANNELS}
 
-# Pot corners that bound the supply load: the bias pots at maximum load the +5 V
-# rail, and the gain pots at minimum load the -5 V rail.
 POT_CORNERS = {
     "all minimum": pots(0, 0, 0, 0),
     "all centered": pots(0.5, 0.5, 0.5, 0.5),
@@ -30,27 +19,22 @@ POT_CORNERS = {
     "gain maximum, bias minimum": pots(1, 0, 1, 0),
 }
 
-# +5 V regulators by part number: maximum output current, maximum dropout at that
-# current or the nearest figure above the board's load, and junction-to-ambient
-# thermal resistance of the 8-lead SOIC in degrees C per watt.
 REGULATORS = {
-    "ADP7104": {"rated_a": 0.500, "dropout_max_v": 0.325, "theta_ja": 48.5},     # dropout at 300 mA
+    "ADP7104": {"rated_a": 0.500, "dropout_max_v": 0.325, "theta_ja": 48.5},
     "ADP7142": {"rated_a": 0.200, "dropout_max_v": 0.42, "theta_ja": 52.7},
 }
 LM2776_RATED_A = 0.200
-AD8337_IQ_MAX_A = 0.0255        # quiescent current, maximum
+AD8337_IQ_MAX_A = 0.0255
 ADA4891_SUPPLY_MAX_V = 5.5
-ADA4891_INPUT_HEADROOM_V = 0.8  # input range ends this far below the positive supply
-AD8337_OUTPUT_SWING_V = 2.4     # about VCOM, with +-5 V supplies
-MCU_INPUT_MAX_V = 3.6           # the STM32 pins on td-deflect J5 are 3.3 V inputs
-MCU_INPUT_HIGH_V = 2.3          # 0.7 * VDD
-MCU_INPUT_LOW_V = 1.0           # 0.3 * VDD
+ADA4891_INPUT_HEADROOM_V = 0.8
+AD8337_OUTPUT_SWING_V = 2.4
+MCU_INPUT_MAX_V = 3.6
+MCU_INPUT_HIGH_V = 2.3
+MCU_INPUT_LOW_V = 1.0
 LM2406_GAIN = 14.5
 
 
 class ConnectorTests(unittest.TestCase):
-    """The pinout that other boards in the repository expect."""
-
     @classmethod
     def setUpClass(cls):
         cls.net = netlist()
@@ -94,10 +78,6 @@ class ConnectorTests(unittest.TestCase):
 
 
 class LayoutTests(unittest.TestCase):
-    """The circuit board against the schematic that the other tests simulate."""
-
-    # Ground pads that reach the pour through one thermal spoke where the board's rule asks for two.
-    # The v1.1 layout has 24 of them. They are a soldering aid and leave the pad connected.
     INHERITED = {"starved_thermal"}
 
     @classmethod
@@ -120,8 +100,6 @@ class LayoutTests(unittest.TestCase):
 
 
 class SupplyTests(unittest.TestCase):
-    """Rail voltages and regulator loads at the pot settings that draw the most current."""
-
     METERS = (("U2", "+5V"), ("U11", "-5V"))
 
     @classmethod
@@ -148,13 +126,10 @@ class SupplyTests(unittest.TestCase):
             with self.subTest(name):
                 self.assertAlmostEqual(r[b.node("+5V")], 5.0, delta=0.1)
                 self.assertAlmostEqual(r[b.node("+3.3V")], 3.3, delta=0.1)
-                # the charge pump output sags by its 2.5 ohm output resistance
                 self.assertLess(r[b.node("-5V")], -4.6)
                 self.assertGreater(r[b.node("-5V")], -5.05)
 
     def test_5v_regulator_load_is_inside_its_rating(self):
-        # The worst case has every AD8337 at its maximum quiescent current and the
-        # bias pots at maximum. It leaves a fifth of the rating spare.
         for name, r in self.every_case():
             with self.subTest(name):
                 self.assertLess(r[self.i5], 0.8 * self.regulator["rated_a"])
@@ -185,8 +160,6 @@ class SupplyTests(unittest.TestCase):
 
 
 class OutputStageTests(unittest.TestCase):
-    """Black level control and the output amplifiers, without a video signal."""
-
     @classmethod
     def setUpClass(cls):
         cls.bench = Bench()
@@ -206,8 +179,6 @@ class OutputStageTests(unittest.TestCase):
                 self.assertAlmostEqual(r[b.out[ch]] / mixed, 2.0, delta=0.04)
 
     def test_black_level_range(self):
-        # td-neck-294 needs about 1.6 V to 2.0 V at black: the LM2406 gives 50 V out for
-        # 3.3 V in with a gain of -14.5, and black sits near 70 V to 75 V with an 80 V supply.
         b = self.bench
         low = self.levels(pots(bias=0, channel_bias=0))
         high = self.levels(pots(bias=1, channel_bias=1))
@@ -217,8 +188,6 @@ class OutputStageTests(unittest.TestCase):
                 self.assertGreater(high[b.out[ch]], 2.0)
 
     def test_bias_pots_work_across_their_travel(self):
-        # Each tenth of the travel moves the black level. The last tenth moves it less,
-        # because the buffer output stops just short of the +5 V rail under load.
         b = self.bench
         steps = [i / 10 for i in range(11)]
         for name, setting in (("global", lambda s: pots(bias=s)), ("channel", lambda s: pots(channel_bias=s))):
@@ -244,7 +213,6 @@ class OutputStageTests(unittest.TestCase):
         b = self.bench
         r = self.levels(pots(1, 1, 1, 1))
         for ch in CHANNELS:
-            # black at its maximum plus the largest swing the AD8337 can add through the mixer
             mixer = b.net.components
             video, bias_a, bias_b = (float(_ohms(mixer[ref].value)) for ref in ("R17", "R51", "R53"))
             share = (bias_a * bias_b / (bias_a + bias_b)) / (video + bias_a * bias_b / (bias_a + bias_b))
@@ -258,8 +226,6 @@ def _ohms(text):
 
 
 class GainTests(unittest.TestCase):
-    """Small-signal gain from the terminated input to the neck connector."""
-
     @classmethod
     def setUpClass(cls):
         cls.bench = Bench()
@@ -275,15 +241,12 @@ class GainTests(unittest.TestCase):
         return abs(self.response(pot, channel)[1][0])
 
     def test_gain_range(self):
-        # Full white is 0.7 V. The LM2406 swings 50 V at most, which takes 3.4 V of drive.
         self.assertLess(self.gain(pots(gain=0.0)), 0.4)
         top = self.gain(pots(gain=1.0))
         self.assertGreater(top * 0.7, 3.0)
         self.assertLess(top * 0.7, 3.6)
 
     def test_gain_pot_works_across_its_travel(self):
-        # Each twentieth of the travel raises the gain. The first and the last
-        # twentieth raise it less, where the AD8337 reaches the end of its range.
         steps = [i / 20 for i in range(21)]
         gains = [self.gain(pots(gain=s)) for s in steps]
         for s, lower, upper in zip(steps, gains, gains[1:]):
@@ -312,15 +275,12 @@ class GainTests(unittest.TestCase):
                 self.assertLess(max(db(abs(g) / abs(gain[0])) for g in gain), 1.0, "peaking, dB")
 
     def test_bandwidth_into_a_transistor_base(self):
-        # td-neck-cr31 puts a transistor base on each output. Its model is assumed.
         frequency, gain = self.response(pots(gain=1.0), neck="cr31")
         self.assertGreater(corner_frequency(frequency, gain), 8e6)
         self.assertLess(max(db(abs(g) / abs(gain[0])) for g in gain), 1.5, "peaking, dB")
 
 
 class BufferTests(unittest.TestCase):
-    """The op amp buffers that drive the bypassed control voltages."""
-
     @classmethod
     def setUpClass(cls):
         cls.bench = b = Bench()
@@ -331,8 +291,6 @@ class BufferTests(unittest.TestCase):
         }
 
     def test_buffers_settle_after_a_load_step(self):
-        # A 1 mA step into each bypassed node. The op amp sees the bypass capacitor
-        # through its output impedance, so this is where a buffer would ring.
         b = self.bench
         for name, node in self.nodes.items():
             for position in (0.05, 0.5, 0.9):
@@ -348,8 +306,6 @@ class BufferTests(unittest.TestCase):
 
 
 class BlankingTests(unittest.TestCase):
-    """J2 pin 7 is LM1205_BLANK on td-deflect: low blanks the picture."""
-
     @classmethod
     def setUpClass(cls):
         cls.bench = Bench()
@@ -363,14 +319,12 @@ class BlankingTests(unittest.TestCase):
         self.assertLess(max(self.outputs(0.0)), 0.05)
 
     def test_open_input_blanks(self):
-        # the main board's pin is high impedance until its firmware starts
         self.assertLess(max(self.outputs(None)), 0.05)
 
     def test_3v3_high_shows_the_picture(self):
         self.assertGreater(min(self.outputs(3.3)), 2.0)
 
     def test_input_thresholds_suit_3v3_logic(self):
-        # 74HCT inputs: low below 0.8 V, high above 2.0 V
         self.assertLess(max(self.outputs(0.8)), 0.05)
         self.assertGreater(min(self.outputs(2.0)), 2.0)
 
@@ -382,13 +336,10 @@ class BlankingTests(unittest.TestCase):
 
 
 class LineTests(unittest.TestCase):
-    """One video line at full gain: a 0.7 V bar on black, sync on the separate sync input."""
-
     @classmethod
     def setUpClass(cls):
         cls.bench = b = Bench()
         cls.signals = [b.node(name) for name in ("clamp", "/sep_hsync", "/sep_vsync", "/sep_oe")]
-        # the bias pots put black near 1.6 V, where td-neck-294 needs it
         cls.pot = pots(gain=1.0, bias=0.5, channel_bias=0.6)
         vectors = list(b.out.values()) + list(b.cathode.values()) + cls.signals
         cls.trace = b.tran(vectors, lines=6, pot=cls.pot, video=FULL_VIDEO)
@@ -410,7 +361,6 @@ class LineTests(unittest.TestCase):
                 low, high = self.trace.span(b.node(name), 0, LINE)
                 self.assertLess(high, MCU_INPUT_MAX_V)
                 self.assertGreater(low, -0.3)
-        # outside vertical sync, and for a progressive signal, both stay high
         self.assertGreater(self.trace.span(b.node("/sep_vsync"), 0, LINE)[0], MCU_INPUT_HIGH_V)
         self.assertGreater(self.trace.span(b.node("/sep_oe"), 0, LINE)[0], MCU_INPUT_HIGH_V)
 
@@ -451,12 +401,6 @@ class LineTests(unittest.TestCase):
 
 
 class ClampTests(unittest.TestCase):
-    """The black level follows the clamp and ignores the DC level of the source.
-
-    Each channel's source sits at a different DC level, and every source steps by 0.3 V
-    at the start of the third line.
-    """
-
     LINES = 400
     OFFSETS = {"red": 0.0, "green": 0.5, "blue": -0.3}
     STEP = 0.3
@@ -468,7 +412,6 @@ class ClampTests(unittest.TestCase):
                            video={ch: 0.3 for ch in CHANNELS}, offsets=cls.OFFSETS, offset_step=(cls.STEP, 2 * LINE))
 
     def black(self, channel, line):
-        """Black level of a channel on a line, counted from 1."""
         return self.trace.line(self.LINES - line).at(self.bench.out[channel], T_BLACK_AFTER)
 
     def bar(self, channel, line):
@@ -477,7 +420,6 @@ class ClampTests(unittest.TestCase):
         return trace.at(out, T_WHITE) - trace.at(out, T_BLACK_AFTER)
 
     def test_source_step_reaches_the_output_before_the_clamp_acts(self):
-        # guards the test itself: the step must be visible, or the next tests prove nothing
         self.assertGreater(self.black("red", 4) - self.black("red", 2), 0.3)
 
     def test_black_level_recovers(self):
@@ -491,7 +433,6 @@ class ClampTests(unittest.TestCase):
         self.assertLess(max(blacks) - min(blacks), 0.01)
 
     def test_clamp_leaves_the_set_black_level(self):
-        # switching the clamp injects charge, which moves black by a fixed few millivolts
         self.assertAlmostEqual(self.black("red", self.LINES), self.black("red", 2), delta=0.03)
 
     def test_bar_height_ignores_the_source_dc_level(self):
