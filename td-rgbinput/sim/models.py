@@ -7,9 +7,11 @@ that every part stays inside those ranges.
 
 Datasheets used:
   AD8337 Rev. C, ADA4861-3 Rev. A, ADA4891-1/-2/-3/-4 Rev. F (Analog Devices)
-  TLC272 SLOS091F, LMH1980 SNLS263A, LM2776 SNVSA56B (Texas Instruments)
+  TLV9152 SBOS986E, TLC272 SLOS091F, LMH1980 SNLS263A, LM2776 SNVSA56B
+    (Texas Instruments)
   2N7002NXBK, 74HC00/74HCT00 Rev. 9 (Nexperia)
-  ADP7142 Rev. A, MAX1719/MAX1720/MAX1721 19-1439 Rev 2 (Analog Devices)
+  ADP7104 Rev. I, ADP7142 Rev. A, MAX1719/MAX1720/MAX1721 19-1439 Rev 2
+    (Analog Devices)
   AP2205 DS41592 (Diodes Incorporated)
 """
 
@@ -71,6 +73,35 @@ Rg ng 0 {a0 / 1m}
 Cg ng 0 {1m / (6.2831853 * gbw)}
 Bgc ng 0 I = max(V(ng) - (V(vpos) - {hp}), 0) + min(V(ng) - (V(vneg) + {hn}), 0)
 Xo ng out vpos vneg OUTSTAGE ro={ro}
+.ends
+
+* Voltage feedback op amp with a rail-to-rail output, one amplifier.
+*   ro: open loop output impedance, which sets the stability with a
+*     capacitive load.
+*   hp, hn: output headroom to each rail with no load. A load current costs a
+*     further rsat ohms of headroom.
+.subckt VFBAMP_RR inp inn out vpos vneg gbw=1meg a0=1meg ro=500 rsat=60 hp=0.01 hn=0.01 iq=1m cin=1p
+Bq vpos vneg I = {iq} * min(max(V(vpos, vneg) / 2, 0), 1)
+Cin inp inn {cin}
+Bg 0 ng I = 1m * (V(inp) - V(inn))
+Rg ng 0 {a0 / 1m}
+Cg ng 0 {1m / (6.2831853 * gbw)}
+Bhi nhi 0 V = V(vpos) - {hp} + I(Vso) * ({ro} - {rsat})
+Blo nlo 0 V = V(vneg) + {hn} + I(Vso) * ({ro} - {rsat})
+Bgc ng 0 I = max(V(ng) - V(nhi), 0) + min(V(ng) - V(nlo), 0)
+Eo no 0 ng 0 1
+Vso no ns 0
+Ro ns out {ro}
+Bsp vpos 0 I = max(I(Vso), 0)
+Bsn 0 vneg I = max(-I(Vso), 0)
+.ends
+
+* TLV9152, one amplifier. Supply current 560 uA. Gain bandwidth 4.5 MHz.
+* Open loop gain 130 dB. Open loop output impedance 525 ohm. Inputs work
+* across both rails. Output headroom 10 mV with no load and 250 mV into 2 kohm
+* on a 16 V supply, which is 60 ohm (the maximum figures).
+.subckt TLV9152_AMP inp inn out vpos vneg
+X1 inp inn out vpos vneg VFBAMP_RR gbw=4.5meg a0=3meg ro=525 rsat=60 hp=0.01 hn=0.01 iq=0.56m cin=3p
 .ends
 
 * TLC272, one amplifier. Supply current 1.12 mA per package. Unity gain

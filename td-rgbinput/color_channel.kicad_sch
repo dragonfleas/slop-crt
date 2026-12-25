@@ -5,7 +5,7 @@
 	(uuid "41524d81-a7f7-45af-a8c6-15609b68d1fd")
 	(paper "A4")
 	(lib_symbols
-		(symbol "Amplifier_Operational:TLC272"
+		(symbol "td-rgbinput:TLV9152"
 			(pin_names
 				(offset 0.127)
 			)
@@ -25,7 +25,7 @@
 					(justify left)
 				)
 			)
-			(property "Value" "TLC272"
+			(property "Value" "TLV9152"
 				(at 0 -5.08 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -47,7 +47,7 @@
 					)
 				)
 			)
-			(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tlc272.pdf"
+			(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tlv9152.pdf"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -58,7 +58,7 @@
 					)
 				)
 			)
-			(property "Description" "Dual LinCMOS Precision Dual Operational Amplifiers, DIP-8/SOIC-8/SSOP-8"
+			(property "Description" "Dual 16 V, 4.5 MHz, rail-to-rail input and output operational amplifier, SOIC-8"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -101,7 +101,7 @@
 					)
 				)
 			)
-			(symbol "TLC272_1_1"
+			(symbol "TLV9152_1_1"
 				(polyline
 					(pts
 						(xy -5.08 5.08) (xy 5.08 0) (xy -5.08 -5.08) (xy -5.08 5.08)
@@ -169,7 +169,7 @@
 					)
 				)
 			)
-			(symbol "TLC272_2_1"
+			(symbol "TLV9152_2_1"
 				(polyline
 					(pts
 						(xy -5.08 5.08) (xy 5.08 0) (xy -5.08 -5.08) (xy -5.08 5.08)
@@ -237,7 +237,7 @@
 					)
 				)
 			)
-			(symbol "TLC272_3_1"
+			(symbol "TLV9152_3_1"
 				(pin power_in line
 					(at -2.54 -7.62 90)
 					(length 3.81)
@@ -4580,7 +4580,7 @@
 		)
 	)
 	(symbol
-		(lib_id "Amplifier_Operational:TLC272")
+		(lib_id "td-rgbinput:TLV9152")
 		(at 135.89 125.73 0)
 		(unit 2)
 		(body_style 1)
@@ -4601,7 +4601,7 @@
 				)
 			)
 		)
-		(property "Value" "TLC272"
+		(property "Value" "TLV9152"
 			(at 135.89 118.11 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4622,7 +4622,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tlc272.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tlv9152.pdf"
 			(at 135.89 125.73 0)
 			(hide yes)
 			(show_name no)
@@ -4635,6 +4635,28 @@
 		)
 		(property "Description" ""
 			(at 135.89 125.73 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Digikey" ""
+			(at 135.89 125.73 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "TLV9152IDR"
+			(at 135.89 125.73 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4866,7 +4888,7 @@
 		)
 	)
 	(symbol
-		(lib_id "Amplifier_Operational:TLC272")
+		(lib_id "td-rgbinput:TLV9152")
 		(at 34.29 31.75 0)
 		(unit 3)
 		(body_style 1)
@@ -4887,7 +4909,7 @@
 				)
 			)
 		)
-		(property "Value" "TLC272"
+		(property "Value" "TLV9152"
 			(at 34.29 24.13 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4908,7 +4930,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tlc272.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tlv9152.pdf"
 			(at 34.29 31.75 0)
 			(hide yes)
 			(show_name no)
@@ -4921,6 +4943,28 @@
 		)
 		(property "Description" ""
 			(at 34.29 31.75 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Digikey" ""
+			(at 34.29 31.75 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "TLV9152IDR"
+			(at 34.29 31.75 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -5712,7 +5756,7 @@
 		)
 	)
 	(symbol
-		(lib_id "Amplifier_Operational:TLC272")
+		(lib_id "td-rgbinput:TLV9152")
 		(at 107.95 25.4 0)
 		(unit 1)
 		(body_style 1)
@@ -5733,7 +5777,7 @@
 				)
 			)
 		)
-		(property "Value" "TLC272"
+		(property "Value" "TLV9152"
 			(at 107.95 17.78 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5754,7 +5798,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tlc272.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tlv9152.pdf"
 			(at 107.95 25.4 0)
 			(hide yes)
 			(show_name no)
@@ -5767,6 +5811,28 @@
 		)
 		(property "Description" ""
 			(at 107.95 25.4 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Digikey" ""
+			(at 107.95 25.4 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "TLV9152IDR"
+			(at 107.95 25.4 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -6382,7 +6448,7 @@
 				)
 			)
 		)
-		(property "Value" "4.7k"
+		(property "Value" "8.2k"
 			(at 111.76 40.2336 90)
 			(show_name no)
 			(do_not_autoplace no)

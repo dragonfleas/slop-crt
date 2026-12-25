@@ -6,7 +6,7 @@
 	(paper "A3")
 	(title_block
 		(title "td-rgbinput")
-		(rev "1.2")
+		(rev "1.2b")
 	)
 	(lib_symbols
 		(symbol "74xx:74HC00"
@@ -997,7 +997,7 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "Amplifier_Operational:TLC272"
+		(symbol "td-rgbinput:TLV9152"
 			(pin_names
 				(offset 0.127)
 			)
@@ -1017,7 +1017,7 @@
 					(justify left)
 				)
 			)
-			(property "Value" "TLC272"
+			(property "Value" "TLV9152"
 				(at 0 -5.08 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -1039,7 +1039,7 @@
 					)
 				)
 			)
-			(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tlc272.pdf"
+			(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tlv9152.pdf"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -1050,7 +1050,7 @@
 					)
 				)
 			)
-			(property "Description" "Dual LinCMOS Precision Dual Operational Amplifiers, DIP-8/SOIC-8/SSOP-8"
+			(property "Description" "Dual 16 V, 4.5 MHz, rail-to-rail input and output operational amplifier, SOIC-8"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -1093,7 +1093,7 @@
 					)
 				)
 			)
-			(symbol "TLC272_1_1"
+			(symbol "TLV9152_1_1"
 				(polyline
 					(pts
 						(xy -5.08 5.08) (xy 5.08 0) (xy -5.08 -5.08) (xy -5.08 5.08)
@@ -1161,7 +1161,7 @@
 					)
 				)
 			)
-			(symbol "TLC272_2_1"
+			(symbol "TLV9152_2_1"
 				(polyline
 					(pts
 						(xy -5.08 5.08) (xy 5.08 0) (xy -5.08 -5.08) (xy -5.08 5.08)
@@ -1229,7 +1229,7 @@
 					)
 				)
 			)
-			(symbol "TLC272_3_1"
+			(symbol "TLV9152_3_1"
 				(pin power_in line
 					(at -2.54 -7.62 90)
 					(length 3.81)
@@ -3575,7 +3575,7 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "Regulator_Linear:ADP7142ARDZ-5.0"
+		(symbol "td-rgbinput:ADP7104ARDZ-5.0"
 			(exclude_from_sim no)
 			(in_bom yes)
 			(on_board yes)
@@ -3592,7 +3592,7 @@
 					(justify top)
 				)
 			)
-			(property "Value" "ADP7142ARDZ-5.0"
+			(property "Value" "ADP7104ARDZ-5.0"
 				(at 0 6.35 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -3614,7 +3614,7 @@
 					)
 				)
 			)
-			(property "Datasheet" "https://www.analog.com/media/en/technical-documentation/data-sheets/ADP7142.pdf"
+			(property "Datasheet" "https://www.analog.com/media/en/technical-documentation/data-sheets/ADP7104.pdf"
 				(at 0 -12.7 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -3625,7 +3625,7 @@
 					)
 				)
 			)
-			(property "Description" "200mA, Low Noise, CMOS Low Dropout Regulator, Positive, 5.0V Fixed Output, SOIC-8"
+			(property "Description" "500mA, Low Noise, CMOS Low Dropout Regulator, Positive, 5.0V Fixed Output, SOIC-8"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -3658,7 +3658,7 @@
 					)
 				)
 			)
-			(symbol "ADP7142ARDZ-5.0_0_1"
+			(symbol "ADP7104ARDZ-5.0_0_1"
 				(rectangle
 					(start -7.62 5.08)
 					(end 7.62 -5.08)
@@ -3671,7 +3671,7 @@
 					)
 				)
 			)
-			(symbol "ADP7142ARDZ-5.0_1_1"
+			(symbol "ADP7104ARDZ-5.0_1_1"
 				(pin power_out line
 					(at 10.16 2.54 180)
 					(length 2.54)
@@ -3690,11 +3690,10 @@
 						)
 					)
 				)
-				(pin passive line
-					(at 10.16 2.54 180)
+				(pin input line
+					(at 10.16 0 180)
 					(length 2.54)
-					(hide yes)
-					(name "VOUT"
+					(name "SENSE/ADJ"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -3709,10 +3708,10 @@
 						)
 					)
 				)
-				(pin input line
-					(at 10.16 0 180)
+				(pin power_in line
+					(at 0 -7.62 90)
 					(length 2.54)
-					(name "SENSE/ADJ"
+					(name "GND"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -3727,10 +3726,10 @@
 						)
 					)
 				)
-				(pin power_in line
-					(at 0 -7.62 90)
-					(length 2.54)
-					(name "GND"
+				(pin no_connect line
+					(at -8.89 0 0)
+					(length 1.27)
+					(name "NC"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -3764,9 +3763,10 @@
 					)
 				)
 				(pin passive line
-					(at 10.16 -2.54 180)
+					(at 0 -7.62 90)
 					(length 2.54)
-					(name "SS"
+					(hide yes)
+					(name "GND"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -3781,11 +3781,10 @@
 						)
 					)
 				)
-				(pin passive line
-					(at -10.16 2.54 0)
+				(pin open_collector line
+					(at 10.16 -2.54 180)
 					(length 2.54)
-					(hide yes)
-					(name "VIN"
+					(name "PG"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -10983,7 +10982,7 @@
 		)
 	)
 	(symbol
-		(lib_id "Amplifier_Operational:TLC272")
+		(lib_id "td-rgbinput:TLV9152")
 		(at 57.15 34.29 0)
 		(unit 1)
 		(body_style 1)
@@ -11003,7 +11002,7 @@
 				)
 			)
 		)
-		(property "Value" "TLC272"
+		(property "Value" "TLV9152"
 			(at 57.15 27.2796 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11024,7 +11023,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tlc272.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tlv9152.pdf"
 			(at 57.15 34.29 0)
 			(hide yes)
 			(show_name no)
@@ -11045,7 +11044,18 @@
 				)
 			)
 		)
-		(property "Digikey" "296-1309-1-ND"
+		(property "Digikey" ""
+			(at 57.15 34.29 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "TLV9152IDR"
 			(at 57.15 34.29 0)
 			(hide yes)
 			(show_name no)
@@ -12024,7 +12034,7 @@
 		)
 	)
 	(symbol
-		(lib_id "Amplifier_Operational:TLC272")
+		(lib_id "td-rgbinput:TLV9152")
 		(at 55.88 71.12 0)
 		(unit 2)
 		(body_style 1)
@@ -12044,7 +12054,7 @@
 				)
 			)
 		)
-		(property "Value" "TLC272"
+		(property "Value" "TLV9152"
 			(at 55.88 64.1096 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12065,7 +12075,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tlc272.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tlv9152.pdf"
 			(at 55.88 71.12 0)
 			(hide yes)
 			(show_name no)
@@ -12086,7 +12096,18 @@
 				)
 			)
 		)
-		(property "Digikey" "296-1309-1-ND"
+		(property "Digikey" ""
+			(at 55.88 71.12 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "TLV9152IDR"
 			(at 55.88 71.12 0)
 			(hide yes)
 			(show_name no)
@@ -16982,7 +17003,7 @@
 		)
 	)
 	(symbol
-		(lib_id "Amplifier_Operational:TLC272")
+		(lib_id "td-rgbinput:TLV9152")
 		(at 129.54 77.47 0)
 		(unit 3)
 		(body_style 1)
@@ -17002,7 +17023,7 @@
 				)
 			)
 		)
-		(property "Value" "TLC272"
+		(property "Value" "TLV9152"
 			(at 129.54 70.4596 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17023,7 +17044,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tlc272.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tlv9152.pdf"
 			(at 129.54 77.47 0)
 			(hide yes)
 			(show_name no)
@@ -17044,7 +17065,18 @@
 				)
 			)
 		)
-		(property "Digikey" "296-1309-1-ND"
+		(property "Digikey" ""
+			(at 129.54 77.47 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "TLV9152IDR"
 			(at 129.54 77.47 0)
 			(hide yes)
 			(show_name no)
@@ -18310,7 +18342,7 @@
 				)
 			)
 		)
-		(property "Value" "15"
+		(property "Value" "12"
 			(at 100.33 223.6 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19005,7 +19037,7 @@
 		)
 	)
 	(symbol
-		(lib_id "Regulator_Linear:ADP7142ARDZ-5.0")
+		(lib_id "td-rgbinput:ADP7104ARDZ-5.0")
 		(at 129.54 220.98 0)
 		(unit 1)
 		(body_style 1)
@@ -19026,7 +19058,7 @@
 				)
 			)
 		)
-		(property "Value" "ADP7142ARDZ-5.0"
+		(property "Value" "ADP7104ARDZ-5.0"
 			(at 129.54 213.36 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19048,7 +19080,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.analog.com/media/en/technical-documentation/data-sheets/ADP7142.pdf"
+		(property "Datasheet" "https://www.analog.com/media/en/technical-documentation/data-sheets/ADP7104.pdf"
 			(at 129.54 233.68 0)
 			(hide yes)
 			(show_name no)
@@ -19061,6 +19093,17 @@
 		)
 		(property "Description" ""
 			(at 129.54 220.98 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "ADP7104ARDZ-5.0-R7"
+			(at 129.54 220.98 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects

@@ -1,8 +1,8 @@
-**td-rgbinput** is the RGB analog path of the chassis. It sits between the RGB input and the video amplifier on the neck board, and it provides the color controls. Revision 1.2 also separates sync for td-deflect.
+**td-rgbinput** is the RGB analog path of the chassis. It sits between the RGB input and the video amplifier on the neck board, and it provides the color controls. It also separates sync for td-deflect. The current revision is 1.2b.
 
 Consumer sets use an integrated RGB amplifier IC for this job, and none of those ICs are still in production. This board uses amplifier parts that are in production.
 
-Revision 1.2 exists as design files. It has not been built or measured. Simulation checks its behavior, and [sim/README.md](sim/README.md) describes those checks and their results.
+Revision 1.2b exists as design files. It has not been built or measured. Simulation checks its behavior, and [sim/README.md](sim/README.md) describes those checks and their results.
 
 ## Signal path
 
@@ -10,11 +10,11 @@ The three channels are the same circuit.
 
 1. A DIP switch connects a 75 ohm termination. The input is divided by 1k and 270 ohms, then AC coupled through 1 uF.
 2. A 2N7002 connects the coupled signal to the black level reference during the back porch of every line. This clamp restores the DC level. JP1 ties the black level reference to ground.
-3. An AD8337 voltage controlled amplifier sets the gain. Its gain pin receives the buffered global gain voltage through 4.7k and the channel's buffered trim voltage through 33k, with 1.2k to ground.
+3. An AD8337 voltage controlled amplifier sets the gain. Its gain pin receives the buffered global gain voltage through 8.2k and the channel's buffered trim voltage through 33k, with 1.2k to ground.
 4. A resistor adder mixes the amplified signal with the buffered global bias and the buffered channel bias. A second 2N7002 pulls this node to ground while the picture is blanked.
 5. One section of an ADA4891-3 amplifies the result by 2 and drives the neck board through 47 ohms.
 
-The global gain and bias voltages are buffered by a TLC272 with a 0.1 uF capacitor at each output, which keeps the high frequency response of the channels intact.
+The global gain and bias voltages are buffered by a TLV9152 with a 0.1 uF capacitor at each output, which keeps the high frequency response of the channels intact. Three more TLV9152s buffer the trim and bias voltages of the channels.
 
 ## Sync and blanking
 
@@ -28,11 +28,11 @@ td-deflect supplies +12 V on J2.
 
 | Rail | Source | Use |
 | --- | --- | --- |
-| +5 V | ADP7142 regulator, fed through R59 (15 ohms, 1 W) | Amplifiers, logic, pots |
-| -5 V | LM2776 charge pump from +5 V | AD8337, TLC272, gain pots |
+| +5 V | ADP7104 regulator, fed through R59 (12 ohms, 1 W) | Amplifiers, logic, pots |
+| -5 V | LM2776 charge pump from +5 V | AD8337, TLV9152, gain pots |
 | +3.3 V | AP2205 regulator from +12 V | LMH1980 |
 
-R59 takes about 0.4 W of the drop from 12 V to 5 V, which leaves about 0.7 W in the regulator.
+The +5 V regulator is rated for 500 mA. It carries 145 to 173 mA with typical parts, and 215 mA with all three AD8337s at their maximum quiescent current and the bias pots at maximum. R59 takes about 0.3 W of the drop from 12 V to 5 V, which leaves about 0.8 W in the regulator.
 
 ## Connectors
 
@@ -73,13 +73,13 @@ J3 connects to J1 of td-neck-294 with a straight cable.
 
 | Control | Function | Simulated range |
 | --- | --- | --- |
-| RV1 | Gain, all channels | 0.30 to 4.72 from input to output |
-| RV2 | Bias, all channels | Black level of 0.01 to 2.12 V at the output |
-| RV4, RV6, RV8 | Gain trim for red, green, blue | About 27 % up and down at mid gain |
+| RV1 | Gain, all channels | 0.34 to 4.71 from input to output |
+| RV2 | Bias, all channels | Black level of 0.01 to 2.86 V at the output, with the channel bias pots at the same setting |
+| RV4, RV6, RV8 | Gain trim for red, green, blue | 29 % down to 41 % up at mid gain, which is 3 dB each way |
 | RV5, RV7, RV9 | Bias for red, green, blue | |
 | SW1 | 75 ohm termination for red, green, blue and horizontal sync | |
 
-## Changes from v1.1
+## Changes
 
 v1.1 has these faults as drawn:
 
@@ -104,11 +104,24 @@ v1.2 makes these changes:
 - The resistor values of the input divider, the mixer and the output stage are rescaled for the new output amplifier.
 - The layout follows the schematic, with the silkscreen corrected.
 
+v1.2 has these limits in simulation:
+
+- The +5 V regulator carries 208 mA with all three AD8337s at their maximum quiescent current, against a 200 mA rating.
+- The top quarter of RV2's travel has no effect, because the TLC272 buffer reaches its output limit at about 3.4 V.
+- About 15 % of RV1's travel at each end has no effect, because the gain voltage runs past the AD8337's control range.
+
+v1.2b makes these changes:
+
+- The +5 V regulator is an ADP7104, rated for 500 mA. It has the package of the ADP7142 and a different pinout, so the copper around U2 is rerouted.
+- The op amps U1, U12, U13 and U14 are TLV9152s. Their inputs and outputs work across both supply rails, and they have the pinout of the TLC272.
+- R35, R42 and R49 are 8.2k in place of 4.7k, which fits the travel of RV1 to the AD8337's control range.
+- R59 is 12 ohms in place of 15 ohms. The wider bias range raises the largest regulator current, and the lower value keeps R59 at 0.55 W in that case.
+
 ## Limits
 
-- The +5 V regulator carries 145 to 166 mA with typical parts. With all three AD8337s at their maximum quiescent current it carries 208 mA, which is above its 200 mA rating and below its 250 mA minimum current limit.
-- The top quarter of RV2's travel has no effect, because the TLC272 buffer reaches its output limit at about 3.4 V.
-- About 15 % of RV1's travel at each end has no effect, because the AD8337 gain range ends there.
+- The last 7 % of RV2's travel has a reduced effect. The buffer supplies about 5 mA to the three mixers there, and the buffered voltage stops about 0.3 V below the +5 V rail.
+- The last 5 % of RV1's travel has a reduced effect, because the AD8337 reaches its maximum gain there. At the other end the gain stops at 0.34, and the AD8337 can go down to 0.30.
+- The regulator's simulated temperature rise is 37 to 41 degrees C with typical parts and 58 degrees C in the worst case. These figures use the datasheet's thermal resistance, which is for a four-layer board. This board has two layers, so the real rise is higher.
 - The clamp switch adds a fixed offset of about -20 mV to the black level at the output.
 - td-neck-cr31 has a different connector pinout from J3 and needs an adapter cable. Simulated bandwidth into its transistor stage is 11.7 MHz, against 52.8 MHz into the LM2406 on td-neck-294. The transistor model behind the 11.7 MHz figure is an estimate.
 - The LMH1980 needs sync on the horizontal sync input. Its vertical sync and field outputs are valid with composite sync on that pin. With separate sync, td-deflect takes vertical sync from J2 pin 3.

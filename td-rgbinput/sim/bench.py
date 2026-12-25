@@ -125,6 +125,17 @@ class Bench:
         result = ngspice.run(deck, ["tran 50n %.9g %.9g 100n" % (stop, stop - (keep + 0.02) * LINE)], ["time"] + list(vectors))
         return Trace(result, (lines - 1) * LINE)
 
+    def load_step(self, node, amps, pot=None, at=100e-6, stop=600e-6):
+        """Step a current into a node. Returns the times after the step and the node's
+        deviation from its final value."""
+        extra = ["Iload 0 %s PULSE(0 %g %g 50n 50n 1 2)" % (node, amps, at)]
+        deck = self.board.deck("load step", self.body(sync=False, video={ch: 0.0 for ch in CHANNELS}, extra=extra),
+                               pots=pot or pots())
+        result = ngspice.run(deck, ["tran 20n %.9g 0 50n" % stop], ["time", node])
+        final = result[node][-1]
+        after = [(t - at, v - final) for t, v in zip(result["time"], result[node]) if t >= at]
+        return [t for t, _ in after], [d for _, d in after]
+
     def ac(self, vectors, pot=None, **kw):
         deck = self.board.deck("small signal", self.body(sync=False, **kw), pots=pot or pots())
         return ngspice.run(deck, ["ac dec 20 10k 300meg"], ["frequency"] + list(vectors))
