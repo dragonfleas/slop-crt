@@ -4,6 +4,8 @@ The design files are at revision 2.2. This fork has not built or measured the bo
 
 High voltage work on this board is lethal, and a tube emits X-rays when its high voltage is set too high. Bench work uses a dummy load and a high-voltage probe before any tube is connected.
 
+[BRINGUP.md](BRINGUP.md) gives the order of work for the first power-up, with the reading that the simulation expects at each step.
+
 ## Output stage
 
 Q12 is a 1700 V silicon carbide MOSFET that switches pin 1 of the flyback primary to ground. Pin 2 of the primary connects to the HT supply. C24 (4700 pF) is the retrace capacitor. R6 and C5 damp the switch node.

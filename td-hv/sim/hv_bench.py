@@ -1,4 +1,5 @@
 import bisect
+import json
 import os
 import re
 import sys
@@ -12,6 +13,8 @@ from flyback import Flyback, read_measurements    # noqa: E402
 from hv_circuit import Circuit                    # noqa: E402
 
 SCHEMATIC = os.environ.get("TD_HV_SCHEMATIC") or os.path.join(HERE, "..", "td-hv.kicad_sch")
+MEASURED_PART = os.environ.get("TD_HV_MEASURED") or os.path.join(HERE, "measured.json")
+MEASURED_PARAMETERS = ("primary_ohms", "hv_ratio", "bleeder_ohms")
 
 LINE = 63.556e-6
 FIRMWARE_SOURCE = os.path.join(HERE, "..", "..", "td-deflect")
@@ -126,6 +129,20 @@ def measurements():
     return _cache["measured"]
 
 
+def measured_part(path=None):
+    with open(path or MEASURED_PART, encoding="utf-8") as f:
+        entered = json.load(f)
+    part = {name: float(entered[name]) for name in MEASURED_PARAMETERS if entered.get(name) is not None}
+    pairs = {}
+    for pair, millihenries in (entered.get("inductances_mh") or {}).items():
+        if millihenries is not None:
+            a, b = sorted(int(pin) for pin in pair.split("-"))
+            pairs[(a, b)] = float(millihenries) * 1e-3
+    if pairs:
+        part["inductances"] = pairs
+    return part
+
+
 class Trace:
     def __init__(self, vectors, start):
         self.v = vectors
@@ -162,9 +179,9 @@ class Trace:
 
 
 class Bench:
-    def __init__(self, **flyback_parameters):
+    def __init__(self, inductances=None, **flyback_parameters):
         self.net = netlist()
-        self.flyback = Flyback(measurements(), **flyback_parameters)
+        self.flyback = Flyback({**measurements(), **(inductances or {})}, **flyback_parameters)
         self.circuit = Circuit(self.net, self.flyback)
         c = self.circuit
         self.j1 = {name: c.pin("J1", pin) for name, pin in J1.items()}
@@ -248,7 +265,7 @@ class Bench:
             on_time = firmware_on_time(period)
         if on_times is not None:
             on_times = tuple(on_times)[:cycles]
-        key = repr((self.flyback.p, ht, period, on_time, pwm, hv_hi, hv_lo, beam, tube_farads, cycles, keep, ht_step, stick_at,
+        key = repr((self.flyback.p, sorted(self.flyback.measured.items()), ht, period, on_time, pwm, hv_hi, hv_lo, beam, tube_farads, cycles, keep, ht_step, stick_at,
                     extra_vectors, step, on_times, sorted(board.items())))
         if key in _cache:
             return _cache[key]

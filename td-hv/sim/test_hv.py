@@ -1,7 +1,10 @@
+import json
 import os
 import re
+import tempfile
 import unittest
 
+import bringup
 import hv_bench
 from flyback import coupling, dotted_pins
 from hv_bench import (Bench, EARLIER_FIRMWARE_ON_TIME, FIRMWARE_ON_TIME, LINE, firmware_constant, firmware_on_time,
@@ -17,6 +20,8 @@ VARIANTS = {
     "winding capacitance": {"hv_capacitance": 1.5e-9},
     "catalog ratio": {"hv_ratio": 37.0},
 }
+if hv_bench.measured_part():
+    VARIANTS["measured"] = hv_bench.measured_part()
 DERATING = 0.8
 GATE_STILL_OFF_V = 1.5
 MCU_INPUT_LOW_V = 0.3 * 3.3
@@ -118,6 +123,55 @@ class FlybackTests(unittest.TestCase):
         with open(footprint, encoding="utf-8") as f:
             pads = set(re.findall(r'\(pad "?(\d+)"? thru_hole', f.read()))
         self.assertEqual(pads, set(hv_bench.netlist().components["L1"].pins))
+
+
+class MeasuredPartTests(unittest.TestCase):
+    TRUE_RATIO = 33.0
+    TRUE_BLEEDER_OHMS = 420e6
+    LOW_SUPPLY_V = 40.0
+
+    def write(self, entered):
+        handle, path = tempfile.mkstemp(suffix=".json")
+        self.addCleanup(os.remove, path)
+        with os.fdopen(handle, "w", encoding="utf-8") as f:
+            json.dump(entered, f)
+        return path
+
+    def test_file_without_values_adds_no_model(self):
+        path = self.write({"inductances_mh": {"1-2": None}, "primary_ohms": None, "hv_ratio": None})
+        self.assertEqual(hv_bench.measured_part(path), {})
+
+    def test_entered_values_reach_the_flyback_model(self):
+        path = self.write({"inductances_mh": {"2-1": 5.2, "3-6": None}, "primary_ohms": 1.1, "hv_ratio": 31.5,
+                           "bleeder_ohms": None})
+        b = Bench(**hv_bench.measured_part(path))
+        self.assertAlmostEqual(b.flyback.lp, 5.2e-3)
+        self.assertEqual(b.flyback.measured[(3, 6)], hv_bench.measurements()[(3, 6)])
+        self.assertEqual((b.flyback.p["primary_ohms"], b.flyback.p["hv_ratio"]), (1.1, 31.5))
+        self.assertEqual(b.flyback.p["bleeder_ohms"], bench().flyback.p["bleeder_ohms"])
+
+    def test_readings_at_a_low_supply_give_back_the_turns_ratio_and_the_divider_resistance(self):
+        part = Bench(hv_ratio=self.TRUE_RATIO, bleeder_ohms=self.TRUE_BLEEDER_OHMS)
+        seen = bringup.readings(part, self.LOW_SUPPLY_V)
+        anode = 1e3 * seen["anode_kv"]
+        ratio = bringup.fit_ratio(self.LOW_SUPPLY_V, seen["pulse"], anode, {"bleeder_ohms": self.TRUE_BLEEDER_OHMS})
+        self.assertAlmostEqual(ratio, self.TRUE_RATIO, delta=0.5)
+        sense_ohms = parse_value(hv_bench.netlist().components[bringup.SENSE_RESISTOR].value)
+        ohms = bringup.fit_bleeder(anode, seen["divider"], sense_ohms)
+        self.assertAlmostEqual(ohms / self.TRUE_BLEEDER_OHMS, 1.0, delta=0.03)
+
+    def test_bring_up_document_carries_the_readings_of_both_stock_models(self):
+        with open(os.path.join(os.path.dirname(hv_bench.SCHEMATIC), "BRINGUP.md"), encoding="utf-8") as f:
+            document = f.read()
+        for ratio in bringup.RATIOS:
+            with self.subTest(ratio):
+                b = Bench(hv_ratio=ratio)
+                self.assertIn(bringup.table([bringup.readings(b, ht) for ht in bringup.STEPS]), document)
+
+    def test_first_step_stays_below_four_kilovolts(self):
+        for ratio in bringup.RATIOS:
+            with self.subTest(ratio):
+                self.assertLess(bringup.readings(Bench(hv_ratio=ratio), bringup.STEPS[0])["anode_kv"], 4.0)
 
 
 class LayoutTests(unittest.TestCase):
