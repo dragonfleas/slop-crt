@@ -11,7 +11,7 @@ import unittest
 
 import hv_bench
 from flyback import coupling
-from hv_bench import Bench, FIRMWARE_ON_TIME, LINE
+from hv_bench import Bench, EARLIER_FIRMWARE_ON_TIME, FIRMWARE_ON_TIME, LINE, firmware_on_time
 from hv_circuit import rating
 from hv_parts import (BAT54_REVERSE_V, MCU_PIN_MAX_V, MCU_PIN_MIN_V, Q12_DRAIN_V, Q12_PEAK_A)
 
@@ -116,6 +116,19 @@ class DriveTests(unittest.TestCase):
             t = b.run(ht=ht)
             for k in gate_rises(t, b.gate, after=t.start):
                 self.assertLess(t.v[b.drain][k - 3], 10.0)
+
+    def test_switch_turns_on_near_zero_volts_at_higher_line_rates(self):
+        # The on-time follows the line period. The earlier fixed on-time turned the switch on
+        # at the top of the pulse at 24 kHz and was longer than the line at 31.5 kHz.
+        b = bench()
+        for rate in (24000.0, 31500.0):
+            t = b.run(period=1 / rate, cycles=70)
+            with self.subTest(rate=rate):
+                for k in gate_rises(t, b.gate, after=t.start):
+                    self.assertLess(t.v[b.drain][k - 3], 0.1 * 123.0)
+        self.assertGreater(EARLIER_FIRMWARE_ON_TIME, 1 / 31500.0)
+        early = b.run(period=1 / 24000.0, on_time=EARLIER_FIRMWARE_ON_TIME, cycles=70)
+        self.assertGreater(max(early.v[b.drain][k - 3] for k in gate_rises(early, b.gate, after=early.start)), 123.0)
 
     def test_pulse_ends_before_the_next_on_time(self):
         for b, ht in self.cases():

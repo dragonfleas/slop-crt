@@ -62,6 +62,11 @@ pub const FIELD_ODD_EVEN: Signal = Signal::new("SEP_OE", Port::E, 0);
 /// [`crate::blanking`] defines the level that blanks the video.
 pub const VIDEO_BLANK: Signal = Signal::new("LM1205_BLANK", Port::E, 7);
 
+/// Drive signal for the flyback switch on td-hv, an output of TIM4 channel 1.
+///
+/// A high level turns the switch on. [`crate::eht`] sets its timing.
+pub const EHT_PWM: Signal = Signal::new("EHT_PWM", Port::B, 6);
+
 #[cfg(test)]
 mod tests {
     use super::*;

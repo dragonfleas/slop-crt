@@ -218,6 +218,11 @@ fn video_blank_pin_matches_the_board() {
 }
 
 #[test]
+fn eht_pwm_pin_matches_the_board() {
+    assert_matches_board(pins::EHT_PWM);
+}
+
+#[test]
 fn field_odd_even_net_comes_from_the_sync_separator_field_output() {
     let board = load_board(RGB_BOARD);
 

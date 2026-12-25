@@ -20,7 +20,7 @@ Run every test from the repository root:
 python -m unittest discover -s td-hv/sim -v
 ```
 
-The 31 tests take about 2 minutes.
+The 32 tests take about 2 minutes.
 
 Set `TD_HV_SCHEMATIC` to the path of another `td-hv.kicad_sch` to run the tests on a different revision.
 
@@ -63,14 +63,14 @@ The switch models conduct in both directions when on and carry a body diode with
 
 ## Results
 
-Figures for revision 2.1 with JP1 closed, a 15.734 kHz line rate, the firmware on-time of 32.3 us, and the nominal flyback model.
+Figures for revision 2.1 with JP1 closed, a 15.734 kHz line rate, the firmware on-time of 33.4 us, and the nominal flyback model.
 
 | Quantity | HT 100 V | HT 123 V | HT 200 V |
 | --- | --- | --- | --- |
-| Flyback pulse peak at the drain | 597 V | 733 V | 1189 V |
+| Flyback pulse peak at the drain | 596 V | 733 V | 1189 V |
 | Peak primary current | 0.48 A | 0.59 A | 0.96 A |
-| Peak of pin 6 | 71 V | 88 V | 142 V |
-| Detector level at U2 | 0.83 V | 1.02 V | 1.66 V |
+| Peak of pin 6 | 71 V | 87 V | 142 V |
+| Detector level at U2 | 0.82 V | 1.02 V | 1.66 V |
 | `EHT_TERTIARY_WINDING` | 0.85 V | 1.05 V | 1.71 V |
 | `EHT_FLYBACK_VOLTAGE` peak | 0.60 V | 0.73 V | 1.19 V |
 | Reverse voltage on D3 | 56 V | 69 V | 112 V |
@@ -80,9 +80,9 @@ Figures for revision 2.1 with JP1 closed, a 15.734 kHz line rate, the firmware o
 | --- | --- |
 | Pulse peak over supply voltage, across the three flyback models | 5.0 to 6.0 |
 | Pulse width | 16 to 19 us |
-| Pulse peak at 123 V with an on-time of 25, 32.3 and 40 us | 741, 733 and 731 V |
-| Pulse peak at 123 V with C24 at 2700 pF | 1001 V, with the detector level 6 % higher |
-| HT current with a 0.5 mA beam | 65 to 79 mA |
+| Pulse peak at 123 V with an on-time of 25, 33.4 and 40 us | 741, 733 and 731 V |
+| Pulse peak at 123 V with C24 at 2700 pF | 999 V, with the detector level 6 % higher |
+| HT current with a 0.5 mA beam | 65 to 78 mA |
 | `BEAM_CURRENT` with a 0.5 mA beam | -0.55 V on average, -2.9 V at the lowest |
 | Drain voltage with C24 open | 1700 V, the avalanche voltage of Q12 |
 | Primary current 1 ms after `EHT_PWM` sticks high | 18 A |
@@ -91,13 +91,17 @@ Line rates, at HT 123 V with the nominal flyback model:
 
 | Line rate | On-time | Pulse peak over supply | Drain voltage at turn-on |
 | --- | --- | --- | --- |
-| 15.7 kHz | 32.3 us | 6.0 | 0 V |
+| 15.7 kHz | 33.4 us | 6.0 | 0 V |
+| 24 kHz | 17.0 us | 3.6 | 0 V |
+| 31.5 kHz | 9.6 us | 2.3 | 6 V |
+| 38 kHz | 5.5 us | 2.0 | 152 V |
 | 24 kHz | 32.3 us | 6.6 | 800 V |
-| 24 kHz | 14 to 18 us | 3.6 | 0 V |
-| 31.5 kHz | 9 to 11 us | 2.3 to 2.4 | 3 to 9 V |
-| 31.5 kHz | 15.9 us, half the period | 2.9 | 218 V |
 
-The model with 1.5 nF of winding capacitance gives 3.0 times the supply and 0 V at 24 kHz with an on-time of 14 us to 18 us. At 31.5 kHz it turns on with 120 V or more at on-times of 9, 11 and 13 us.
+The first four rows use the on-time of the firmware, which the bench reads from `td-deflect/td-deflect-core/src/eht.rs`. The last row is the fixed on-time the firmware used before, which is also longer than a 31.5 kHz line.
+
+The model with 1.5 nF of winding capacitance gives 3.0 times the supply and 0 V at 24 kHz. At 31.5 kHz it turns on with 121 V. It turns on with 120 V or more there at on-times of 9, 11 and 13 us, so no on-time removes that.
+
+At start-up the drain pulse overshoots its settled value while the tube capacitance charges. With a 200 V supply and tube capacitances from 100 pF to 1500 pF, the highest pulse of the run is 1300 V to 1430 V at an on-time of 32 us, against 1189 V settled. A 24 us on-time gives 990 V to 1300 V.
 
 ## Assumptions
 

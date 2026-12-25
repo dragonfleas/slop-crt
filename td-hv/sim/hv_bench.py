@@ -1,6 +1,7 @@
 """Test bench around td-hv: the supplies, the drive signals from the main board, and the tube."""
 import bisect
 import os
+import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -16,13 +17,36 @@ from hv_circuit import Circuit                    # noqa: E402
 SCHEMATIC = os.environ.get("TD_HV_SCHEMATIC") or os.path.join(HERE, "..", "td-hv.kicad_sch")
 
 LINE = 63.556e-6               # NTSC line period
-# td-deflect-firmware: TIM4 compare value of half the longest line period at a 170 MHz clock
-FIRMWARE_ON_TIME = 5483 / 170e6
+# The firmware module that sets the on-time of the flyback switch.
+FIRMWARE_TIMING = os.path.join(HERE, "..", "..", "td-deflect", "td-deflect-core", "src", "eht.rs")
+EARLIER_FIRMWARE_ON_TIME = 5483 / 170e6     # fixed value before the on-time followed the line period
 EDGE = 30e-9
 J1 = {"12v": 1, "ht": 3, "pwm": 5, "hv_hi": 6, "hv_lo": 7, "protect": 8, "tertiary": 9, "drain_sense": 10,
       "beam": 11, "divider": 12, "current": 13}
 
 _cache = {}
+
+
+def firmware_timing():
+    """Retrace allowance in seconds and on-time share, read from the firmware source."""
+    if "timing" not in _cache:
+        with open(FIRMWARE_TIMING, encoding="utf-8") as f:
+            source = f.read()
+
+        def constant(name):
+            return int(re.search(r"const %s: \w+ = ([\d_]+);" % name, source).group(1).replace("_", ""))
+        _cache["timing"] = (constant("RETRACE_ALLOWANCE_NS") * 1e-9,
+                            constant("ON_TIME_NUMERATOR") / constant("ON_TIME_DENOMINATOR"))
+    return _cache["timing"]
+
+
+def firmware_on_time(period):
+    """On-time the td-deflect firmware gives the flyback switch for a line period."""
+    allowance, share = firmware_timing()
+    return max(0.0, share * (period - allowance))
+
+
+FIRMWARE_ON_TIME = firmware_on_time(LINE)
 
 
 def netlist():
@@ -124,11 +148,13 @@ class Bench:
         lines.append(".options method=gear reltol=1e-3 abstol=1e-9 vntol=1e-4")
         return lines
 
-    def run(self, ht=123.0, period=LINE, on_time=FIRMWARE_ON_TIME, pwm="pulse", hv_hi=0.0, hv_lo=0.0, beam=0.0,
+    def run(self, ht=123.0, period=LINE, on_time=None, pwm="pulse", hv_hi=0.0, hv_lo=0.0, beam=0.0,
             tube_farads=100e-12, cycles=45, keep=3, ht_step=None, extra_vectors=(), step=50e-9, **board):
         """Run the board for a number of line periods and keep the last few.
 
         Returns a Trace whose default window is the kept periods."""
+        if on_time is None:
+            on_time = firmware_on_time(period)
         key = repr((self.flyback.p, ht, period, on_time, pwm, hv_hi, hv_lo, beam, tube_farads, cycles, keep, ht_step,
                     extra_vectors, step, sorted(board.items())))
         if key in _cache:

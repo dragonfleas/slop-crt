@@ -22,6 +22,7 @@ mod app {
     use crate::serial::{Serial, SerialProtocol};
     use crate::v_class_d::VDriveClassD;
     use td_deflect_core::blanking;
+    use td_deflect_core::eht;
     use td_deflect_core::pins::{self, Port};
     use td_deflect_core::scan_fault::{self, ScanFault};
     use crate::horizontal::HOTDriver;
@@ -43,6 +44,8 @@ mod app {
     // if the pin map moves them to another port.
     const _: () = assert!(pins::VIDEO_BLANK.pin.is_on(Port::E));
     const _: () = assert!(pins::FIELD_ODD_EVEN.pin.is_on(Port::E));
+    // The flyback switch drive is TIM4 channel 1, which reaches PB6 only.
+    const _: () = assert!(pins::EHT_PWM.pin.is_on(Port::B) && pins::EHT_PWM.pin.index == 6);
 
     /// Immediately blanks the video signal.
     /// Used in case of deflection failure to prevent burn-in.
@@ -59,11 +62,27 @@ mod app {
         }
     }
 
+    /// Stops the high-voltage flyback drive and holds its signal low.
+    /// Nothing regulates or supervises the high voltage once the firmware has
+    /// stopped, and td-hv keeps the switch off while the signal is low.
+    fn eht_off() {
+        // SAFETY: TIM4 is a valid, always-mapped peripheral. Its channel 1
+        // output mode is the only field `HOTDriver` sets in CCMR1, and it is
+        // written once, at start-up. After that the horizontal interrupt
+        // writes the TIM4 counter and compare value only, so this single
+        // write cannot race with it.
+        let tim4 = unsafe { &*TIM4::ptr() };
+        // SAFETY: `OUTPUT_MODE_OFF` is a valid channel output mode, forced
+        // inactive level.
+        tim4.ccmr1_output().write(|w| unsafe { w.oc1m().bits(eht::OUTPUT_MODE_OFF) });
+    }
+
     #[inline(never)]
     #[panic_handler]
     fn panic(_info: &PanicInfo) -> ! {
         FAULTED.store(true, Ordering::Relaxed);
         fault_blank();
+        eht_off();
         loop {
             atomic::compiler_fence(Ordering::SeqCst);
         }

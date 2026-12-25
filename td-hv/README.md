@@ -18,7 +18,7 @@ In simulation the pulse peaks at about 6 times the supply voltage at a 15.7 kHz 
 
 ## Drive
 
-The microcontroller on td-deflect sends one `EHT_PWM` pulse per line, and the firmware holds the on-time at 32.3 us. The signal passes through U1, where the protection comparator can block it. U13 drives the gate of Q12. R33 holds the drive off while the cable is unplugged.
+The microcontroller on td-deflect sends one `EHT_PWM` pulse per line, and the firmware sets the on-time from the line period. It allows 19 us for the flyback pulse and keeps Q12 on for three quarters of the rest of the line, which is 33.4 us at 15.734 kHz. The signal passes through U1, where the protection comparator can block it. U13 drives the gate of Q12. R33 holds the drive off while the cable is unplugged.
 
 ## Primary supply
 
@@ -82,7 +82,9 @@ The simulation finds these faults in revision 2.1 as drawn. Each has a test that
 ## Limits
 
 - The board has no regulation. The flyback pulse follows the HT voltage and the line period. An on-time between 25 us and 40 us gives the same pulse, so the firmware cannot regulate with the on-time.
-- The fixed 32.3 us on-time suits a 15.7 kHz line rate. At 24 kHz it turns Q12 on at the top of the flyback pulse. An on-time of 14 us to 18 us restores the turn-on at zero volts at 24 kHz, where the pulse falls to between 3.0 and 3.6 times the supply. At 31.5 kHz the pulse takes half the line period. The nominal flyback model then turns on near zero volts with an on-time of 9 us to 11 us and a pulse of 2.4 times the supply. The model with winding capacitance turns on with 120 V or more across Q12 at every on-time tried.
+- The pulse shrinks as the line rate rises: 6.0 times the supply at 15.7 kHz, 3.6 times at 24 kHz and 2.3 times at 31.5 kHz in the nominal flyback model. The high voltage falls with it unless HT rises.
+- Q12 turns on at zero volts up to 24 kHz in every flyback model. At 31.5 kHz the pulse takes half the line period. The nominal model still turns on near zero volts there, and the model with winding capacitance turns on with 120 V across Q12. At 38 kHz the nominal model turns on with 150 V.
+- The firmware accepts line rates from 15.5 kHz to 16 kHz only.
 - The scale of `EHT_VOLTAGE_DIVIDER` in volts per kilovolt depends on the resistance of the focus and screen divider, which is not recorded.
 - The layout carries the part values of the schematic. The schematic names the IMBF170R650M1 for Q12 and the BSC16DN25NS3 for Q1.
 
