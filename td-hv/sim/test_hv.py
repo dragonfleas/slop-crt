@@ -7,7 +7,8 @@ from flyback import coupling
 from hv_bench import (Bench, EARLIER_FIRMWARE_ON_TIME, FIRMWARE_ON_TIME, LINE, firmware_constant, firmware_on_time,
                       firmware_start, firmware_start_delay)
 from hv_circuit import parse_value, rating
-from hv_parts import (BAT54_REVERSE_V, MCU_PIN_MAX_V, MCU_PIN_MIN_V, Q12_DRAIN_V, Q12_PEAK_A, SCHMITT_3V3)
+from hv_parts import (BAT54_REVERSE_V, HALF_BRIDGE_DRAIN_V, MCU_PIN_MAX_V, MCU_PIN_MIN_V, Q12_DRAIN_V, Q12_PEAK_A,
+                      SCHMITT_3V3)
 
 SUPPLIES = (100.0, 123.0, 200.0)
 VARIANTS = {
@@ -231,6 +232,132 @@ class StartTests(unittest.TestCase):
         settled = b.run(ht=max(SUPPLIES), tube_farads=self.MODEL_TUBE).high(b.drain)
         self.assertGreater(t.high(b.drain, 0.0), 1.1 * settled)
         self.assertGreater(t.high(b.drain, 0.0), DERATING * Q12_DRAIN_V)
+
+
+class RegulationTests(unittest.TestCase):
+    HT = max(SUPPLIES)
+    LARGE_TUBE = 2.5e-9
+    MODEL_TUBE = 100e-12
+    DRIVER_LOCKOUT_V = 8.9
+
+    @classmethod
+    def setUpClass(cls):
+        cls.limit = hv_bench.firmware_charge_limit(LINE)
+
+    def switch_voltages(self, b, t):
+        time, node = t.time, t.v[b.bridge_node]
+        first = next(k for k in range(len(time)) if time[k] >= t.start)
+        high = [t.v[b.high_gate][k] - node[k] for k in range(len(time))]
+        low = t.v[b.low_gate]
+        at_high = [self.HT - node[k - 2] for k in range(first + 2, len(time)) if high[k - 1] < 6.0 <= high[k]]
+        at_low = [node[k - 2] for k in range(first + 2, len(time)) if low[k - 1] < 6.0 <= low[k]]
+        return at_high, at_low
+
+    def test_window_sets_the_high_voltage_in_proportion(self):
+        b = bench()
+        windows = (10e-6, 20e-6, 30e-6, 40e-6)
+        slopes = [b.regulated(w, ht=self.HT).mean(b.anode) / w for w in windows]
+        for slope in slopes:
+            self.assertLess(abs(slope / slopes[-1] - 1.0), 0.05)
+
+    def test_no_window_makes_no_high_voltage(self):
+        b = bench()
+        t = b.regulated(0.0, ht=self.HT)
+        self.assertLess(t.mean(b.anode), 100.0)
+        self.assertLess(t.high(b.drain), 5.0)
+
+    def test_longest_window_gives_most_of_the_voltage_of_the_closed_jumper(self):
+        b = bench()
+        for ht in SUPPLIES:
+            with self.subTest(ht=ht):
+                regulated, direct = b.regulated(self.limit, ht=ht), b.run(ht=ht)
+                share = regulated.mean(b.anode) / direct.mean(b.anode)
+                self.assertGreater(share, 0.9)
+                self.assertLess(share, 1.0)
+                self.assertLess(regulated.high(b.drain), direct.high(b.drain))
+
+    def test_longest_window_leaves_the_primary_grounded_for_the_whole_flyback_pulse(self):
+        for variant in VARIANTS:
+            b = bench(variant)
+            t = b.regulated(self.limit, ht=self.HT)
+            peak = t.high(b.drain)
+            during = [node for node, drain in zip(t.window(b.bridge_node), t.window(b.drain)) if drain > 0.05 * peak]
+            with self.subTest(variant=variant):
+                self.assertGreater(len(during), 100)
+                self.assertLess(max(during), 0.05 * self.HT)
+
+    def test_both_switches_close_on_less_than_a_tenth_of_the_supply(self):
+        b = bench()
+        for window in (20e-6, self.limit):
+            with self.subTest(window=window):
+                at_high, at_low = self.switch_voltages(b, b.regulated(window, ht=self.HT))
+                self.assertEqual((len(at_high), len(at_low)), (3, 3))
+                self.assertLess(max(at_high), 0.1 * self.HT)
+                self.assertLess(max(at_low), 0.1 * self.HT)
+
+    def test_switches_never_conduct_together(self):
+        b = bench()
+        for window in (20e-6, self.limit):
+            t = b.regulated(window, ht=self.HT)
+            node = t.v[b.bridge_node]
+            both = [k for k in range(len(t.time)) if t.v[b.high_gate][k] - node[k] > 2.0 and t.v[b.low_gate][k] > 2.0]
+            with self.subTest(window=window):
+                self.assertEqual(both, [])
+
+    def test_high_side_supply_stays_above_the_driver_lockout(self):
+        b = bench()
+        for window in (0.0, 20e-6, self.limit):
+            t = b.regulated(window, ht=self.HT)
+            with self.subTest(window=window):
+                self.assertGreater(min(t.difference(b.bootstrap, b.bridge_node)), self.DRIVER_LOCKOUT_V + 1.0)
+
+    def test_bridge_node_stays_inside_the_switch_rating(self):
+        b = bench()
+        t = b.regulated(self.limit, ht=self.HT)
+        self.assertLess(t.high(b.bridge_node), self.HT + 2.0)
+        self.assertGreater(t.low(b.bridge_node), -2.0)
+        self.assertLessEqual(t.high(b.bridge_node), DERATING * HALF_BRIDGE_DRAIN_V + 2.0)
+
+    def test_supply_current_at_full_beam_is_inside_the_fuse_rating(self):
+        b = bench()
+        t = b.regulated(35e-6, ht=self.HT, beam=1.5e-3, cycles=120)
+        self.assertLess(-t.mean("i(vtbht)"), DERATING * FUSE_A)
+
+    def test_divider_follows_the_anode_under_beam_load_and_the_winding_signal_does_not(self):
+        b = bench()
+        dark = b.regulated(35e-6, ht=self.HT, cycles=120)
+        bright = b.regulated(35e-6, ht=self.HT, beam=1.5e-3, cycles=120)
+        anode = bright.mean(b.anode) / dark.mean(b.anode)
+        divider = bright.mean(b.j1["divider"]) / dark.mean(b.j1["divider"])
+        self.assertLess(anode, 0.99)
+        self.assertLess(abs(divider / anode - 1.0), 0.005)
+        self.assertGreater(bright.mean(b.j1["tertiary"]), dark.mean(b.j1["tertiary"]))
+
+    def test_idle_bridge_tells_a_closed_jumper_from_an_open_one(self):
+        b = bench()
+        winding = hv_bench.firmware_float("PROBE_TERTIARY_VOLTS")
+        share = hv_bench.firmware_float("PROBE_DIVIDER_FRACTION")
+        for ht in SUPPLIES:
+            closed, opened = b.run(ht=ht, cycles=120), b.run(ht=ht, jumper_closed=False, cycles=120)
+            lowest_target = b.regulated(self.limit, ht=ht).mean(b.j1["divider"]) / 2.0
+            with self.subTest(ht=ht):
+                self.assertGreater(closed.mean(b.j1["tertiary"]), 2.0 * winding)
+                self.assertLess(opened.high(b.j1["tertiary"]), winding / 2.0)
+                self.assertGreater(closed.mean(b.j1["divider"]), 2.0 * share * lowest_target)
+                self.assertLess(opened.high(b.j1["divider"]), share * lowest_target / 2.0)
+
+    def test_start_by_the_window_ramp_closes_the_switch_at_zero_and_does_not_overshoot(self):
+        b = bench()
+        final = 40e-6
+        ramp = hv_bench.firmware_constant("RAMP_NS") * 1e-9 * final / self.limit * self.MODEL_TUBE / self.LARGE_TUBE
+        ramp_lines, lines = int(ramp / LINE), 400
+        self.assertLess(ramp_lines, 0.8 * lines)
+        windows = [final * min(1.0, (line + 1) / ramp_lines) for line in range(lines + 1)]
+        t = b.regulated(windows, ht=self.HT, tube_farads=self.MODEL_TUBE, cycles=lines, keep=lines)
+        settled = t.high(b.drain, (lines - 3) * LINE)
+        self.assertLess(t.high(b.drain, 0.0), 1.05 * settled)
+        self.assertLess(t.high(b.anode, 0.0), 1.02 * t.at(b.anode, t.time[-1]))
+        self.assertLess(max(t.v[b.drain][k - 2] for k in gate_rises(t, b.gate)), 0.05 * self.HT)
 
 
 class SenseTests(unittest.TestCase):

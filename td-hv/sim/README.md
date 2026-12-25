@@ -20,7 +20,7 @@ Run every test from the repository root:
 python -m unittest discover -s td-hv/sim -v
 ```
 
-The 41 tests take about 4 minutes.
+The 53 tests take about 7 minutes.
 
 Set `TD_HV_SCHEMATIC` to the path of another `td-hv.kicad_sch` to run the tests on a different revision.
 
@@ -29,7 +29,7 @@ Set `TD_HV_SCHEMATIC` to the path of another `td-hv.kicad_sch` to run the tests 
 | File | Purpose |
 | --- | --- |
 | `test_hv.py` | The tests and the limits they check. |
-| `hv_bench.py` | The test bench: supplies, the drive signals from td-deflect, the tube load, and the transient analysis. It reads the drive timing and the start sequence from the firmware source. |
+| `hv_bench.py` | The test bench: supplies, the drive signals from td-deflect, the tube load, and the transient analysis. It reads the drive timing, the start sequence and the half bridge timing from the firmware source. |
 | `hv_circuit.py` | Turns the netlist into a SPICE circuit. |
 | `flyback.py` | Reads the inductance note and builds the flyback model. |
 | `hv_parts.py` | Behavioral SPICE models of the parts on the board. |
@@ -42,6 +42,7 @@ Set `TD_HV_SCHEMATIC` to the path of another `td-hv.kicad_sch` to run the tests 
 | `LayoutTests` | KiCad's design rule check: the layout has the parts and nets of the schematic, every connection is routed, and no rule is broken. |
 | `DriveTests` | Flyback pulse against the voltage ratings of Q12, C24, C5 and R41. Turn-on at zero volts. Pulse width, switch current, gate drive levels and fuse current. The behavior with no drive signal and with JP1 open. The end of a stuck drive signal, the length of its last on-time across the thresholds of U1, and the pulse that follows. |
 | `StartTests` | The start sequence of the firmware against the overshoot of the flyback pulse, and a start at the full on-time for comparison. |
+| `RegulationTests` | The half bridge with JP1 open and the window timing of the firmware: the high voltage against the window, the longest window against the flyback pulse, the voltage across Q1 and Q2 when they close, the dead time, the supply of the high-side driver, the fuse current, the two sense signals under beam load, the probe for a closed JP1, and a start by a window ramp. |
 | `SenseTests` | The signals to the microcontroller against its pin limits, and their scale. The winding signal against the flyback pulse. |
 | `DetectorTests` | Reverse voltage on the detector diodes. Voltage and power in the divider resistors. |
 | `ProtectionTests` | Threshold range, comparator input range, the trip signal to td-deflect, the hold after a trip, the power-on reset against the start delay of the firmware, the margin at start-up, and the response to a higher flyback pulse and to an open retrace capacitor. |
@@ -122,6 +123,23 @@ A stuck `EHT_PWM` signal, across the thresholds of U1:
 
 The 1700 V entries are the avalanche voltage of Q12 in the model.
 
+The half bridge with JP1 open, at HT 200 V with the nominal flyback model:
+
+| Quantity | Value |
+| --- | --- |
+| High voltage with a window of 10, 20, 30 and 40 us | 5.8, 11.4, 17.0 and 22.5 kV |
+| High voltage with the longest window of 44.1 us | 24.7 kV, against 26.5 kV with JP1 closed |
+| Flyback pulse peak with the longest window | 932 V, against 1197 V with JP1 closed |
+| High voltage with a window of 50 us and 60 us, which both start inside the flyback pulse | 27.9 kV and 24.6 kV |
+| Voltage across Q1 and across Q2 when each closes | Below 1 V |
+| Supply of the high-side driver, lowest value | 11.1 V |
+| High voltage with a 35 us window and a beam of 0, 0.5, 1.0 and 1.5 mA | 19.7, 19.5, 19.4 and 19.2 kV |
+| `EHT_TERTIARY_WINDING` at the same four beam currents | 1.24, 1.27, 1.30 and 1.32 V |
+| HT current with a 35 us window and a 1.5 mA beam | 157 mA |
+| `EHT_TERTIARY_WINDING` and `EHT_VOLTAGE_DIVIDER` with the bridge off | 0.00 V and 0.03 V |
+| Start by a window ramp to 40 us: highest pulse, against 848 V settled | 863 V, with Q12 closing at 1 V |
+| Start at a 40 us window from the first line | 1059 V, with Q12 closing on up to 434 V and the anode 10 % above its settled value |
+
 Line rates, at HT 123 V with the nominal flyback model:
 
 | Line rate | On-time | Pulse peak over supply | Drain voltage at turn-on |
@@ -168,6 +186,8 @@ The items in this section are estimates. No datasheet or measurement backs them.
 - The thresholds of U1 at 3.3 V are interpolated between the 2 V and 4.5 V rows of the datasheet.
 - The switch model has a fixed on-resistance. The current of a turn-on with voltage across the switch is higher in the model than in the part.
 - The fuse is 0.5 ohms and does not open.
+- The half bridge transistors are switches with a fixed on-resistance and a fixed output capacitance. The voltage across them when they close depends on that capacitance and on the dead time.
+- The regulation tests drive the half bridge with a fixed window or a ramp. The control loop of the firmware runs in the unit tests of `td-deflect-core`, against a tube model with a source resistance of 0.4 to 3 megohms and a capacitance of 1 to 4 nF.
 - The circuit has no layout parasitics.
 
 No part of this board revision has been built or measured by this fork.

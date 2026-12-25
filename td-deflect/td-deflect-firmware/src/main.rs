@@ -23,6 +23,7 @@ mod app {
     use crate::v_class_d::VDriveClassD;
     use td_deflect_core::beam::FieldMean;
     use td_deflect_core::blanking;
+    use td_deflect_core::bridge;
     use td_deflect_core::eht;
     use td_deflect_core::pins::{self, Port};
     use td_deflect_core::scan_fault::{self, ScanFault};
@@ -46,6 +47,11 @@ mod app {
     const _: () = assert!(pins::EHT_PWM.pin.is_on(Port::B) && pins::EHT_PWM.pin.index == 6);
     const _: () = assert!(pins::HV_PROTECT.pin.is_on(Port::B));
     const _: () = assert!(pins::BEAM_CURRENT.pin.is_on(Port::A) && pins::BEAM_CURRENT.pin.index == 5);
+    const _: () = assert!(pins::HV_HI.pin.is_on(Port::B) && pins::HV_HI.pin.index == 14);
+    const _: () = assert!(pins::HV_LO.pin.is_on(Port::B) && pins::HV_LO.pin.index == 15);
+    const _: () = assert!(pins::EHT_VOLTAGE_DIVIDER.pin.is_on(Port::A) && pins::EHT_VOLTAGE_DIVIDER.pin.index == 3);
+    const _: () = assert!(pins::EHT_TERTIARY_WINDING.pin.is_on(Port::B) && pins::EHT_TERTIARY_WINDING.pin.index == 1);
+    const _: () = assert!(bridge::dead_ticks(AHB_CLOCK) > 0 && bridge::dead_ticks(AHB_CLOCK) < 128);
 
     /// Immediately blanks the video signal.
     /// Used in case of deflection failure to prevent burn-in.
@@ -64,6 +70,9 @@ mod app {
         let tim4 = unsafe { &*TIM4::ptr() };
         // SAFETY: OUTPUT_MODE_OFF is a valid output mode.
         tim4.ccmr1_output().write(|w| unsafe { w.oc1m().bits(eht::OUTPUT_MODE_OFF) });
+        // SAFETY: after start-up the interrupt never writes the TIM15 output enables in CCER.
+        let tim15 = unsafe { &*TIM15::ptr() };
+        tim15.ccer().write(|w| w.cc1e().clear_bit().cc1ne().clear_bit());
     }
 
     #[inline(never)]
@@ -150,6 +159,7 @@ mod app {
         rcc.ahb2enr().modify(|_,w| { w.gpiocen().bit(true) });
         rcc.ahb2enr().modify(|_,w| { w.gpioeen().bit(true) });
         rcc.apb2enr().modify(|_,w| { w.tim1en().bit(true) });
+        rcc.apb2enr().modify(|_,w| { w.tim15en().bit(true) });
         rcc.ahb2enr().modify(|_,w| { w.dac1en().bit(true) });
         //rcc.apb2enr.modify(|_,w| { w.tim10en().bit(true) });
         rcc.apb1enr1().modify(|_,w| { w.tim3en().bit(true) });
@@ -218,7 +228,9 @@ mod app {
 
         let v_drive_classd = VDriveClassD::new(&rcc, &gpioc, &s.HRTIM_COMMON, &s.HRTIM_MASTER, s.HRTIM_TIME, s.HRTIM_TIMF);
 
-        let mut hot_driver = HOTDriver::new(s.TIM1, s.TIM4);
+        let mut hot_driver = HOTDriver::new(s.TIM1, s.TIM4, s.TIM15);
+        gpiob.afrh().modify(|_,w| {w.afrh14().af1().afrh15().af2()});
+        gpiob.moder().modify(|_,w| {w.moder14().alternate().moder15().alternate()});
         let hsync_capture = HSyncCapture::new(s.TIM3);
         hot_driver.set_frequency(15600);
 
@@ -299,7 +311,7 @@ mod app {
         }
 
         let hv_protect_clear = gpiob.idr().read().idr(pins::HV_PROTECT.pin.index).bit();
-        hot_driver.update(hv_protect_clear);
+        hot_driver.update(hv_protect_clear, config.crt.hv_target_volts, crt_state.hv_sense);
 
         let VERTICAL_MAX_AMPS = 1.0;
         let VERTICAL_BLANKING_SCANLINES = 20;
@@ -369,6 +381,10 @@ mod app {
             scan_fault::threshold_amps(config.crt.v_mag_amps));
         crt_stats.s_voltage = adc_horiz_data.s_voltage;
         crt_state.beam_mean.push(adc_horiz_data.beam_sense_volts);
+        crt_state.hv_sense = bridge::Sense {
+            divider_volts: adc_horiz_data.eht_divider_volts,
+            tertiary_volts: adc_horiz_data.eht_tertiary_volts,
+        };
         let _ = crt_stats.vertical_class_d_current_per_scanline.push(adc_horiz_data.vertical_class_d_current_post);
         let _ = crt_stats.vertical_target_current_per_scanline.push(horizontal_amps);
 
@@ -385,6 +401,15 @@ mod app {
             eht::DriveState::Running => HvDrive::Running,
             eht::DriveState::Tripped => HvDrive::Tripped,
         };
+        crt_stats.hv_bridge = match hot_driver.hv_bridge_mode() {
+            bridge::Mode::Off => HvBridge::Off,
+            bridge::Mode::Probing { .. } => HvBridge::Probing,
+            bridge::Mode::Bypassed => HvBridge::Bypassed,
+            bridge::Mode::Regulating => HvBridge::Regulating,
+            bridge::Mode::Failed => HvBridge::Failed,
+        };
+        crt_stats.hv_divider_volts = adc_horiz_data.eht_divider_volts;
+        crt_stats.hv_charge_us = hot_driver.hv_charge_ticks() as f32 * 1.0e6 / AHB_CLOCK as f32;
 
         // send stats updates over serial
         if *current_scanline == 0 {
@@ -449,6 +474,7 @@ mod app {
         previous_vga_vsync: bool, // used to detect negative edge sync
         v_scan_fault: ScanFault,
         beam_mean: FieldMean,
+        hv_sense: bridge::Sense,
     }
 
     #[allow(unused)]
@@ -458,6 +484,7 @@ mod app {
         vertical_linearity: 0.55,
         s_cap: 1,
         h_pincushion: 0.0,
+        hv_target_volts: 0.0,
     };
 
     #[allow(unused)]
@@ -467,6 +494,7 @@ mod app {
         vertical_linearity: 0.55,
         s_cap: 1,
         h_pincushion: 0.0,
+        hv_target_volts: 0.0,
     };
 
     #[allow(unused)]
@@ -476,6 +504,7 @@ mod app {
         vertical_linearity: 0.55,
         s_cap: 1,
         h_pincushion: 0.01,
+        hv_target_volts: 0.0,
     };
 
     static CRT_CONFIG_NEC_KD_252: CRTConfig = CRTConfig {
@@ -484,6 +513,7 @@ mod app {
         vertical_linearity: 0.55,
         s_cap: 1,
         h_pincushion: 0.0,
+        hv_target_volts: 0.0,
     };
 
     /// Complete runtime configuration, both CRT config + input config

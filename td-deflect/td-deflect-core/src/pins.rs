@@ -46,6 +46,14 @@ pub const HV_PROTECT: Signal = Signal::new("HV_PROTECT", Port::B, 5);
 
 pub const BEAM_CURRENT: Signal = Signal::new("BEAM_CURRENT", Port::A, 5);
 
+pub const HV_HI: Signal = Signal::new("HV_HI", Port::B, 14);
+
+pub const HV_LO: Signal = Signal::new("HV_LO", Port::B, 15);
+
+pub const EHT_VOLTAGE_DIVIDER: Signal = Signal::new("EHT_VOLTAGE_DIVIDER", Port::A, 3);
+
+pub const EHT_TERTIARY_WINDING: Signal = Signal::new("EHT_TERTIARY_WINDING", Port::B, 1);
+
 #[cfg(test)]
 mod tests {
     use super::*;
