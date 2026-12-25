@@ -8,7 +8,8 @@ import unittest
 
 import hv_bench
 from flyback import coupling
-from hv_bench import Bench, EARLIER_FIRMWARE_ON_TIME, FIRMWARE_ON_TIME, LINE, firmware_on_time
+from hv_bench import (Bench, EARLIER_FIRMWARE_ON_TIME, FIRMWARE_ON_TIME, LINE, firmware_constant, firmware_on_time,
+                      firmware_start, firmware_start_delay)
 from hv_circuit import parse_value, rating
 from hv_parts import (BAT54_REVERSE_V, MCU_PIN_MAX_V, MCU_PIN_MIN_V, Q12_DRAIN_V, Q12_PEAK_A, SCHMITT_3V3)
 
@@ -233,6 +234,42 @@ class DriveTests(unittest.TestCase):
                 self.assertLess(t.high(b.drain, stick_at), 0.9 * Q12_DRAIN_V)
 
 
+class StartTests(unittest.TestCase):
+    """The start sequence of the firmware: the on-time rises from zero over the ramp time.
+
+    The tube charges through the flyback, and a larger tube takes longer. A run of the whole
+    ramp with a large tube is too long to simulate, so these tests scale it: a 100 pF tube and a
+    ramp shortened in proportion stand for a 2.5 nF tube and the ramp of the firmware."""
+
+    LARGE_TUBE = 2.5e-9
+    MODEL_TUBE = 100e-12
+    LINES = 420
+
+    def start(self, ramp):
+        b = bench()
+        on_times = firmware_start(LINE, self.LINES, ramp)
+        return b, b.run(ht=max(SUPPLIES), tube_farads=self.MODEL_TUBE, cycles=self.LINES, keep=self.LINES,
+                        on_times=on_times)
+
+    def test_ramp_keeps_the_start_pulse_near_its_settled_value(self):
+        ramp = firmware_constant("START_RAMP_NS") * 1e-9 * self.MODEL_TUBE / self.LARGE_TUBE
+        self.assertLess(ramp, 0.8 * self.LINES * LINE)
+        b, t = self.start(ramp)
+        settled = t.high(b.drain, (self.LINES - 3) * LINE)
+        highest = t.high(b.drain, 0.0)
+        self.assertLess(highest, 1.05 * settled)
+        self.assertLess(highest, DERATING * Q12_DRAIN_V)
+        self.assertLess(t.high(b.anode, 0.0), 1.02 * t.at(b.anode, t.time[-1]))
+
+    def test_start_at_the_full_on_time_overshoots(self):
+        # The reason for the ramp. The firmware once started the drive at the full on-time.
+        b = bench()
+        t = b.run(ht=max(SUPPLIES), tube_farads=self.MODEL_TUBE, cycles=60, keep=60)
+        settled = b.run(ht=max(SUPPLIES), tube_farads=self.MODEL_TUBE).high(b.drain)
+        self.assertGreater(t.high(b.drain, 0.0), 1.1 * settled)
+        self.assertGreater(t.high(b.drain, 0.0), DERATING * Q12_DRAIN_V)
+
+
 class SenseTests(unittest.TestCase):
     """The signals td-hv sends to the microcontroller on the main board."""
 
@@ -379,6 +416,10 @@ class ProtectionTests(unittest.TestCase):
         released = next(t.time[k] for k in range(len(t.time)) if t.v[reset][k] > SCHMITT_3V3["typical"][0])
         self.assertGreater(released, 50e-3)
         self.assertLess(released, 150e-3)
+        # The latch cannot block the drive during its reset. The firmware keeps the switch off
+        # for longer than the reset of a gate with the highest thresholds.
+        longest = next(t.time[k] for k in range(len(t.time)) if t.v[reset][k] > SCHMITT_3V3["high"][0])
+        self.assertGreater(firmware_start_delay(), 1.5 * longest)
         self.assertGreater(t.low(b.j1["protect"], 1e-3), 3.0)
         self.assertLess(t.high(b.gate, 1e-3), 0.5)
 

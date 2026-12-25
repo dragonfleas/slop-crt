@@ -21,6 +21,7 @@ mod app {
     use crate::adc::ADC;
     use crate::serial::{Serial, SerialProtocol};
     use crate::v_class_d::VDriveClassD;
+    use td_deflect_core::beam::FieldMean;
     use td_deflect_core::blanking;
     use td_deflect_core::eht;
     use td_deflect_core::pins::{self, Port};
@@ -46,6 +47,10 @@ mod app {
     const _: () = assert!(pins::FIELD_ODD_EVEN.pin.is_on(Port::E));
     // The flyback switch drive is TIM4 channel 1, which reaches PB6 only.
     const _: () = assert!(pins::EHT_PWM.pin.is_on(Port::B) && pins::EHT_PWM.pin.index == 6);
+    // The trip report from td-hv is read through GPIOB.
+    const _: () = assert!(pins::HV_PROTECT.pin.is_on(Port::B));
+    // The beam current is read on ADC2 channel 13, which reaches PA5 only.
+    const _: () = assert!(pins::BEAM_CURRENT.pin.is_on(Port::A) && pins::BEAM_CURRENT.pin.index == 5);
 
     /// Immediately blanks the video signal.
     /// Used in case of deflection failure to prevent burn-in.
@@ -201,6 +206,11 @@ mod app {
         gpiob.afrl().modify(|_,w| {w.afrl6().af2()});
         gpiob.moder().modify(|_,w| {w.moder6().alternate()});
 
+        // trip report from td-hv, low for a trip
+        // the pull-down makes an unplugged td-hv read as tripped, which keeps the flyback drive off
+        gpiob.moder().modify(|_,w| {w.moder(pins::HV_PROTECT.pin.index).input()});
+        gpiob.pupdr().modify(|_,w| {w.pupdr(pins::HV_PROTECT.pin.index).pull_down()});
+
         // blanking output to lm1205
         // set the level before enabling the output so the video starts up blanked
         gpioe.odr().modify(|_,w| {w.odr(pins::VIDEO_BLANK.pin.index).bit(blanking::pin_level(false))});
@@ -308,7 +318,8 @@ mod app {
             //hsync_capture.apply_phase_feedforward(fb_quantized);
         }
 
-        hot_driver.update();
+        let hv_protect_clear = gpiob.idr().read().idr(pins::HV_PROTECT.pin.index).bit();
+        hot_driver.update(hv_protect_clear);
 
         let VERTICAL_MAX_AMPS = 1.0;
         let VERTICAL_BLANKING_SCANLINES = 20;
@@ -379,6 +390,7 @@ mod app {
             adc_horiz_data.vertical_class_d_current_post - config.crt.v_offset_amps,
             scan_fault::threshold_amps(config.crt.v_mag_amps));
         crt_stats.s_voltage = adc_horiz_data.s_voltage;
+        crt_state.beam_mean.push(adc_horiz_data.beam_sense_volts);
         let _ = crt_stats.vertical_class_d_current_per_scanline.push(adc_horiz_data.vertical_class_d_current_post);
         let _ = crt_stats.vertical_target_current_per_scanline.push(horizontal_amps);
 
@@ -389,9 +401,16 @@ mod app {
                                  .odr3().bit((config.crt.s_cap & 0b0001) == 0) });
 
         crt_stats.faulted = fault;
+        crt_stats.hv_drive = match hot_driver.hv_drive_state() {
+            eht::DriveState::Waiting { .. } => HvDrive::Waiting,
+            eht::DriveState::Starting { .. } => HvDrive::Starting,
+            eht::DriveState::Running => HvDrive::Running,
+            eht::DriveState::Tripped => HvDrive::Tripped,
+        };
 
         // send stats updates over serial
         if *current_scanline == 0 {
+            crt_stats.beam_current_ma = crt_state.beam_mean.take();
             let _ = send_stats::spawn(crt_stats.clone());
             *crt_stats = CRTStats::default(); // reset for a new frame
         }
@@ -452,6 +471,7 @@ mod app {
         current_scanline: i32,
         previous_vga_vsync: bool, // used to detect negative edge sync
         v_scan_fault: ScanFault,
+        beam_mean: FieldMean,
     }
 
     #[allow(unused)]

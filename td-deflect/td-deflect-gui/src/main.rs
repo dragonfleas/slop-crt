@@ -110,6 +110,11 @@ fn build_ui(app: &Application) {
     let s_voltage_label = Label::new(Some("S-cap voltage: 0 V"));
     s_voltage_label.set_attributes(Some(&tnum));
     stats_box.append(&s_voltage_label);
+    let hv_drive_label = Label::new(Some("High voltage: Waiting"));
+    stats_box.append(&hv_drive_label);
+    let beam_current_label = Label::new(Some("Beam current: 0 mA"));
+    beam_current_label.set_attributes(Some(&tnum));
+    stats_box.append(&beam_current_label);
 
     // CRT Configuration Settings
     let geometry_settings_frame = Frame::new(Some("CRT Configuration"));
@@ -259,6 +264,8 @@ fn build_ui(app: &Application) {
                 last_field_phase_label.set_label(&format!("Last field phase: {}", if a.odd { "Odd" } else { "Even" }));
                 vertical_period_label.set_label(&format!("Vertical period: {:.2} ms", output_horizontal_period_us * a.v_lines as f32 / 1000.0));
                 s_voltage_label.set_label(&format!("S-cap voltage: {:.2} V", a.s_voltage));
+                hv_drive_label.set_label(&format!("High voltage: {:?}", a.hv_drive));
+                beam_current_label.set_label(&format!("Beam current: {:.2} mA", a.beam_current_ma));
                 vertical_scope.set_values(vec![a.vertical_target_current_per_scanline.to_vec(), a.vertical_class_d_current_per_scanline.to_vec()]);
             }
         }

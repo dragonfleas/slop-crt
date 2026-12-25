@@ -223,6 +223,16 @@ fn eht_pwm_pin_matches_the_board() {
 }
 
 #[test]
+fn hv_protect_pin_matches_the_board() {
+    assert_matches_board(pins::HV_PROTECT);
+}
+
+#[test]
+fn beam_current_pin_matches_the_board() {
+    assert_matches_board(pins::BEAM_CURRENT);
+}
+
+#[test]
 fn field_odd_even_net_comes_from_the_sync_separator_field_output() {
     let board = load_board(RGB_BOARD);
 

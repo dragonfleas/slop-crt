@@ -1,7 +1,21 @@
-#![no_std]
+#![cfg_attr(not(test), no_std)]
 
 use serde::{Serialize, Deserialize};
 use heapless::Vec;
+
+/// What the firmware is doing with the flyback drive of td-hv.
+#[derive(Default, Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum HvDrive {
+    /// Off, waiting for td-hv to report no trip.
+    #[default]
+    Waiting,
+    /// On, with the on-time rising.
+    Starting,
+    /// On.
+    Running,
+    /// Off until reset, after td-hv reported a trip.
+    Tripped,
+}
 
 /// Debug stats
 #[derive(Default, Clone, Serialize, Deserialize)]
@@ -17,6 +31,13 @@ pub struct CRTStats {
     pub s_voltage: f32,
     pub odd: bool,
     pub faulted: bool,
+    /// State of the flyback drive.
+    #[serde(default)]
+    pub hv_drive: HvDrive,
+    /// Mean current of the high-voltage winding over the last field, in
+    /// milliamps: the beam current plus the current of the focus divider.
+    #[serde(default)]
+    pub beam_current_ma: f32,
     pub vertical_class_d_current_per_scanline: Vec<f32, 512>,
     pub vertical_target_current_per_scanline: Vec<f32, 512>,
 }

@@ -20,7 +20,7 @@ Run every test from the repository root:
 python -m unittest discover -s td-hv/sim -v
 ```
 
-The 39 tests take about 3 minutes.
+The 41 tests take about 4 minutes.
 
 Set `TD_HV_SCHEMATIC` to the path of another `td-hv.kicad_sch` to run the tests on a different revision.
 
@@ -29,7 +29,7 @@ Set `TD_HV_SCHEMATIC` to the path of another `td-hv.kicad_sch` to run the tests 
 | File | Purpose |
 | --- | --- |
 | `test_hv.py` | The tests and the limits they check. |
-| `hv_bench.py` | The test bench: supplies, the drive signals from td-deflect, the tube load, and the transient analysis. |
+| `hv_bench.py` | The test bench: supplies, the drive signals from td-deflect, the tube load, and the transient analysis. It reads the drive timing and the start sequence from the firmware source. |
 | `hv_circuit.py` | Turns the netlist into a SPICE circuit. |
 | `flyback.py` | Reads the inductance note and builds the flyback model. |
 | `hv_parts.py` | Behavioral SPICE models of the parts on the board. |
@@ -41,11 +41,12 @@ Set `TD_HV_SCHEMATIC` to the path of another `td-hv.kicad_sch` to run the tests 
 | `FlybackTests` | The inductance note covers every winding. The pair measurements give the winding sense. The tap voltages fit the K7000's supplies. The symbol has a pin for every footprint pad. |
 | `LayoutTests` | KiCad's design rule check: the layout has the parts and nets of the schematic, every connection is routed, and no rule is broken. |
 | `DriveTests` | Flyback pulse against the voltage ratings of Q12, C24, C5 and R41. Turn-on at zero volts. Pulse width, switch current, gate drive levels and fuse current. The behavior with no drive signal and with JP1 open. The end of a stuck drive signal, the length of its last on-time across the thresholds of U1, and the pulse that follows. |
+| `StartTests` | The start sequence of the firmware against the overshoot of the flyback pulse, and a start at the full on-time for comparison. |
 | `SenseTests` | The signals to the microcontroller against its pin limits, and their scale. The winding signal against the flyback pulse. |
 | `DetectorTests` | Reverse voltage on the detector diodes. Voltage and power in the divider resistors. |
-| `ProtectionTests` | Threshold range, comparator input range, the trip signal to td-deflect, the hold after a trip, the power-on reset, the margin at start-up, and the response to a higher flyback pulse and to an open retrace capacitor. |
+| `ProtectionTests` | Threshold range, comparator input range, the trip signal to td-deflect, the hold after a trip, the power-on reset against the start delay of the firmware, the margin at start-up, and the response to a higher flyback pulse and to an open retrace capacitor. |
 
-No test is marked as an expected failure. On the revision 2.1 files, 11 of the 39 tests fail. They cover the five faults that revision 2.2 fixes, and the td-hv README lists those.
+No test is marked as an expected failure. On the revision 2.1 files, 11 tests fail. They cover the five faults that revision 2.2 fixes, and the td-hv README lists those.
 
 Three tests are characterizations. They record how the stage behaves and guard that record: the pulse follows the supply voltage, the on-time does not set the pulse, and the idle half bridge needs JP1.
 
@@ -120,7 +121,22 @@ The first four rows use the on-time of the firmware, which the bench reads from 
 
 The model with 1.5 nF of winding capacitance gives 3.0 times the supply and 0 V at 24 kHz. At 31.5 kHz it turns on with 121 V. It turns on with 120 V or more there at on-times of 9, 11 and 13 us, so no on-time removes that.
 
-At start-up the drain pulse overshoots its settled value while the tube capacitance charges. With a 200 V supply and tube capacitances from 100 pF to 1500 pF, the highest pulse of the run is 1300 V to 1430 V at an on-time of 32 us, against 1189 V settled. A 24 us on-time gives 990 V to 1300 V.
+A drive that starts at the full on-time overshoots. While the tube charges, no energy returns from the flyback, so the primary current rises from zero through the whole on-time and ends higher than in settled operation. The pulse is high when the tube stops taking that energy. A rising on-time removes the overshoot when the rise is long against the charge time of the tube.
+
+Highest drain pulse of a start at HT 200 V, against 1197 V settled:
+
+| Start | 100 pF tube | 500 pF tube | 1500 pF tube |
+| --- | --- | --- | --- |
+| Full on-time from the first line | 1395 V | 1386 V | 1453 V |
+| On-time rising over 64 lines | 1350 V | 1387 V | 1384 V |
+| On-time rising over 126 lines | 1287 V | | |
+| On-time rising over 256 lines | 1234 V | 1344 V | 1388 V |
+| On-time rising over 315 lines | 1222 V | | |
+| On-time rising over 512 lines | | | 1365 V |
+
+The firmware raises the on-time over 0.5 s, which is 7868 lines. A run of that length is too long to simulate. The 315-line row stands for it: 100 pF with 315 lines has the ratio of ramp to tube capacitance of 2.5 nF with 7868 lines. The anode peaks 0.7 % above its settled voltage in that run.
+
+During a start the switch closes on up to 402 V at HT 200 V, twice the supply, with and without the ramp.
 
 ## Assumptions
 
@@ -132,6 +148,7 @@ The items in this section are estimates. No datasheet or measurement backs them.
 - The focus and screen divider is 300 megohms.
 - The winding 10-9-7 has the sense of pins 4 and 5.
 - The core does not saturate. The stuck drive result understates the current in a real core.
+- The overshoot of a start depends on the ratio of ramp time to tube capacitance. The table of starts supports this: 500 pF with 256 lines gives 1344 V and 100 pF with 64 lines gives 1350 V.
 - The tube is a 100 pF capacitor with a current sink for the beam. A tube with more capacitance takes more of the energy of a long pulse and rises less.
 - The thresholds of U1 at 3.3 V are interpolated between the 2 V and 4.5 V rows of the datasheet.
 - The switch model has a fixed on-resistance. The current of a turn-on with voltage across the switch is higher in the model than in the part.
