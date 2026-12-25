@@ -4789,6 +4789,17 @@
 						(type outline)
 					)
 				)
+				(circle
+					(center 1.524 -13.462)
+					(radius 0.254)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type outline)
+					)
+				)
 				(polyline
 					(pts
 						(xy 2.032 3.81) (xy 2.54 3.81)
@@ -6055,7 +6066,7 @@
 		)
 		(uuid "a79a2664-533b-490d-a3d9-c144a2554651")
 	)
-	(text "dots: ends that rise together\nduring the flyback pulse\n4-5-3-6: one tapped winding\n10-9-7: sense not measured"
+	(text "dots: ends that rise together\nduring the flyback pulse\n4-5-3-6: one tapped winding\n10-9-7: sense from the diagram\nof the HR 7717 replacement"
 		(exclude_from_sim no)
 		(at 156.21 40.386 0)
 		(effects

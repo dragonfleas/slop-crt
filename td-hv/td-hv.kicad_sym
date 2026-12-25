@@ -440,6 +440,17 @@
 					(type outline)
 				)
 			)
+			(circle
+				(center 1.524 -13.462)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
 			(polyline
 				(pts
 					(xy 2.032 3.81) (xy 2.54 3.81)
