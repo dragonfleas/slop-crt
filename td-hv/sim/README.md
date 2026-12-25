@@ -20,7 +20,7 @@ Run every test from the repository root:
 python -m unittest discover -s td-hv/sim -v
 ```
 
-The 31 tests take about 2 minutes.
+The 39 tests take about 3 minutes.
 
 Set `TD_HV_SCHEMATIC` to the path of another `td-hv.kicad_sch` to run the tests on a different revision.
 
@@ -40,12 +40,12 @@ Set `TD_HV_SCHEMATIC` to the path of another `td-hv.kicad_sch` to run the tests 
 | --- | --- |
 | `FlybackTests` | The inductance note covers every winding. The pair measurements give the winding sense. The tap voltages fit the K7000's supplies. The symbol has a pin for every footprint pad. |
 | `LayoutTests` | KiCad's design rule check: the layout has the parts and nets of the schematic, every connection is routed, and no rule is broken. |
-| `DriveTests` | Flyback pulse against the voltage ratings of Q12, C24, C5 and R41. Turn-on at zero volts. Pulse width, switch current, gate drive levels and fuse current. The behavior with no drive signal, with a stuck drive signal, and with JP1 open. |
-| `SenseTests` | The signals to the microcontroller against its pin limits, and their scale. |
-| `DetectorTests` | Reverse voltage on the detector diodes. |
-| `ProtectionTests` | Threshold range, comparator input range, the trip signal to td-deflect, the hold after a trip, and the response to a higher flyback pulse and to an open retrace capacitor. |
+| `DriveTests` | Flyback pulse against the voltage ratings of Q12, C24, C5 and R41. Turn-on at zero volts. Pulse width, switch current, gate drive levels and fuse current. The behavior with no drive signal and with JP1 open. The end of a stuck drive signal, the length of its last on-time across the thresholds of U1, and the pulse that follows. |
+| `SenseTests` | The signals to the microcontroller against its pin limits, and their scale. The winding signal against the flyback pulse. |
+| `DetectorTests` | Reverse voltage on the detector diodes. Voltage and power in the divider resistors. |
+| `ProtectionTests` | Threshold range, comparator input range, the trip signal to td-deflect, the hold after a trip, the power-on reset, the margin at start-up, and the response to a higher flyback pulse and to an open retrace capacitor. |
 
-Six tests are marked as expected failures. Each describes a fault of the board as drawn, and the td-hv README lists them. A fixed schematic turns the test into an unexpected success, which the test run reports.
+No test is marked as an expected failure. On the revision 2.1 files, 11 of the 39 tests fail. They cover the five faults that revision 2.2 fixes, and the td-hv README lists those.
 
 Three tests are characterizations. They record how the stage behaves and guard that record: the pulse follows the supply voltage, the on-time does not set the pulse, and the idle half bridge needs JP1.
 
@@ -61,43 +61,66 @@ The flyback model has one node that carries the voltage of the magnetizing induc
 
 The switch models conduct in both directions when on and carry a body diode with the forward voltage and the avalanche voltage from the datasheet. The Schottky model has no breakdown, so that a test can read the reverse voltage the circuit applies. The header of `hv_parts.py` lists the datasheets.
 
+The model of U1 has the rising and falling input thresholds of the 74HC132 at 3.3 V. `hv_parts.py` holds three pairs: the lowest, the typical and the highest. The tests of the stuck drive signal run on all three.
+
+The bench replaces the reset capacitor C11 with 1 nF, which ends the power-on reset inside the first two lines of a run. One test runs the reset with the value on the board.
+
 ## Results
 
-Figures for revision 2.1 with JP1 closed, a 15.734 kHz line rate, the firmware on-time of 32.3 us, and the nominal flyback model.
+Figures for revision 2.2 with JP1 closed, a 15.734 kHz line rate, the firmware on-time of 33.4 us, and the nominal flyback model.
 
 | Quantity | HT 100 V | HT 123 V | HT 200 V |
 | --- | --- | --- | --- |
-| Flyback pulse peak at the drain | 597 V | 733 V | 1189 V |
-| Peak primary current | 0.48 A | 0.59 A | 0.96 A |
-| Peak of pin 6 | 71 V | 88 V | 142 V |
-| Detector level at U2 | 0.83 V | 1.02 V | 1.66 V |
-| `EHT_TERTIARY_WINDING` | 0.85 V | 1.05 V | 1.71 V |
-| `EHT_FLYBACK_VOLTAGE` peak | 0.60 V | 0.73 V | 1.19 V |
-| Reverse voltage on D3 | 56 V | 69 V | 112 V |
-| Reverse voltage on D4 | 123 V | 151 V | 244 V |
+| Flyback pulse peak at the drain | 601 V | 738 V | 1197 V |
+| Peak primary current | 0.49 A | 0.60 A | 0.97 A |
+| Peak of pin 6 | 72 V | 88 V | 143 V |
+| Detector level at U2 | 1.86 V | 2.31 V | 3.83 V |
+| `EHT_TERTIARY_WINDING` | 0.81 V | 1.01 V | 1.68 V |
+| `EHT_FLYBACK_VOLTAGE` peak | 0.60 V | 0.74 V | 1.20 V |
+| Reverse voltage on D3 | 2.4 V | 2.9 V | 4.8 V |
+| Reverse voltage on D4 | 2.1 V | 2.6 V | 4.3 V |
 
 | Quantity | Value |
 | --- | --- |
 | Pulse peak over supply voltage, across the three flyback models | 5.0 to 6.0 |
 | Pulse width | 16 to 19 us |
-| Pulse peak at 123 V with an on-time of 25, 32.3 and 40 us | 741, 733 and 731 V |
-| Pulse peak at 123 V with C24 at 2700 pF | 1001 V, with the detector level 6 % higher |
-| HT current with a 0.5 mA beam | 65 to 79 mA |
-| `BEAM_CURRENT` with a 0.5 mA beam | -0.55 V on average, -2.9 V at the lowest |
-| Drain voltage with C24 open | 1700 V, the avalanche voltage of Q12 |
-| Primary current 1 ms after `EHT_PWM` sticks high | 18 A |
+| Pulse peak at 123 V with an on-time of 25, 33.4 and 40 us | 741, 733 and 732 V |
+| Pulse peak at 123 V with C24 at 2700 pF | 1008 V, with the detector level 43 % higher |
+| Detector level at 123 V, across the three flyback models | 1.88 to 2.31 V |
+| HT current with a 0.5 mA beam | 65 to 78 mA |
+| `BEAM_CURRENT` with a beam of 0, 0.5 and 1.5 mA | 3.22, 2.71 and 1.72 V |
+| Trip after HT steps from 123 V to 200 V, with the threshold at 2.76 V | 0.14 ms |
+| Trip with C24 open, from the first pulse | 0.9 ms, with the drain at 1700 V until then |
+| Power-on reset with the lowest, typical and highest thresholds of U1 | 42, 84 and 126 ms |
+
+A stuck `EHT_PWM` signal, across the thresholds of U1:
+
+| Quantity | Lowest | Typical | Highest |
+| --- | --- | --- | --- |
+| Last on-time | 111 us | 70 us | 41 us |
+| Switch current at its end, HT 123 V | 2.4 A | 1.5 A | 0.7 A |
+| Drain peak of the pulse that follows, HT 123 V | 1459 V | 1123 V | 837 V |
+| Anode peak in that pulse, against 16.3 kV settled | 23.5 kV | 19.3 kV | 17.1 kV |
+| Drain peak, HT 140 V | 1661 V | 1278 V | 953 V |
+| Drain peak, HT 200 V | 1700 V | 1700 V | 1360 V |
+
+The 1700 V entries are the avalanche voltage of Q12 in the model.
 
 Line rates, at HT 123 V with the nominal flyback model:
 
 | Line rate | On-time | Pulse peak over supply | Drain voltage at turn-on |
 | --- | --- | --- | --- |
-| 15.7 kHz | 32.3 us | 6.0 | 0 V |
+| 15.7 kHz | 33.4 us | 6.0 | 0 V |
+| 24 kHz | 17.0 us | 3.6 | 0 V |
+| 31.5 kHz | 9.6 us | 2.3 | 6 V |
+| 38 kHz | 5.5 us | 2.0 | 152 V |
 | 24 kHz | 32.3 us | 6.6 | 800 V |
-| 24 kHz | 14 to 18 us | 3.6 | 0 V |
-| 31.5 kHz | 9 to 11 us | 2.3 to 2.4 | 3 to 9 V |
-| 31.5 kHz | 15.9 us, half the period | 2.9 | 218 V |
 
-The model with 1.5 nF of winding capacitance gives 3.0 times the supply and 0 V at 24 kHz with an on-time of 14 us to 18 us. At 31.5 kHz it turns on with 120 V or more at on-times of 9, 11 and 13 us.
+The first four rows use the on-time of the firmware, which the bench reads from `td-deflect/td-deflect-core/src/eht.rs`. The last row is the fixed on-time the firmware used before, which is also longer than a 31.5 kHz line.
+
+The model with 1.5 nF of winding capacitance gives 3.0 times the supply and 0 V at 24 kHz. At 31.5 kHz it turns on with 121 V. It turns on with 120 V or more there at on-times of 9, 11 and 13 us, so no on-time removes that.
+
+At start-up the drain pulse overshoots its settled value while the tube capacitance charges. With a 200 V supply and tube capacitances from 100 pF to 1500 pF, the highest pulse of the run is 1300 V to 1430 V at an on-time of 32 us, against 1189 V settled. A 24 us on-time gives 990 V to 1300 V.
 
 ## Assumptions
 
@@ -109,7 +132,8 @@ The items in this section are estimates. No datasheet or measurement backs them.
 - The focus and screen divider is 300 megohms.
 - The winding 10-9-7 has the sense of pins 4 and 5.
 - The core does not saturate. The stuck drive result understates the current in a real core.
-- The tube is a 100 pF capacitor with a current sink for the beam.
+- The tube is a 100 pF capacitor with a current sink for the beam. A tube with more capacitance takes more of the energy of a long pulse and rises less.
+- The thresholds of U1 at 3.3 V are interpolated between the 2 V and 4.5 V rows of the datasheet.
 - The switch model has a fixed on-resistance. The current of a turn-on with voltage across the switch is higher in the model than in the part.
 - The fuse is 0.5 ohms and does not open.
 - The circuit has no layout parasitics.

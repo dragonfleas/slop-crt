@@ -1,4 +1,5 @@
 use stm32g4::stm32g474::*;
+use td_deflect_core::eht;
 
 use crate::app::AHB_CLOCK;
 use crate::app::MAX_H_PERIOD;
@@ -38,9 +39,9 @@ impl HOTDriver {
         tp.dier().write(|w| { w.uie().set_bit() });
 
         // hv driver
-        thv.ccmr1_output().write(|w| { unsafe { w.oc1m().bits(0b110) } });
+        thv.ccmr1_output().write(|w| { unsafe { w.oc1m().bits(eht::OUTPUT_MODE_DRIVE) } });
         thv.ccer().modify(|_,w| { w.cc1e().set_bit() });
-        thv.ccr1().write(|w| { unsafe { w.ccr().bits(h_pin_period as u32 / 2) } });
+        thv.ccr1().write(|w| { unsafe { w.ccr().bits(eht::on_time_ticks(h_pin_period.into(), AHB_CLOCK)) } });
         thv.arr().write(|w| { unsafe { w.arr().bits(h_pin_period.into()) } });
         thv.cr1().write(|w| { w.cen().set_bit() });
         HOTDriver {
@@ -75,6 +76,8 @@ impl HOTDriver {
         let turn_off_time = period * 2 / 4;
         self.tp.arr().write(|w| { unsafe { w.arr().bits(period - 1) } });
         self.tp.ccr3().write(|w| { unsafe { w.ccr().bits(turn_off_time) } });
+        // the hv switch on-time follows the line period
+        self.thv.ccr1().write(|w| { unsafe { w.ccr().bits(eht::on_time_ticks(period, AHB_CLOCK)) } });
         self.h_pin_period = period as u16;
     }
     pub fn get_period(&self) -> u32 {

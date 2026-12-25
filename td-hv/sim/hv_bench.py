@@ -1,6 +1,7 @@
 """Test bench around td-hv: the supplies, the drive signals from the main board, and the tube."""
 import bisect
 import os
+import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -16,13 +17,38 @@ from hv_circuit import Circuit                    # noqa: E402
 SCHEMATIC = os.environ.get("TD_HV_SCHEMATIC") or os.path.join(HERE, "..", "td-hv.kicad_sch")
 
 LINE = 63.556e-6               # NTSC line period
-# td-deflect-firmware: TIM4 compare value of half the longest line period at a 170 MHz clock
-FIRMWARE_ON_TIME = 5483 / 170e6
+# The firmware module that sets the on-time of the flyback switch.
+FIRMWARE_TIMING = os.path.join(HERE, "..", "..", "td-deflect", "td-deflect-core", "src", "eht.rs")
+EARLIER_FIRMWARE_ON_TIME = 5483 / 170e6     # fixed value before the on-time followed the line period
 EDGE = 30e-9
+FAST_RESET = "1nF"
+GATE_INPUTS = ("1", "2", "4", "5", "9", "10", "12", "13")
 J1 = {"12v": 1, "ht": 3, "pwm": 5, "hv_hi": 6, "hv_lo": 7, "protect": 8, "tertiary": 9, "drain_sense": 10,
       "beam": 11, "divider": 12, "current": 13}
 
 _cache = {}
+
+
+def firmware_timing():
+    """Retrace allowance in seconds and on-time share, read from the firmware source."""
+    if "timing" not in _cache:
+        with open(FIRMWARE_TIMING, encoding="utf-8") as f:
+            source = f.read()
+
+        def constant(name):
+            return int(re.search(r"const %s: \w+ = ([\d_]+);" % name, source).group(1).replace("_", ""))
+        _cache["timing"] = (constant("RETRACE_ALLOWANCE_NS") * 1e-9,
+                            constant("ON_TIME_NUMERATOR") / constant("ON_TIME_DENOMINATOR"))
+    return _cache["timing"]
+
+
+def firmware_on_time(period):
+    """On-time the td-deflect firmware gives the flyback switch for a line period."""
+    allowance, share = firmware_timing()
+    return max(0.0, share * (period - allowance))
+
+
+FIRMWARE_ON_TIME = firmware_on_time(LINE)
 
 
 def netlist():
@@ -89,8 +115,18 @@ class Bench:
         self.anode = "tb_anode"
         self.threshold = c.pin("U2", 3)
         self.detector = c.pin("U2", 2)
+        # The gate input that holds the trip latch in reset at power-on and its capacitor, if the
+        # board has them: the input of U1 with a capacitor to ground.
+        self.reset = self.reset_capacitor = None
+        gates = self.net.components.get("U1")
+        if gates is not None and gates.value.startswith("74HC132"):
+            for pin in GATE_INPUTS:
+                for ref, _ in self.net.nets[gates.pins[pin]]:
+                    part = self.net.components[ref]
+                    if part.part == "C" and "GND" in part.pins.values():
+                        self.reset, self.reset_capacitor = c.pin("U1", int(pin)), ref
 
-    def source_lines(self, ht, period, on_time, pwm, hv_hi, hv_lo, beam, tube_farads, ht_step):
+    def source_lines(self, ht, period, on_time, pwm, hv_hi, hv_lo, beam, tube_farads, ht_step, stick_at=None):
         j = self.j1
         lines = ["Vtb12 %s 0 12" % j["12v"]]
         if ht_step:
@@ -98,7 +134,13 @@ class Bench:
             lines.append("Vtbht %s 0 PWL(0 %g %.9g %g %.9g %g)" % (j["ht"], ht, at, ht, at + 20e-6, level))
         else:
             lines.append("Vtbht %s 0 %g" % (j["ht"], ht))
-        if pwm == "pulse":
+        if pwm == "pulse" and stick_at is not None:
+            # normal drive pulses until stick_at, then the signal stays high
+            lines.append("Vtbpulse tb_pulse 0 PULSE(0 3.3 0 %g %g %.9g %.9g)" % (EDGE, EDGE, on_time - EDGE, period))
+            lines.append("Vtbstick tb_stick 0 PWL(0 0 %.9g 0 %.9g 3.3)" % (stick_at, stick_at + EDGE))
+            lines.append("Btbpwm tb_pwm 0 V = max(V(tb_pulse), V(tb_stick))")
+            lines.append("Rtbpwm tb_pwm %s 50" % j["pwm"])
+        elif pwm == "pulse":
             lines.append("Vtbpwm tb_pwm 0 PULSE(0 3.3 0 %g %g %.9g %.9g)" % (EDGE, EDGE, on_time - EDGE, period))
             lines.append("Rtbpwm tb_pwm %s 50" % j["pwm"])
         elif pwm == "high":
@@ -124,12 +166,22 @@ class Bench:
         lines.append(".options method=gear reltol=1e-3 abstol=1e-9 vntol=1e-4")
         return lines
 
-    def run(self, ht=123.0, period=LINE, on_time=FIRMWARE_ON_TIME, pwm="pulse", hv_hi=0.0, hv_lo=0.0, beam=0.0,
-            tube_farads=100e-12, cycles=45, keep=3, ht_step=None, extra_vectors=(), step=50e-9, **board):
+    def run(self, ht=123.0, period=LINE, on_time=None, pwm="pulse", hv_hi=0.0, hv_lo=0.0, beam=0.0,
+            tube_farads=100e-12, cycles=45, keep=3, ht_step=None, stick_at=None, extra_vectors=(), step=50e-9,
+            full_reset=False, **board):
         """Run the board for a number of line periods and keep the last few.
 
+        The power-on reset of the trip latch lasts about 0.1 s, longer than a run. A run gives the
+        reset capacitor 1 nF, which ends the reset inside the first two lines, unless full_reset is set.
+
         Returns a Trace whose default window is the kept periods."""
-        key = repr((self.flyback.p, ht, period, on_time, pwm, hv_hi, hv_lo, beam, tube_farads, cycles, keep, ht_step,
+        # RV1 sits at the top of its range, 6 V, unless a test sets it.
+        board.setdefault("pot", 1.0)
+        if self.reset_capacitor and not full_reset:
+            board = dict(board, values=dict({self.reset_capacitor: FAST_RESET}, **(board.get("values") or {})))
+        if on_time is None:
+            on_time = firmware_on_time(period)
+        key = repr((self.flyback.p, ht, period, on_time, pwm, hv_hi, hv_lo, beam, tube_farads, cycles, keep, ht_step, stick_at,
                     extra_vectors, step, sorted(board.items())))
         if key in _cache:
             return _cache[key]
@@ -139,7 +191,8 @@ class Bench:
         vectors = ["time", self.drain, self.gate, self.primary_top, self.anode, self.threshold, self.detector,
                    "i(vtbht)"] + sorted(set(self.j1.values()) | set(self.tap.values()) - {"0"}) + list(extra_vectors)
         vectors = list(dict.fromkeys(v for v in vectors if v != "0"))
-        deck = c.deck("td-hv", self.source_lines(ht, period, on_time, pwm, hv_hi, hv_lo, beam, tube_farads, ht_step), **board)
+        deck = c.deck("td-hv", self.source_lines(ht, period, on_time, pwm, hv_hi, hv_lo, beam, tube_farads, ht_step, stick_at),
+                      **board)
         result = ngspice.run(deck, ["tran %.9g %.9g %.9g %.9g uic" % (step, stop, 0.0 if keep >= cycles else start, step)], vectors)
         trace = Trace(result, start if keep < cycles else 0.0)
         _cache[key] = trace
