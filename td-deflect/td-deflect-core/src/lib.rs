@@ -9,3 +9,4 @@
 
 pub mod blanking;
 pub mod pins;
+pub mod scan_fault;

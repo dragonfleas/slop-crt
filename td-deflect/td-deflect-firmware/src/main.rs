@@ -5,7 +5,6 @@ mod adc;
 mod horizontal;
 mod serial;
 mod v_class_d;
-mod scan_fault;
 
 use micromath::F32;
 use rtic::app;
@@ -22,9 +21,9 @@ mod app {
     use crate::adc::ADC;
     use crate::serial::{Serial, SerialProtocol};
     use crate::v_class_d::VDriveClassD;
-    use crate::scan_fault::ScanFault;
     use td_deflect_core::blanking;
     use td_deflect_core::pins::{self, Port};
+    use td_deflect_core::scan_fault::{self, ScanFault};
     use crate::horizontal::HOTDriver;
 
     pub const AHB_CLOCK: u32 = 170_000_000;
@@ -312,7 +311,7 @@ mod app {
         crt_state.previous_vga_vsync = vsync;
         if *current_scanline >= (total_lines + 10) { *current_scanline = 0 };
         // handle vertical blanking, and keep the image blanked during a fault
-        let fault = FAULTED.load(Ordering::Relaxed) || crt_state.v_scan_fault.get_fault();
+        let fault = FAULTED.load(Ordering::Relaxed) || crt_state.v_scan_fault.is_faulted();
         let beam_on = blanking::beam_on(*current_scanline, VERTICAL_BLANKING_SCANLINES, fault);
         gpioe.odr().modify(|_,w| {w.odr(pins::VIDEO_BLANK.pin.index).bit(blanking::pin_level(beam_on))});
 
@@ -356,7 +355,10 @@ mod app {
         // perform analog reads
         // todo: trigger these with timer
         let adc_horiz_data = adc.read_all_horiz();
-        crt_state.v_scan_fault.push(adc_horiz_data.vertical_class_d_current_post);
+        // the scan fault detector looks at deflection around the centre of the scan
+        crt_state.v_scan_fault.push(
+            adc_horiz_data.vertical_class_d_current_post - config.crt.v_offset_amps,
+            scan_fault::threshold_amps(config.crt.v_mag_amps));
         crt_stats.s_voltage = adc_horiz_data.s_voltage;
         let _ = crt_stats.vertical_class_d_current_per_scanline.push(adc_horiz_data.vertical_class_d_current_post);
         let _ = crt_stats.vertical_target_current_per_scanline.push(horizontal_amps);
@@ -367,7 +369,7 @@ mod app {
                                  .odr2().bit((config.crt.s_cap & 0b0010) == 0)
                                  .odr3().bit((config.crt.s_cap & 0b0001) == 0) });
 
-        crt_stats.faulted = FAULTED.load(Ordering::Relaxed);
+        crt_stats.faulted = fault;
 
         // send stats updates over serial
         if *current_scanline == 0 {
