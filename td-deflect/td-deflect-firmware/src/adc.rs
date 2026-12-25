@@ -24,6 +24,8 @@ const REF_VOLTAGE: f32 = 3.3;
 const FULL_SCALE: f32 = 4095.0;
 const VOLTS_PER_COUNT: f32 = REF_VOLTAGE / FULL_SCALE;
 
+const _: () = assert!(td_deflect_core::bridge::TARGET_LIMIT_VOLTS <= 0.91 * REF_VOLTAGE);
+
 const S_CAP_MULTIPLIER: f32 = 101.0/1.0;
 const VERTICAL_CLASS_D_CURRENT_MULTIPLIER: f32 = 1.0/60.0/0.01;
 

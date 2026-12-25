@@ -53,7 +53,14 @@ fn stats_from_firmware_without_the_high_voltage_fields_still_parse() {
 
 #[test]
 fn the_regulator_fields_survive_the_trip_to_the_app() {
-    for state in [HvBridge::Off, HvBridge::Probing, HvBridge::Bypassed, HvBridge::Regulating, HvBridge::Failed] {
+    for state in [
+        HvBridge::Off,
+        HvBridge::Probing,
+        HvBridge::Bypassed,
+        HvBridge::Regulating,
+        HvBridge::Failed,
+        HvBridge::Refused,
+    ] {
         let stats = CRTStats {
             hv_bridge: state,
             hv_divider_volts: 2.125,

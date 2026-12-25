@@ -414,6 +414,7 @@ mod app {
             bridge::Mode::Bypassed => HvBridge::Bypassed,
             bridge::Mode::Regulating => HvBridge::Regulating,
             bridge::Mode::Failed => HvBridge::Failed,
+            bridge::Mode::Refused => HvBridge::Refused,
         };
         crt_stats.beam_limit = match crt_state.beam_limit.state() {
             LimitState::Clear => BeamLimit::Clear,

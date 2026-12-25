@@ -34,6 +34,7 @@ pub enum HvBridge {
     Bypassed,
     Regulating,
     Failed,
+    Refused,
 }
 
 /// Debug stats
