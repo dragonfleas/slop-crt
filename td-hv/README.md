@@ -189,6 +189,29 @@ J1 connects to J9 of td-deflect with a straight cable.
 | 13 | `EHT_FLYBACK_CURRENT` | Out | 10 mV per A in Q12 |
 | 14 | Unconnected | | |
 
+## Ordering
+
+[BOM.md](BOM.md) lists a manufacturer part number and a Digi-Key number for every fitted part. It also lists the parts that stay unfitted, the parts for the cables, and notes on stock and substitutes. The numbers were read on 2026-12-25, and stock changes.
+
+`tools/fab.py` checks the board and writes the files for an order into `td-hv/fab`, which git ignores. Run it from the repository root:
+
+```
+python tools/fab.py td-hv
+```
+
+| File | Use |
+| --- | --- |
+| `td-hv-2.2-gerbers.zip` | Gerber and drill files for the board house |
+| `td-hv-2.2-positions.csv` | Part positions for assembly |
+| `td-hv-2.2-bom.csv` | The parts table of `BOM.md` |
+| `td-hv-2.2-digikey.csv` | Quantity and number of each part and accessory, for the list upload at Digi-Key. `--boards 3` multiplies the quantities by three. |
+
+The board has two layers, measures 90 mm by 71 mm and is 1.6 mm thick in the board file. The smallest track is 0.25 mm wide and the smallest clearance is 0.2 mm.
+
+The script stops when a fitted part has no part number, when the layout differs from the schematic, or when the layout breaks a design rule. It needs KiCad 10 and Python 3, set up as [sim/README.md](sim/README.md) describes. It also rewrites `BOM.md`, and a test in `tools/test_fab.py` fails when that file is out of date.
+
+The flyback comes from another source, and [Supported flybacks](#supported-flybacks) lists the parts. Three notes in `BOM.md` matter before an order: the DC rating of F1, the land pattern of R36, and the stock of U4 and U7.
+
 ## Changes
 
 Revision 2.2 answers five faults that the simulation found in revision 2.1.
@@ -218,6 +241,9 @@ Parts that differ from revision 2.1:
 | C11 | | 1 uF, 0805 |
 | R20, R21 | | 100k, 10k, 0805 |
 | D5, D6 | | BAT54A |
+| Q2 | BSZ42DN25NS3 | BSC16DN25NS3, the part of Q1. The BSZ42DN25NS3 has a 3.3 mm package, and the layout has the 5 mm by 6 mm footprint of Q1 at Q2. |
+
+![Half bridge with the earlier part name at Q2 beside the BSC16DN25NS3](images/schematic-q2-v2.2.png)
 
 TP6 moves to the connector side of R21. The board outline, the connector and the mounting holes are the same.
 
@@ -238,7 +264,7 @@ TP6 moves to the connector side of R21. The board outline, the connector and the
 - The flyback models lose 2 % to 59 % of the high voltage at 1.5 mA with JP1 closed. The largest loss is at HT 100 V in the model with the turns ratio of the HR 7717 catalog.
 - The firmware expects revision 2.2. On revision 2.1 the comparator releases `HV_PROTECT` within a line, which the firmware can miss, and `BEAM_CURRENT` reads as 3.3 mA.
 - With JP1 closed, Q12 closes on up to twice the HT voltage while the tube charges, because no energy returns from the flyback. This lasts for the start, with and without the ramp. A regulated start closes Q12 on 8 V or less.
-- With a window of 10 us or more, Q1, Q2 and Q12 close at zero volts in simulation. With a 5 us window Q1 closes on 25 V to 32 V.
+- With a window of 10 us or more, Q1, Q2 and Q12 close at zero volts in simulation. With a 5 us window Q1 closes on 56 V to 60 V.
 - With JP1 closed, the board has no regulation. The flyback pulse follows the HT voltage and the line period. An on-time between 25 us and 40 us gives the same pulse, so the firmware cannot regulate with the on-time.
 - The regulator holds a voltage at the `EHT_VOLTAGE_DIVIDER` pin. The high voltage that belongs to it comes from a measurement with a high-voltage probe.
 - The microcontroller reads `EHT_VOLTAGE_DIVIDER` up to 3.3 V. The flyback models give 3.9 V at 24.7 kV and 3.3 V at 21 kV. A board whose divider reads above 3.3 V at the wanted high voltage needs a lower value for R7.
@@ -249,7 +275,8 @@ TP6 moves to the connector side of R21. The board outline, the connector and the
 - Q12 turns on at zero volts up to 24 kHz in every flyback model. At 31.5 kHz the pulse takes half the line period. The nominal model turns on with 32 V across Q12 there, and the model with winding capacitance with 123 V. At 38 kHz the nominal model turns on with 152 V.
 - The firmware accepts line rates from 15.5 kHz to 16 kHz only.
 - The scale of `EHT_VOLTAGE_DIVIDER` in volts per kilovolt depends on the resistance of the focus and screen divider, which is not recorded.
-- The layout carries the part values of the schematic. The schematic names the IMBF170R650M1 for Q12 and the BSC16DN25NS3 for Q1.
+- F1 is a Schurter UMZ 250, rated to break 250 V AC and 125 V DC. HT reaches 200 V DC, so above 125 V the fuse works outside its DC rating.
+- The layout carries the part values of the schematic. The schematic names the IMBF170R650M1 for Q12 and the BSC16DN25NS3 for Q1 and Q2.
 
 ## Inference
 

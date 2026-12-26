@@ -1,0 +1,60 @@
+{
+  "revision": "1.2b",
+  "checked": "2026-12-25",
+  "accepted_rule_errors": [
+    "starved_thermal"
+  ],
+  "accessories": [
+    {
+      "for": "J1",
+      "quantity": 1,
+      "description": "Housing with 6 positions for the input header",
+      "manufacturer": "JST",
+      "mpn": "EHR-6",
+      "digikey": "455-1004-ND"
+    },
+    {
+      "for": "J1",
+      "quantity": 1,
+      "once": true,
+      "description": "Crimp contacts for the EH housing, strip of 100",
+      "manufacturer": "JST",
+      "mpn": "SEH-001T-P0.6",
+      "digikey": "455-1042-100-ND"
+    },
+    {
+      "for": "J2",
+      "quantity": 1,
+      "description": "Housing with 7 positions for the cable to J5 of td-deflect",
+      "manufacturer": "JST",
+      "mpn": "XHP-7",
+      "digikey": "455-2269-ND"
+    },
+    {
+      "for": "J3",
+      "quantity": 1,
+      "description": "Housing with 6 positions for the cable to J1 of td-neck-294",
+      "manufacturer": "JST",
+      "mpn": "XHP-6",
+      "digikey": "455-2218-ND"
+    },
+    {
+      "for": "J2 J3",
+      "quantity": 1,
+      "once": true,
+      "description": "Crimp contacts for the XH housings, strip of 100",
+      "manufacturer": "JST",
+      "mpn": "SXH-001T-P0.6",
+      "digikey": "455-1135-100-ND"
+    }
+  ],
+  "notes": {
+    "C12 C16 C20 C30 C35 C38": "The Samsung part that the schematic named before had no stock.",
+    "J1": "The JST header replaces the Adam Tech 25SH-C-06-TS that the schematic named before.",
+    "J5": "Replaces the Omron XM4L-1542-132, which is obsolete. The footprint follows the Omron drawing, with mounting holes 25.0 mm apart. The NorComp drawing is not yet compared with it.",
+    "SW1": "The pads fit. The outline on the board belongs to another CTS series.",
+    "U1 U12 U13 U14": "No stock at Digi-Key on the check date. Mouser listed stock.",
+    "U2": "No stock at Digi-Key on the check date. LCSC and Arrow listed stock.",
+    "U16": "No stock at Digi-Key on the check date. LCSC and Avnet listed stock."
+  }
+}

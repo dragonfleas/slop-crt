@@ -8889,7 +8889,29 @@
 				)
 			)
 		)
-		(property "Digikey" "YAG3733CT-ND"
+		(property "Digikey" "311-470CRCT-ND"
+			(at 314.96 68.58 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "RC0805FR-07470RL"
+			(at 314.96 68.58 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Yageo"
 			(at 314.96 68.58 0)
 			(hide yes)
 			(show_name no)
@@ -8980,7 +9002,29 @@
 				)
 			)
 		)
-		(property "Digikey" "YAG3733CT-ND"
+		(property "Digikey" "311-470CRCT-ND"
+			(at 308.61 72.39 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "RC0805FR-07470RL"
+			(at 308.61 72.39 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Yageo"
 			(at 308.61 72.39 0)
 			(hide yes)
 			(show_name no)
@@ -9156,6 +9200,28 @@
 				)
 			)
 		)
+		(property "MPN" "RC0805FR-0747RL"
+			(at 339.09 53.34 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Yageo"
+			(at 339.09 53.34 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "73ea0693-0599-44a2-8a59-d366f77e9722")
 		)
@@ -9234,7 +9300,18 @@
 				)
 			)
 		)
-		(property "Digikey" ""
+		(property "Digikey" "ADA4891-3ARZ-ND"
+			(at 316.23 53.34 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Analog Devices"
 			(at 316.23 53.34 0)
 			(hide yes)
 			(show_name no)
@@ -9371,6 +9448,28 @@
 			)
 		)
 		(property "Digikey" "AT24CS01-SSHM-TCT-ND"
+			(at 68.58 163.83 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "AT24CS01-SSHM-T"
+			(at 68.58 163.83 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Microchip"
 			(at 68.58 163.83 0)
 			(hide yes)
 			(show_name no)
@@ -9718,6 +9817,28 @@
 				)
 			)
 		)
+		(property "MPN" "CL21B104KBCNFNC"
+			(at 91.44 161.29 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Samsung Electro-Mechanics"
+			(at 91.44 161.29 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "039fd6ad-6167-42af-a15d-aa9d7ebf7ed3")
 		)
@@ -9796,7 +9917,29 @@
 				)
 			)
 		)
-		(property "Digikey" "Z13226-ND"
+		(property "Digikey" "181-215RFE-ND"
+			(at 39.37 163.83 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "181-015-213R561"
+			(at 39.37 163.83 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "NorComp"
 			(at 39.37 163.83 0)
 			(hide yes)
 			(show_name no)
@@ -10005,7 +10148,29 @@
 				)
 			)
 		)
-		(property "Digikey" ""
+		(property "Digikey" "490-5899-1-ND"
+			(at 44.45 219.71 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "GRM219R71E105KA88D"
+			(at 44.45 219.71 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Murata"
 			(at 44.45 219.71 0)
 			(hide yes)
 			(show_name no)
@@ -10096,7 +10261,29 @@
 				)
 			)
 		)
-		(property "Digikey" ""
+		(property "Digikey" "311-3502-1-ND"
+			(at 82.55 217.17 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "CC0805KRX5R7BB106"
+			(at 82.55 217.17 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Yageo"
 			(at 82.55 217.17 0)
 			(hide yes)
 			(show_name no)
@@ -10188,6 +10375,28 @@
 			)
 		)
 		(property "Digikey" "1276-6461-1-ND"
+			(at 22.86 218.44 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "CL21A335KPFNNNG"
+			(at 22.86 218.44 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Samsung Electro-Mechanics"
 			(at 22.86 218.44 0)
 			(hide yes)
 			(show_name no)
@@ -10516,6 +10725,28 @@
 				)
 			)
 		)
+		(property "MPN" "219-4MST"
+			(at 44.45 123.19 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "CTS"
+			(at 44.45 123.19 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "c9fd0373-6d59-4e27-8c5a-81f817e002e2")
 		)
@@ -10613,6 +10844,28 @@
 			)
 		)
 		(property "Digikey" "13-RT0805FRE0775RLCT-ND"
+			(at 55.88 118.11 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "RT0805FRE0775RL"
+			(at 55.88 118.11 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Yageo"
 			(at 55.88 118.11 0)
 			(hide yes)
 			(show_name no)
@@ -10788,6 +11041,28 @@
 				)
 			)
 		)
+		(property "MPN" "RT0805FRE0775RL"
+			(at 55.88 120.65 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Yageo"
+			(at 55.88 120.65 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "296b3c77-d262-4e0d-8352-d8e8f75f5b4c")
 		)
@@ -10867,6 +11142,28 @@
 			)
 		)
 		(property "Digikey" "13-RT0805FRE0775RLCT-ND"
+			(at 55.88 123.19 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "RT0805FRE0775RL"
+			(at 55.88 123.19 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Yageo"
 			(at 55.88 123.19 0)
 			(hide yes)
 			(show_name no)
@@ -10966,6 +11263,28 @@
 				)
 			)
 		)
+		(property "MPN" "RT0805FRE0775RL"
+			(at 55.88 125.73 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Yageo"
+			(at 55.88 125.73 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "610e6af7-a280-41f5-9890-e19e50ef9b43")
 		)
@@ -11044,7 +11363,18 @@
 				)
 			)
 		)
-		(property "Digikey" ""
+		(property "Digikey" "296-TLV9152IDRCT-ND"
+			(at 57.15 34.29 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Texas Instruments"
 			(at 57.15 34.29 0)
 			(hide yes)
 			(show_name no)
@@ -11164,7 +11494,18 @@
 				)
 			)
 		)
-		(property "Digikey" ""
+		(property "Digikey" "3386P-103TLF-ND"
+			(at 35.56 31.75 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Bourns"
 			(at 35.56 31.75 0)
 			(hide yes)
 			(show_name no)
@@ -11278,6 +11619,28 @@
 				)
 			)
 		)
+		(property "MPN" "CC0805KPX7R9BB103"
+			(at 57.15 45.72 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Yageo"
+			(at 57.15 45.72 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "9c7aa45e-8eb1-4329-b597-f032fa0dc66d")
 		)
@@ -11356,7 +11719,29 @@
 				)
 			)
 		)
-		(property "Digikey" "YAG3690CT-ND"
+		(property "Digikey" "311-10.0CRCT-ND"
+			(at 68.58 34.29 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "RC0805FR-0710RL"
+			(at 68.58 34.29 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Yageo"
 			(at 68.58 34.29 0)
 			(hide yes)
 			(show_name no)
@@ -11456,6 +11841,28 @@
 				)
 			)
 		)
+		(property "MPN" "RC0805FR-071KL"
+			(at 57.15 55.88 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Yageo"
+			(at 57.15 55.88 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "2bcecaa4-6262-4f7e-8320-5dae937b5724")
 		)
@@ -11537,6 +11944,28 @@
 			)
 		)
 		(property "Digikey" "1276-2444-1-ND"
+			(at 76.2 43.18 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "CL21B104KBCNFNC"
+			(at 76.2 43.18 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Samsung Electro-Mechanics"
 			(at 76.2 43.18 0)
 			(hide yes)
 			(show_name no)
@@ -11866,6 +12295,28 @@
 				)
 			)
 		)
+		(property "MPN" "CL21B104KBCNFNC"
+			(at 86.36 190.5 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Samsung Electro-Mechanics"
+			(at 86.36 190.5 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "658561af-d1d4-4547-9bd5-14edfa0dec8f")
 		)
@@ -12096,7 +12547,18 @@
 				)
 			)
 		)
-		(property "Digikey" ""
+		(property "Digikey" "296-TLV9152IDRCT-ND"
+			(at 55.88 71.12 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Texas Instruments"
 			(at 55.88 71.12 0)
 			(hide yes)
 			(show_name no)
@@ -12216,7 +12678,18 @@
 				)
 			)
 		)
-		(property "Digikey" ""
+		(property "Digikey" "3386P-103TLF-ND"
+			(at 34.29 68.58 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Bourns"
 			(at 34.29 68.58 0)
 			(hide yes)
 			(show_name no)
@@ -12330,6 +12803,28 @@
 				)
 			)
 		)
+		(property "MPN" "CC0805KPX7R9BB103"
+			(at 55.88 82.55 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Yageo"
+			(at 55.88 82.55 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "39174aa3-a3dd-4bc5-8ede-f2a52b894d99")
 		)
@@ -12408,7 +12903,29 @@
 				)
 			)
 		)
-		(property "Digikey" "YAG3690CT-ND"
+		(property "Digikey" "311-10.0CRCT-ND"
+			(at 67.31 71.12 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "RC0805FR-0710RL"
+			(at 67.31 71.12 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Yageo"
 			(at 67.31 71.12 0)
 			(hide yes)
 			(show_name no)
@@ -12508,6 +13025,28 @@
 				)
 			)
 		)
+		(property "MPN" "RC0805FR-071KL"
+			(at 55.88 92.71 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Yageo"
+			(at 55.88 92.71 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "65c76884-ab6f-44eb-bf1f-f70506cc600e")
 		)
@@ -12589,6 +13128,28 @@
 			)
 		)
 		(property "Digikey" "1276-2444-1-ND"
+			(at 74.93 80.01 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "CL21B104KBCNFNC"
+			(at 74.93 80.01 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Samsung Electro-Mechanics"
 			(at 74.93 80.01 0)
 			(hide yes)
 			(show_name no)
@@ -12918,6 +13479,28 @@
 				)
 			)
 		)
+		(property "MPN" "CL21B104KBCNFNC"
+			(at 102.87 123.19 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Samsung Electro-Mechanics"
+			(at 102.87 123.19 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "23860b52-197b-4265-a00f-49facc1e829c")
 		)
@@ -13075,6 +13658,28 @@
 			)
 		)
 		(property "Digikey" "490-14467-1-ND"
+			(at 148.59 222.25 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "GRM21BR71E225KE11L"
+			(at 148.59 222.25 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Murata"
 			(at 148.59 222.25 0)
 			(hide yes)
 			(show_name no)
@@ -13944,6 +14549,28 @@
 				)
 			)
 		)
+		(property "MPN" "GRM21BR71E225KE11L"
+			(at 110.49 222.25 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Murata"
+			(at 110.49 222.25 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "00b1f61f-10a3-4464-ab44-d23722104136")
 		)
@@ -14022,7 +14649,29 @@
 				)
 			)
 		)
-		(property "Digikey" "2057-25SH-C-06-TS-ND"
+		(property "Digikey" "455-1615-ND"
+			(at 121.92 158.75 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "B6B-EH-A"
+			(at 121.92 158.75 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "JST"
 			(at 121.92 158.75 0)
 			(hide yes)
 			(show_name no)
@@ -14212,6 +14861,28 @@
 				)
 			)
 		)
+		(property "MPN" "RC0805FR-0710KL"
+			(at 168.91 208.28 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Yageo"
+			(at 168.91 208.28 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "f09c4e5d-c6ca-4c02-a8f5-42ceaa7f2ee8")
 		)
@@ -14291,6 +14962,28 @@
 			)
 		)
 		(property "Digikey" "296-14542-1-ND"
+			(at 176.53 175.26 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "CD74HCT00M96"
+			(at 176.53 175.26 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Texas Instruments"
 			(at 176.53 175.26 0)
 			(hide yes)
 			(show_name no)
@@ -14578,6 +15271,28 @@
 				)
 			)
 		)
+		(property "MPN" "CD74HCT00M96"
+			(at 198.12 196.85 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Texas Instruments"
+			(at 198.12 196.85 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "10"
 			(uuid "344382f6-77e4-45d7-aa12-ccf72dc4794a")
 		)
@@ -14779,6 +15494,28 @@
 				)
 			)
 		)
+		(property "MPN" "CD74HCT00M96"
+			(at 176.53 194.31 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Texas Instruments"
+			(at 176.53 194.31 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "4"
 			(uuid "ea0a3e70-88ce-4b04-aad6-e38919ed390b")
 		)
@@ -14893,7 +15630,18 @@
 				)
 			)
 		)
-		(property "Digikey" ""
+		(property "Digikey" "ADA4891-3ARZ-ND"
+			(at 113.03 45.72 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Analog Devices"
 			(at 113.03 45.72 0)
 			(hide yes)
 			(show_name no)
@@ -15032,6 +15780,28 @@
 			)
 		)
 		(property "Digikey" "1276-2444-1-ND"
+			(at 99.06 45.72 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "CL21B104KBCNFNC"
+			(at 99.06 45.72 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Samsung Electro-Mechanics"
 			(at 99.06 45.72 0)
 			(hide yes)
 			(show_name no)
@@ -15349,7 +16119,29 @@
 				)
 			)
 		)
-		(property "Digikey" "1175-51025-07-0100-01-ND"
+		(property "Digikey" "455-B7B-XH-AM-ND"
+			(at 240.03 203.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "B7B-XH-AM"
+			(at 240.03 203.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "JST"
 			(at 240.03 203.2 0)
 			(hide yes)
 			(show_name no)
@@ -15606,7 +16398,29 @@
 				)
 			)
 		)
-		(property "Digikey" "1175-51025-06-0100-01-ND"
+		(property "Digikey" "455-2238-ND"
+			(at 210.82 241.3 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "B6B-XH-AM"
+			(at 210.82 241.3 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "JST"
 			(at 210.82 241.3 0)
 			(hide yes)
 			(show_name no)
@@ -15860,7 +16674,18 @@
 				)
 			)
 		)
-		(property "Digikey" ""
+		(property "Digikey" "ADA4891-3ARZ-ND"
+			(at 316.23 97.79 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Analog Devices"
 			(at 316.23 97.79 0)
 			(hide yes)
 			(show_name no)
@@ -15996,7 +16821,29 @@
 				)
 			)
 		)
-		(property "Digikey" "YAG3733CT-ND"
+		(property "Digikey" "311-470CRCT-ND"
+			(at 314.96 113.03 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "RC0805FR-07470RL"
+			(at 314.96 113.03 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Yageo"
 			(at 314.96 113.03 0)
 			(hide yes)
 			(show_name no)
@@ -16087,7 +16934,29 @@
 				)
 			)
 		)
-		(property "Digikey" "YAG3733CT-ND"
+		(property "Digikey" "311-470CRCT-ND"
+			(at 308.61 116.84 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "RC0805FR-07470RL"
+			(at 308.61 116.84 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Yageo"
 			(at 308.61 116.84 0)
 			(hide yes)
 			(show_name no)
@@ -16263,6 +17132,28 @@
 				)
 			)
 		)
+		(property "MPN" "RC0805FR-0747RL"
+			(at 339.09 97.79 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Yageo"
+			(at 339.09 97.79 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "50b2cab1-86dc-4a2b-965d-071a4ce8f1d9")
 		)
@@ -16417,7 +17308,18 @@
 				)
 			)
 		)
-		(property "Digikey" ""
+		(property "Digikey" "ADA4891-3ARZ-ND"
+			(at 317.5 139.7 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Analog Devices"
 			(at 317.5 139.7 0)
 			(hide yes)
 			(show_name no)
@@ -16553,7 +17455,29 @@
 				)
 			)
 		)
-		(property "Digikey" "YAG3733CT-ND"
+		(property "Digikey" "311-470CRCT-ND"
+			(at 316.23 154.94 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "RC0805FR-07470RL"
+			(at 316.23 154.94 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Yageo"
 			(at 316.23 154.94 0)
 			(hide yes)
 			(show_name no)
@@ -16644,7 +17568,29 @@
 				)
 			)
 		)
-		(property "Digikey" "YAG3733CT-ND"
+		(property "Digikey" "311-470CRCT-ND"
+			(at 309.88 158.75 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "RC0805FR-07470RL"
+			(at 309.88 158.75 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Yageo"
 			(at 309.88 158.75 0)
 			(hide yes)
 			(show_name no)
@@ -16810,6 +17756,28 @@
 			)
 		)
 		(property "Digikey" "311-47.0CRCT-ND"
+			(at 340.36 139.7 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "RC0805FR-0747RL"
+			(at 340.36 139.7 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Yageo"
 			(at 340.36 139.7 0)
 			(hide yes)
 			(show_name no)
@@ -16987,6 +17955,28 @@
 				)
 			)
 		)
+		(property "MPN" "CL21B104KBCNFNC"
+			(at 114.3 77.47 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Samsung Electro-Mechanics"
+			(at 114.3 77.47 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "3f9ba76a-e880-4988-91ed-4af51b2b79d6")
 		)
@@ -17065,7 +18055,18 @@
 				)
 			)
 		)
-		(property "Digikey" ""
+		(property "Digikey" "296-TLV9152IDRCT-ND"
+			(at 129.54 77.47 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Texas Instruments"
 			(at 129.54 77.47 0)
 			(hide yes)
 			(show_name no)
@@ -17196,6 +18197,28 @@
 				)
 			)
 		)
+		(property "MPN" "CL21B104KBCNFNC"
+			(at 196.85 224.79 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Samsung Electro-Mechanics"
+			(at 196.85 224.79 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "dc2bc8b4-3754-4084-9cc3-cd98219175c2")
 		)
@@ -17288,6 +18311,28 @@
 				)
 			)
 		)
+		(property "MPN" "RC0805FR-0710KL"
+			(at 317.5 199.39 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Yageo"
+			(at 317.5 199.39 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "c6c0c561-1ee1-4eed-9d82-588437954a03")
 		)
@@ -17369,7 +18414,29 @@
 				)
 			)
 		)
-		(property "Digikey" "1276-2926-1-ND"
+		(property "Digikey" "490-5899-1-ND"
+			(at 269.24 186.69 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "GRM219R71E105KA88D"
+			(at 269.24 186.69 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Murata"
 			(at 269.24 186.69 0)
 			(hide yes)
 			(show_name no)
@@ -17549,6 +18616,28 @@
 				)
 			)
 		)
+		(property "MPN" "GRM21BR71E225KE11L"
+			(at 297.18 186.69 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Murata"
+			(at 297.18 186.69 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "16cf8ba5-ad77-4540-aeba-6a52fac59937")
 		)
@@ -17705,7 +18794,29 @@
 				)
 			)
 		)
-		(property "Digikey" "1276-2926-1-ND"
+		(property "Digikey" "490-5899-1-ND"
+			(at 327.66 193.04 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "GRM219R71E105KA88D"
+			(at 327.66 193.04 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Murata"
 			(at 327.66 193.04 0)
 			(hide yes)
 			(show_name no)
@@ -17875,6 +18986,28 @@
 			)
 		)
 		(property "Digikey" "1276-2444-1-ND"
+			(at 297.18 204.47 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "CL21B104KBCNFNC"
+			(at 297.18 204.47 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Samsung Electro-Mechanics"
 			(at 297.18 204.47 0)
 			(hide yes)
 			(show_name no)
@@ -18131,6 +19264,28 @@
 				)
 			)
 		)
+		(property "MPN" "AP2205-33W5-7"
+			(at 283.21 185.42 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Diodes Incorporated"
+			(at 283.21 185.42 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "b0b1f3b8-287a-4577-91dc-20b146a2f2ea")
 		)
@@ -18220,6 +19375,28 @@
 			)
 		)
 		(property "Digikey" "311-10.0KCRCT-ND"
+			(at 331.47 185.42 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "RC0805FR-0710KL"
+			(at 331.47 185.42 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Yageo"
 			(at 331.47 185.42 0)
 			(hide yes)
 			(show_name no)
@@ -18385,7 +19562,29 @@
 				)
 			)
 		)
-		(property "Digikey" ""
+		(property "Digikey" "13-RC2512FK-0712RLCT-ND"
+			(at 100.33 218.44 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "RC2512FK-0712RL"
+			(at 100.33 218.44 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Yageo"
 			(at 100.33 218.44 0)
 			(hide yes)
 			(show_name no)
@@ -18642,7 +19841,18 @@
 				)
 			)
 		)
-		(property "Digikey" ""
+		(property "Digikey" "296-43957-1-ND"
+			(at 60.96 215.9 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Texas Instruments"
 			(at 60.96 215.9 0)
 			(hide yes)
 			(show_name no)
@@ -18921,6 +20131,28 @@
 				)
 			)
 		)
+		(property "MPN" "LMH1980MM/NOPB"
+			(at 355.6 190.5 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Texas Instruments"
+			(at 355.6 190.5 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "01a2feda-d944-481a-b32d-9dc2ba4ecc65")
 		)
@@ -19102,6 +20334,28 @@
 			)
 		)
 		(property "MPN" "ADP7104ARDZ-5.0-R7"
+			(at 129.54 220.98 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Digikey" "505-ADP7104ARDZ-5.0-R7CT-ND"
+			(at 129.54 220.98 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Analog Devices"
 			(at 129.54 220.98 0)
 			(hide yes)
 			(show_name no)
@@ -19368,6 +20622,28 @@
 			)
 		)
 		(property "Digikey" "296-14542-1-ND"
+			(at 215.9 175.26 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "CD74HCT00M96"
+			(at 215.9 175.26 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Texas Instruments"
 			(at 215.9 175.26 0)
 			(hide yes)
 			(show_name no)
@@ -19646,6 +20922,28 @@
 			)
 		)
 		(property "Digikey" "296-14542-1-ND"
+			(at 186.69 224.79 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "CD74HCT00M96"
+			(at 186.69 224.79 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Texas Instruments"
 			(at 186.69 224.79 0)
 			(hide yes)
 			(show_name no)

@@ -79,6 +79,29 @@ J3 connects to J1 of td-neck-294 with a straight cable.
 | RV5, RV7, RV9 | Bias for red, green, blue | |
 | SW1 | 75 ohm termination for red, green, blue and horizontal sync | |
 
+## Ordering
+
+[BOM.md](BOM.md) lists a manufacturer part number and a Digi-Key number for every fitted part. It also lists the parts that stay unfitted, the parts for the cables, and notes on stock and substitutes. The numbers were read on 2026-12-25, and stock changes.
+
+`tools/fab.py` checks the board and writes the files for an order into `td-rgbinput/fab`, which git ignores. Run it from the repository root:
+
+```
+python tools/fab.py td-rgbinput
+```
+
+| File | Use |
+| --- | --- |
+| `td-rgbinput-1.2b-gerbers.zip` | Gerber and drill files for the board house |
+| `td-rgbinput-1.2b-positions.csv` | Part positions for assembly |
+| `td-rgbinput-1.2b-bom.csv` | The parts table of `BOM.md` |
+| `td-rgbinput-1.2b-digikey.csv` | Quantity and number of each part and accessory, for the list upload at Digi-Key. `--boards 3` multiplies the quantities by three. |
+
+The board has two layers, measures 165 mm by 50 mm and is 1.6 mm thick in the board file. The smallest track is 0.25 mm wide and the smallest clearance is 0.15 mm.
+
+The script stops when a fitted part has no part number, when the layout differs from the schematic, or when the layout breaks a design rule. It needs KiCad 10 and Python 3, set up as [sim/README.md](sim/README.md) describes. It also rewrites `BOM.md`, and a test in `tools/test_fab.py` fails when that file is out of date.
+
+The design rule check reports 21 thermal reliefs with fewer spokes than the rule asks for. The script accepts them, because each pad keeps its connection. Two notes in `BOM.md` matter before an order: the drawing of the replacement for J5, and the stock of the TLV9152, the ADP7104 and the AP2205.
+
 ## Changes
 
 v1.1 has these faults as drawn:

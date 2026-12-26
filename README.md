@@ -50,3 +50,18 @@ td-rgbinput has electrical tests that simulate the board from its schematic, and
 ```
 python -m unittest discover -s td-rgbinput/sim -v
 ```
+
+## Ordering
+
+td-hv and td-rgbinput each have a bill of materials with part numbers in `BOM.md`. `tools/fab.py` checks a board and writes its Gerber, drill, position and Digi-Key list files, as the README of each board describes:
+
+```
+python tools/fab.py td-hv
+python tools/fab.py td-rgbinput
+```
+
+The script has tests, which run from the repository root:
+
+```
+python -m unittest discover -s tools
+```

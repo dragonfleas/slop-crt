@@ -7735,7 +7735,25 @@
 				)
 			)
 		)
-		(property "Digikey" "311-1.00KCRCT-ND"
+		(property "Digikey" "311-10.0KCRCT-ND"
+			(at 121.92 82.55 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "MPN" "RC0805FR-0710KL"
+			(at 121.92 82.55 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer" "Yageo"
 			(at 121.92 82.55 0)
 			(effects
 				(font
@@ -7823,7 +7841,25 @@
 				)
 			)
 		)
-		(property "Digikey" "563-ST4ETB103CT-ND"
+		(property "Digikey" "3314G-103ECT-ND"
+			(at 121.92 92.71 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "MPN" "3314G-1-103E"
+			(at 121.92 92.71 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer" "Bourns"
 			(at 121.92 92.71 0)
 			(effects
 				(font
@@ -8134,7 +8170,25 @@
 				)
 			)
 		)
-		(property "Digikey" ""
+		(property "Digikey" "296-14832-1-ND"
+			(at 80.01 110.49 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "MPN" "SN74HC132DR"
+			(at 80.01 110.49 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer" "Texas Instruments"
 			(at 80.01 110.49 0)
 			(effects
 				(font
@@ -8261,6 +8315,24 @@
 			)
 		)
 		(property "Digikey" "BSC16DN25NS3GATMA1CT-ND"
+			(at 124.46 52.07 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "MPN" "BSC16DN25NS3GATMA1"
+			(at 124.46 52.07 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer" "Infineon"
 			(at 124.46 52.07 0)
 			(effects
 				(font
@@ -8512,6 +8584,24 @@
 				(hide yes)
 			)
 		)
+		(property "MPN" "LM2903QS-13"
+			(at 104.14 104.14 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer" "Diodes Incorporated"
+			(at 104.14 104.14 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "1"
 			(uuid "39c2c656-505e-4d1d-bce6-71655fe2e352")
 		)
@@ -8609,7 +8699,7 @@
 				)
 			)
 		)
-		(property "Digikey" " 311-1.00KCRCT-ND"
+		(property "Digikey" ""
 			(at 78.74 97.79 0)
 			(effects
 				(font
@@ -8769,7 +8859,25 @@
 				)
 			)
 		)
-		(property "Digikey" " 311-1.00KCRCT-ND"
+		(property "Digikey" "311-1.00KCRCT-ND"
+			(at 92.71 93.98 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "MPN" "RC0805FR-071KL"
+			(at 92.71 93.98 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer" "Yageo"
 			(at 92.71 93.98 0)
 			(effects
 				(font
@@ -8855,7 +8963,25 @@
 				)
 			)
 		)
-		(property "Digikey" ""
+		(property "Digikey" "296-14832-1-ND"
+			(at 44.45 139.7 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "MPN" "SN74HC132DR"
+			(at 44.45 139.7 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer" "Texas Instruments"
 			(at 44.45 139.7 0)
 			(effects
 				(font
@@ -9061,6 +9187,24 @@
 				(hide yes)
 			)
 		)
+		(property "MPN" "CL21B104KACNNNC"
+			(at 49.53 63.5 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer" "Samsung Electro-Mechanics"
+			(at 49.53 63.5 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "1"
 			(uuid "4208a1fd-5763-4068-bdef-77d897b419c7")
 		)
@@ -9140,7 +9284,25 @@
 				)
 			)
 		)
-		(property "Digikey" ""
+		(property "Digikey" "311-47.0KCRCT-ND"
+			(at 204.47 59.69 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "MPN" "RC0805FR-0747KL"
+			(at 204.47 59.69 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer" "Yageo"
 			(at 204.47 59.69 0)
 			(effects
 				(font
@@ -9221,7 +9383,25 @@
 				)
 			)
 		)
-		(property "Digikey" " 311-1.00CRCT-ND"
+		(property "Digikey" "311-1.00CRCT-ND"
+			(at 133.35 113.03 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "MPN" "RC0805FR-071RL"
+			(at 133.35 113.03 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer" "Yageo"
 			(at 133.35 113.03 0)
 			(effects
 				(font
@@ -9311,6 +9491,24 @@
 			)
 		)
 		(property "Digikey" "448-IMBF170R650M1XTMA1CT-ND"
+			(at 147.32 113.03 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "MPN" "IMBF170R650M1XTMA1"
+			(at 147.32 113.03 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer" "Infineon"
 			(at 147.32 113.03 0)
 			(effects
 				(font
@@ -9491,7 +9689,25 @@
 				)
 			)
 		)
-		(property "Digikey" "1655-BAT54ACT-ND"
+		(property "Digikey" "BAT54ALT1GOSCT-ND"
+			(at 133.35 80.01 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "MPN" "BAT54ALT1G"
+			(at 133.35 80.01 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer" "onsemi"
 			(at 133.35 80.01 0)
 			(effects
 				(font
@@ -9646,6 +9862,24 @@
 			)
 		)
 		(property "Digikey" "CHV2512-FX-1004ELFCT-ND"
+			(at 203.2 113.03 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "MPN" "CHV2512-FX-1004ELF"
+			(at 203.2 113.03 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer" "Bourns"
 			(at 203.2 113.03 0)
 			(effects
 				(font
@@ -9816,6 +10050,24 @@
 				(hide yes)
 			)
 		)
+		(property "MPN" "5988120107F"
+			(at 96.52 97.79 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer" "Dialight"
+			(at 96.52 97.79 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "1"
 			(uuid "5df20e5b-9257-474d-aa8f-d36b06b4c96a")
 		)
@@ -9978,6 +10230,24 @@
 				(hide yes)
 			)
 		)
+		(property "MPN" "2ED2101S06FXUMA1"
+			(at 100.33 57.15 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer" "Infineon"
+			(at 100.33 57.15 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "1"
 			(uuid "a63fd1a5-6c78-4f5d-ba64-6c74add7fab1")
 		)
@@ -10075,7 +10345,25 @@
 				)
 			)
 		)
-		(property "Digikey" "311-1.00KCRCT-ND"
+		(property "Digikey" "311-10.0KCRCT-ND"
+			(at 80.01 68.58 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "MPN" "RC0805FR-0710KL"
+			(at 80.01 68.58 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer" "Yageo"
 			(at 80.01 68.58 0)
 			(effects
 				(font
@@ -10310,7 +10598,25 @@
 				)
 			)
 		)
-		(property "Digikey" ""
+		(property "Digikey" "296-14832-1-ND"
+			(at 82.55 133.35 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "MPN" "SN74HC132DR"
+			(at 82.55 133.35 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer" "Texas Instruments"
 			(at 82.55 133.35 0)
 			(effects
 				(font
@@ -10434,7 +10740,25 @@
 				)
 			)
 		)
-		(property "Digikey" " 311-1.00KCRCT-ND"
+		(property "Digikey" "311-1.00KCRCT-ND"
+			(at 96.52 86.36 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "MPN" "RC0805FR-071KL"
+			(at 96.52 86.36 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer" "Yageo"
 			(at 96.52 86.36 0)
 			(effects
 				(font
@@ -10604,6 +10928,24 @@
 				(hide yes)
 			)
 		)
+		(property "MPN" "B32672L8472J000"
+			(at 189.23 113.03 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer" "TDK"
+			(at 189.23 113.03 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(property "Voltage" "2000V"
 			(at 189.23 113.03 0)
 			(effects
@@ -10690,7 +11032,7 @@
 				)
 			)
 		)
-		(property "Digikey" "DNP"
+		(property "Digikey" ""
 			(at 161.29 66.04 0)
 			(effects
 				(font
@@ -10800,7 +11142,7 @@
 				)
 			)
 		)
-		(property "Digikey" " 311-1.00KCRCT-ND"
+		(property "Digikey" ""
 			(at 162.56 52.07 0)
 			(effects
 				(font
@@ -10952,7 +11294,25 @@
 				)
 			)
 		)
-		(property "Digikey" " 311-1.00KCRCT-ND"
+		(property "Digikey" "311-1.00KCRCT-ND"
+			(at 226.06 85.09 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "MPN" "RC0805FR-071KL"
+			(at 226.06 85.09 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer" "Yageo"
 			(at 226.06 85.09 0)
 			(effects
 				(font
@@ -11037,7 +11397,7 @@
 				)
 			)
 		)
-		(property "Digikey" "ES1G-FDICT-ND"
+		(property "Digikey" ""
 			(at 109.22 44.45 0)
 			(effects
 				(font
@@ -11152,6 +11512,24 @@
 				(hide yes)
 			)
 		)
+		(property "MPN" "ULV2E150MNL1GS"
+			(at 67.31 31.75 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer" "Nichicon"
+			(at 67.31 31.75 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "1"
 			(uuid "a809d4de-9b74-4fab-ab1b-a5f0bff72a5d")
 		)
@@ -11221,6 +11599,24 @@
 			)
 		)
 		(property "Digikey" "1276-1099-1-ND"
+			(at 96.52 134.62 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "MPN" "CL21B104KACNNNC"
+			(at 96.52 134.62 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer" "Samsung Electro-Mechanics"
 			(at 96.52 134.62 0)
 			(effects
 				(font
@@ -11391,6 +11787,24 @@
 				(hide yes)
 			)
 		)
+		(property "MPN" "RC0805FR-0747KL"
+			(at 171.45 93.98 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer" "Yageo"
+			(at 171.45 93.98 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "1"
 			(uuid "650d6248-d078-4ff3-ab5d-2c499d0c1323")
 		)
@@ -11470,7 +11884,25 @@
 				)
 			)
 		)
-		(property "Digikey" ""
+		(property "Digikey" "311-1365-1-ND"
+			(at 185.42 92.71 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "MPN" "CC0805KKX7R7BB105"
+			(at 185.42 92.71 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer" "Yageo"
 			(at 185.42 92.71 0)
 			(effects
 				(font
@@ -11555,7 +11987,25 @@
 				)
 			)
 		)
-		(property "Digikey" " 311-1.00CRCT-ND"
+		(property "Digikey" "311-1.00CRCT-ND"
+			(at 115.57 67.31 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "MPN" "RC0805FR-071RL"
+			(at 115.57 67.31 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer" "Yageo"
 			(at 115.57 67.31 0)
 			(effects
 				(font
@@ -11715,7 +12165,25 @@
 				)
 			)
 		)
-		(property "Digikey" ""
+		(property "Digikey" "10-ERJ-P06F4702VCT-ND"
+			(at 144.78 85.09 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "MPN" "ERJ-P06F4702V"
+			(at 144.78 85.09 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer" "Panasonic"
 			(at 144.78 85.09 0)
 			(effects
 				(font
@@ -11794,6 +12262,24 @@
 			)
 		)
 		(property "Digikey" "36-5019CT-ND"
+			(at 173.99 48.26 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "MPN" "5019"
+			(at 173.99 48.26 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer" "Keystone Electronics"
 			(at 173.99 48.26 0)
 			(effects
 				(font
@@ -11957,6 +12443,24 @@
 				(hide yes)
 			)
 		)
+		(property "MPN" "CL21B104KACNNNC"
+			(at 190.5 59.69 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer" "Samsung Electro-Mechanics"
+			(at 190.5 59.69 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "1"
 			(uuid "37c239f6-6e5c-4ad5-a5e1-754bfc567a7b")
 		)
@@ -12035,7 +12539,25 @@
 				)
 			)
 		)
-		(property "Digikey" " 311-1.00KCRCT-ND"
+		(property "Digikey" "311-1.00KCRCT-ND"
+			(at 203.2 123.19 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "MPN" "RC0805FR-071KL"
+			(at 203.2 123.19 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer" "Yageo"
 			(at 203.2 123.19 0)
 			(effects
 				(font
@@ -12121,7 +12643,25 @@
 				)
 			)
 		)
-		(property "Digikey" ""
+		(property "Digikey" "10-ERJ-P06F4702VCT-ND"
+			(at 162.56 48.26 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "MPN" "ERJ-P06F4702V"
+			(at 162.56 48.26 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer" "Panasonic"
 			(at 162.56 48.26 0)
 			(effects
 				(font
@@ -12200,6 +12740,24 @@
 			)
 		)
 		(property "Digikey" "LM2903QS-13DICT-ND"
+			(at 63.5 63.5 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "MPN" "LM2903QS-13"
+			(at 63.5 63.5 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer" "Diodes Incorporated"
 			(at 63.5 63.5 0)
 			(effects
 				(font
@@ -12463,6 +13021,24 @@
 				(hide yes)
 			)
 		)
+		(property "MPN" "CL21B104KACNNNC"
+			(at 110.49 57.15 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer" "Samsung Electro-Mechanics"
+			(at 110.49 57.15 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "1"
 			(uuid "533e0af1-8b9c-4798-821e-7f12afaacf57")
 		)
@@ -12541,7 +13117,25 @@
 				)
 			)
 		)
-		(property "Digikey" "311-1.00KCRCT-ND"
+		(property "Digikey" "311-10.0KCRCT-ND"
+			(at 72.39 116.84 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "MPN" "RC0805FR-0710KL"
+			(at 72.39 116.84 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer" "Yageo"
 			(at 72.39 116.84 0)
 			(effects
 				(font
@@ -12629,7 +13223,25 @@
 				)
 			)
 		)
-		(property "Digikey" ""
+		(property "Digikey" "311-1.50KCRCT-ND"
+			(at 138.43 76.2 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "MPN" "RC0805FR-071K5L"
+			(at 138.43 76.2 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer" "Yageo"
 			(at 138.43 76.2 0)
 			(effects
 				(font
@@ -12708,7 +13320,25 @@
 				)
 			)
 		)
-		(property "Digikey" "1655-BAT54ACT-ND"
+		(property "Digikey" "BAT54ALT1GOSCT-ND"
+			(at 190.5 48.26 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "MPN" "BAT54ALT1G"
+			(at 190.5 48.26 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer" "onsemi"
 			(at 190.5 48.26 0)
 			(effects
 				(font
@@ -12807,6 +13437,24 @@
 				(hide yes)
 			)
 		)
+		(property "MPN" "C3216X7R2E104K160AE"
+			(at 87.63 31.75 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer" "TDK"
+			(at 87.63 31.75 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "1"
 			(uuid "31d73390-daf2-40e9-98f9-29528471d387")
 		)
@@ -12886,7 +13534,25 @@
 				)
 			)
 		)
-		(property "Digikey" "311-1.00KCRCT-ND"
+		(property "Digikey" "311-10.0KCRCT-ND"
+			(at 87.63 68.58 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "MPN" "RC0805FR-0710KL"
+			(at 87.63 68.58 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer" "Yageo"
 			(at 87.63 68.58 0)
 			(effects
 				(font
@@ -12973,7 +13639,25 @@
 				)
 			)
 		)
-		(property "Digikey" "311-0.01NUCT-ND"
+		(property "Digikey" "CSRF0805FT10L0CT-ND"
+			(at 149.86 121.92 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "MPN" "CSRF0805FT10L0"
+			(at 149.86 121.92 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer" "Stackpole Electronics"
 			(at 149.86 121.92 0)
 			(effects
 				(font
@@ -13061,7 +13745,25 @@
 				)
 			)
 		)
-		(property "Digikey" ""
+		(property "Digikey" "311-330KCRCT-ND"
+			(at 144.78 92.71 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "MPN" "RC0805FR-07330KL"
+			(at 144.78 92.71 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer" "Yageo"
 			(at 144.78 92.71 0)
 			(effects
 				(font
@@ -13137,7 +13839,7 @@
 				)
 			)
 		)
-		(property "Digikey" " 311-10.0KCRCT-ND"
+		(property "Digikey" ""
 			(at 144.78 82.55 0)
 			(effects
 				(font
@@ -13216,6 +13918,24 @@
 			)
 		)
 		(property "Digikey" "36-5019CT-ND"
+			(at 113.03 87.63 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "MPN" "5019"
+			(at 113.03 87.63 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer" "Keystone Electronics"
 			(at 113.03 87.63 0)
 			(effects
 				(font
@@ -13368,7 +14088,25 @@
 				)
 			)
 		)
-		(property "Digikey" ""
+		(property "Digikey" "311-1.50KCRCT-ND"
+			(at 181.61 60.96 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "MPN" "RC0805FR-071K5L"
+			(at 181.61 60.96 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer" "Yageo"
 			(at 181.61 60.96 0)
 			(effects
 				(font
@@ -13443,7 +14181,25 @@
 				)
 			)
 		)
-		(property "Digikey" " 311-1.00CRCT-ND"
+		(property "Digikey" "311-1.00CRCT-ND"
+			(at 115.57 52.07 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "MPN" "RC0805FR-071RL"
+			(at 115.57 52.07 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer" "Yageo"
 			(at 115.57 52.07 0)
 			(effects
 				(font
@@ -13614,6 +14370,24 @@
 				(hide yes)
 			)
 		)
+		(property "MPN" "5019"
+			(at 185.42 80.01 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer" "Keystone Electronics"
+			(at 185.42 80.01 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "1"
 			(uuid "588f140a-c831-4716-b811-78c94204eba2")
 		)
@@ -13758,7 +14532,25 @@
 				)
 			)
 		)
-		(property "Digikey" ""
+		(property "Digikey" "296-14832-1-ND"
+			(at 95.25 113.03 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "MPN" "SN74HC132DR"
+			(at 95.25 113.03 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer" "Texas Instruments"
 			(at 95.25 113.03 0)
 			(effects
 				(font
@@ -13881,7 +14673,25 @@
 				)
 			)
 		)
-		(property "Digikey" "311-1.00KCRCT-ND"
+		(property "Digikey" "311-10.0KCRCT-ND"
+			(at 127 116.84 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "MPN" "RC0805FR-0710KL"
+			(at 127 116.84 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer" "Yageo"
 			(at 127 116.84 0)
 			(effects
 				(font
@@ -13969,7 +14779,25 @@
 				)
 			)
 		)
-		(property "Digikey" ""
+		(property "Digikey" "311-47.0KCRCT-ND"
+			(at 204.47 67.31 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "MPN" "RC0805FR-0747KL"
+			(at 204.47 67.31 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer" "Yageo"
 			(at 204.47 67.31 0)
 			(effects
 				(font
@@ -14062,6 +14890,24 @@
 				(hide yes)
 			)
 		)
+		(property "MPN" "5019"
+			(at 241.3 88.9 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer" "Keystone Electronics"
+			(at 241.3 88.9 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "1"
 			(uuid "8d3f6829-1e6b-444c-b46d-ceaff7abc493")
 		)
@@ -14133,7 +14979,25 @@
 				(hide yes)
 			)
 		)
-		(property "Digikey" "DNP"
+		(property "Digikey" "732-5315-ND"
+			(at 115.57 27.94 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "MPN" "61300211121"
+			(at 115.57 27.94 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer" "Wurth Elektronik"
 			(at 115.57 27.94 0)
 			(effects
 				(font
@@ -14175,7 +15039,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "BSZ42DN25NS3GATMA1"
+		(property "Value" "BSC16DN25NS3GATMA1"
 			(at 129.6416 68.453 0)
 			(effects
 				(font
@@ -14213,7 +15077,25 @@
 				)
 			)
 		)
-		(property "Digikey" "BSZ42DN25NS3GATMA1CT-ND"
+		(property "Digikey" "BSC16DN25NS3GATMA1CT-ND"
+			(at 124.46 67.31 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "MPN" "BSC16DN25NS3GATMA1"
+			(at 124.46 67.31 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer" "Infineon"
 			(at 124.46 67.31 0)
 			(effects
 				(font
@@ -14311,6 +15193,24 @@
 			)
 		)
 		(property "Digikey" "MCP1416T-E/OTCT-ND"
+			(at 116.84 113.03 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "MPN" "MCP1416T-E/OT"
+			(at 116.84 113.03 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer" "Microchip"
 			(at 116.84 113.03 0)
 			(effects
 				(font
@@ -14482,6 +15382,24 @@
 			)
 		)
 		(property "Digikey" "36-5019CT-ND"
+			(at 212.09 120.65 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "MPN" "5019"
+			(at 212.09 120.65 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer" "Keystone Electronics"
 			(at 212.09 120.65 0)
 			(effects
 				(font
@@ -14710,7 +15628,25 @@
 				)
 			)
 		)
-		(property "Digikey" ""
+		(property "Digikey" "296-14832-1-ND"
+			(at 44.45 153.67 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "MPN" "SN74HC132DR"
+			(at 44.45 153.67 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer" "Texas Instruments"
 			(at 44.45 153.67 0)
 			(effects
 				(font
@@ -14991,6 +15927,24 @@
 				(hide yes)
 			)
 		)
+		(property "MPN" "LM2903QS-13"
+			(at 104.14 90.17 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer" "Diodes Incorporated"
+			(at 104.14 90.17 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "1"
 			(uuid "2779d7d7-0cda-4c94-a2bf-a4b9a339c682")
 		)
@@ -15171,6 +16125,24 @@
 				(hide yes)
 			)
 		)
+		(property "MPN" "5019"
+			(at 204.47 55.88 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer" "Keystone Electronics"
+			(at 204.47 55.88 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "1"
 			(uuid "dd0554c2-f7ee-4c83-84a7-93ac1d2cfde5")
 		)
@@ -15322,6 +16294,24 @@
 				(hide yes)
 			)
 		)
+		(property "MPN" "RC2512FK-073KL"
+			(at 144.78 41.91 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer" "Yageo"
+			(at 144.78 41.91 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "1"
 			(uuid "aada01ab-aed1-413f-ae7e-8c9150294f1e")
 		)
@@ -15400,7 +16390,25 @@
 				)
 			)
 		)
-		(property "Digikey" "478-KGM43BCG3U470JVCT-ND"
+		(property "Digikey" "311-2065-1-ND"
+			(at 144.78 54.61 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "MPN" "CC1812JKNPOEBN470"
+			(at 144.78 54.61 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer" "Yageo"
 			(at 144.78 54.61 0)
 			(effects
 				(font
@@ -15488,7 +16496,25 @@
 				)
 			)
 		)
-		(property "Digikey" ""
+		(property "Digikey" "311-1136-1-ND"
+			(at 133.35 91.44 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "MPN" "CC0805KRX7R9BB103"
+			(at 133.35 91.44 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer" "Yageo"
 			(at 133.35 91.44 0)
 			(effects
 				(font
@@ -15753,6 +16779,39 @@
 				)
 			)
 		)
+		(property "MPN" "AC0805FR-07100KL"
+			(at 25.4 152.4 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Digikey" "YAG3688CT-ND"
+			(at 25.4 152.4 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Yageo"
+			(at 25.4 152.4 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(property "Description" ""
 			(at 25.4 152.4 0)
 			(hide yes)
@@ -15824,6 +16883,39 @@
 			)
 		)
 		(property "Datasheet" ""
+			(at 25.4 160.02 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "CC0805KKX7R7BB105"
+			(at 25.4 160.02 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Digikey" "311-1365-1-ND"
+			(at 25.4 160.02 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Yageo"
 			(at 25.4 160.02 0)
 			(hide yes)
 			(show_name no)
@@ -16152,6 +17244,39 @@
 				)
 			)
 		)
+		(property "MPN" "GRM2195C1H682JA01D"
+			(at 66.04 113.03 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Digikey" "490-1638-1-ND"
+			(at 66.04 113.03 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Murata"
+			(at 66.04 113.03 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(property "Description" ""
 			(at 66.04 113.03 0)
 			(hide yes)
@@ -16268,7 +17393,29 @@
 				)
 			)
 		)
-		(property "Digikey" "1655-BAT54ACT-ND"
+		(property "Digikey" "BAT54ALT1GOSCT-ND"
+			(at 66.04 127 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "BAT54ALT1G"
+			(at 66.04 127 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "onsemi"
 			(at 66.04 127 0)
 			(hide yes)
 			(show_name no)
@@ -16570,6 +17717,39 @@
 				)
 			)
 		)
+		(property "MPN" "RC0805FR-0710KL"
+			(at 233.68 88.9 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Digikey" "311-10.0KCRCT-ND"
+			(at 233.68 88.9 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Yageo"
+			(at 233.68 88.9 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(property "Description" ""
 			(at 233.68 88.9 0)
 			(hide yes)
@@ -16672,7 +17852,29 @@
 				)
 			)
 		)
-		(property "Digikey" "1655-BAT54ACT-ND"
+		(property "Digikey" "BAT54ALT1GOSCT-ND"
+			(at 208.28 96.52 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "BAT54ALT1G"
+			(at 208.28 96.52 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "onsemi"
 			(at 208.28 96.52 0)
 			(hide yes)
 			(show_name no)
