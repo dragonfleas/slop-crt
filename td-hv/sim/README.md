@@ -74,7 +74,6 @@ The models in `hv_parts.py` use these datasheet figures:
 | --- | --- | --- |
 | IMBF170R650M1 | Infineon, Revision 1.10 | 1700 V, 650 milliohms at a 12 V gate, 4.5 V threshold, body diode 3.9 V at 1.5 A, 18.7 A peak drain current. The maximum ratings give no avalanche energy. |
 | BSC16DN25NS3 | Infineon | 250 V, 165 milliohms |
-| BSZ42DN25NS3 | Infineon | 250 V, 425 milliohms, taken from the part number |
 | 2ED2101S06F | Infineon | Lockout below 8.9 V on each supply, inputs switch near 2.1 V and 0.9 V, bootstrap diode inside the part with 36 ohms |
 | MCP1416 | Microchip DS20002092 | Non-inverting, input high above 2.4 V and low below 0.8 V |
 | LM2903 | TI SLCS005 | Open collector, 150 mV at 4 mA, inputs work from 0 V to 2 V below the supply |
@@ -137,7 +136,7 @@ The half bridge with JP1 open, at HT 200 V with the nominal flyback model:
 | Flyback pulse peak with the longest window | 932 V, against 1197 V with JP1 closed |
 | High voltage with a window of 50 us and 60 us, which both start inside the flyback pulse | 27.9 kV and 24.6 kV |
 | Voltage across Q1, Q2 and Q12 when each closes, with a window of 10 us or more | 0 V, with the body diode conducting |
-| Voltage across Q1 and Q2 when each closes, with a 5 us window | 25 V and 3 V. At HT 123 V: 32 V and 17 V |
+| Voltage across Q1 and Q2 when each closes, with a 5 us window | 60 V and 34 V. At HT 123 V: 56 V and 36 V |
 | Supply of the high-side driver, lowest value | 11.1 V |
 | High voltage with a 35 us window and a beam of 0, 0.5, 1.0 and 1.5 mA | 19.7, 19.5, 19.4 and 19.2 kV |
 | `EHT_TERTIARY_WINDING` at the same four beam currents | 1.24, 1.27, 1.30 and 1.32 V |

@@ -8,7 +8,6 @@ _IGNORED_PARTS = ("MountingHole", "TestPoint", "Conn_")
 _FETS = {
     "IMBF170R650": dict(ron=0.65, bv=1700, vt=4.5, nd=4, coss="200p"),
     "BSC16DN25": dict(ron=0.165, bv=250, vt=3, nd=1.2, coss="400p"),
-    "BSZ42DN25": dict(ron=0.425, bv=250, vt=3, nd=1.2, coss="200p"),
 }
 FUSE_OHMS = 0.5
 

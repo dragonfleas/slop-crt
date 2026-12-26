@@ -1,0 +1,46 @@
+{
+  "revision": "2.2",
+  "checked": "2026-12-25",
+  "elsewhere": {
+    "L1": "Flyback transformer of the Wells-Gardner K7000, part 053X0528-001, or a replacement from [Supported flybacks](README.md#supported-flybacks)."
+  },
+  "accessories": [
+    {
+      "for": "J1",
+      "quantity": 1,
+      "description": "Housing with 14 positions for the cable to J9 of td-deflect",
+      "manufacturer": "JST",
+      "mpn": "XHP-14",
+      "digikey": "455-2213-ND"
+    },
+    {
+      "for": "J1",
+      "quantity": 1,
+      "once": true,
+      "description": "Crimp contacts for the housing, strip of 100",
+      "manufacturer": "JST",
+      "mpn": "SXH-001T-P0.6",
+      "digikey": "455-1135-100-ND"
+    },
+    {
+      "for": "JP1",
+      "quantity": 1,
+      "description": "Shunt, 2.54 mm, rated for 3 A",
+      "manufacturer": "Wurth Elektronik",
+      "mpn": "60900213421",
+      "digikey": "732-2678-ND"
+    }
+  ],
+  "notes": {
+    "C5": "Rated for 3000 V, against 2000 V in the schematic. The part that the schematic named before had no stock.",
+    "D3 D4 D5 D6": "The package is SOT-23. Digi-Key lists the BAT54A of SMC Diode Solutions, which the schematic named before, in SOT-523.",
+    "F1": "Rated for 250 V AC and 125 V DC. HT reaches 200 V DC, as [Limits](README.md#limits) describes.",
+    "JP1": "The shunt under Accessories closes JP1. With JP1 closed at HT 200 V and a beam of 1.5 mA, the simulation puts 0.55 A RMS and a peak of 1.1 A through it.",
+    "Q1 Q2": "Q2 named the BSZ42DN25NS3 before. That part has a 3.3 mm package and the layout has the 5 mm by 6 mm footprint.",
+    "R20": "The AC0805 series replaces the RC0805 part, which had no stock.",
+    "R36": "Replaces the Yageo PF0805FRM7W0R01L, which is obsolete. The land pattern of the Stackpole datasheet is not yet compared with the 0805 footprint. The Susumu KRL1220E-M-R010-F-T5 is a second choice.",
+    "RV1": "The footprint is the Bourns 3314G. The number that the schematic carried before belongs to the Nidec ST-4ETB103, which had no stock.",
+    "U4": "No stock at Digi-Key on the check date. RS, element14 and LCSC listed stock.",
+    "U7": "No stock at Digi-Key on the check date. LCSC and Avnet listed stock."
+  }
+}

@@ -410,7 +410,7 @@ class RegulationTests(unittest.TestCase):
         b = bench()
         at_high, _ = self.switch_voltages(b, b.regulated(5e-6, ht=self.HT))
         self.assertGreater(max(at_high), 0.1 * self.HT)
-        self.assertLess(max(at_high), 0.3 * self.HT)
+        self.assertLess(max(at_high), 0.4 * self.HT)
 
     def test_switches_never_conduct_together(self):
         b = bench()
