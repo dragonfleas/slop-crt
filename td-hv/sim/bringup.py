@@ -38,6 +38,20 @@ def table(rows):
     return "\n".join(lines)
 
 
+def documented(document):
+    header = table([]).splitlines()[0]
+    tables, rows = [], None
+    for line in document.splitlines():
+        if line == header:
+            rows = []
+            tables.append(rows)
+        elif rows is not None and not line.startswith("|"):
+            rows = None
+        elif rows is not None and not line.startswith("| ---"):
+            rows.append([cell.split()[0] for cell in line.strip("| ").split(" | ")])
+    return tables
+
+
 def fit_ratio(ht, pulse, anode, part=None):
     part = dict(part or {})
     gains = []

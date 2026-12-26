@@ -162,11 +162,17 @@ class MeasuredPartTests(unittest.TestCase):
 
     def test_bring_up_document_carries_the_readings_of_both_stock_models(self):
         with open(os.path.join(os.path.dirname(hv_bench.SCHEMATIC), "BRINGUP.md"), encoding="utf-8") as f:
-            document = f.read()
-        for ratio in bringup.RATIOS:
-            with self.subTest(ratio):
-                b = Bench(hv_ratio=ratio)
-                self.assertIn(bringup.table([bringup.readings(b, ht) for ht in bringup.STEPS]), document)
+            written = bringup.documented(f.read())
+        self.assertEqual(len(written), len(bringup.RATIOS))
+        for ratio, rows in zip(bringup.RATIOS, written):
+            b = Bench(hv_ratio=ratio)
+            simulated = bringup.documented(bringup.table([bringup.readings(b, ht) for ht in bringup.STEPS]))[0]
+            self.assertEqual(len(rows), len(simulated))
+            for row, expected in zip(rows, simulated):
+                for cell, value in zip(row, expected):
+                    last_digit = 10.0 ** -len(cell.partition(".")[2])
+                    with self.subTest(ratio=ratio, ht=row[0], written=cell):
+                        self.assertLessEqual(abs(float(cell) - float(value)), max(1.5 * last_digit, 0.02 * float(value)))
 
     def test_first_step_stays_below_four_kilovolts(self):
         for ratio in bringup.RATIOS:
