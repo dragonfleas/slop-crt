@@ -36,6 +36,7 @@ Once the file holds a value, the simulation has a fifth flyback model named `mea
 | TP9 | Level of the second detector, twice `EHT_TERTIARY_WINDING` |
 | TP10 | Level of the protection detector |
 | RV1 wiper, U2 pin 3 | Protection threshold |
+| D1, red LED | Lit while the protection latch is set and `HV_PROTECT` is low |
 
 ## Steps
 
@@ -52,14 +53,18 @@ Apply 12 V.
 | Reading | Expected |
 | --- | --- |
 | +3.3 V across C9 | 3.3 V |
-| RV1 wiper over its travel | 0 V to 6 V |
 | `HV_PROTECT`, J1 pin 8 | 3.3 V within 126 ms of power-on |
-| D1 | Off |
+| D1, the red LED | Off after the first 126 ms |
 | TP6 | 3.2 V to 3.3 V |
+| RV1 wiper over its travel | 0 V to 6 V |
 
-Set the RV1 wiper to 6.0 V. The protection cannot trip in the steps below at that setting, so the HT current limit and the steps of the HT voltage are the protection until step 7.
+D1 is lit while `HV_PROTECT` is low. Both show one state: the protection latch is set and blocks the drive until the 12 V supply is removed.
 
-Stop when D1 lights or `HV_PROTECT` stays low.
+With the wiper at 0 V the threshold is at the level of the idle detector, so the latch can set while the wiper travels. A set latch at this point is expected.
+
+Set the RV1 wiper to 6.0 V, then remove the 12 V supply and apply it again. The protection cannot trip in the steps below at that setting, so the HT current limit and the steps of the HT voltage are the protection until step 7.
+
+Stop if D1 is still lit after that power cycle. The latch is then set with no high voltage on the board, and no later step works with the drive blocked.
 
 ### 3. Drive
 
