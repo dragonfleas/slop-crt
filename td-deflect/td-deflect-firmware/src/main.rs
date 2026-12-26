@@ -316,6 +316,7 @@ mod app {
 
         let VERTICAL_MAX_AMPS = 1.0;
         let VERTICAL_BLANKING_SCANLINES = 20;
+        let VERTICAL_LAST_SCANLINE = 250;
         // vertical advance
         // vertical counter
         let vga_vsync = gpiob.idr().read().idr0().bit(); // vga sync input
@@ -334,11 +335,11 @@ mod app {
         crt_state.previous_vga_vsync = vsync;
         if *current_scanline >= (total_lines + 10) { *current_scanline = 0 };
         let fault = FAULTED.load(Ordering::Relaxed) || crt_state.v_scan_fault.is_faulted() || crt_state.beam_limit.blanks_video();
-        let beam_on = blanking::beam_on(*current_scanline, VERTICAL_BLANKING_SCANLINES, fault);
+        let beam_on = blanking::beam_on(*current_scanline, VERTICAL_BLANKING_SCANLINES, VERTICAL_LAST_SCANLINE, fault);
         gpioe.odr().modify(|_,w| {w.odr(pins::VIDEO_BLANK.pin.index).bit(blanking::pin_level(beam_on))});
 
         // convert scanline to a (+1, -1) range coordinate (+1 is top of screen)
-        let horizontal_pos_coordinate = (((if *current_scanline > 250 { 0 } else { *current_scanline }) - center_line) as f32 + if odd { 0.0 } else { -0.5 }) / (total_lines as f32) * -2.0;
+        let horizontal_pos_coordinate = (((if *current_scanline > VERTICAL_LAST_SCANLINE { 0 } else { *current_scanline }) - center_line) as f32 + if odd { 0.0 } else { -0.5 }) / (total_lines as f32) * -2.0;
         let vertical_linearity = config.crt.vertical_linearity;
         let vertical_linearity_scale = 1.0 / libm::atanf(1.0 * vertical_linearity);
         let horizontal_coordinate_corrected = if vertical_linearity < 0.1 {
