@@ -20,9 +20,9 @@ Run every test from the repository root:
 python -m unittest discover -s td-hv/sim -v
 ```
 
-The 62 tests take about 9 minutes.
+The 67 tests take about 10 minutes.
 
-Set `TD_HV_SCHEMATIC` to the path of another `td-hv.kicad_sch` to run the tests on a different revision.
+Set `TD_HV_SCHEMATIC` to the path of another `td-hv.kicad_sch` to run the tests on a different revision. Set `TD_HV_MEASURED` to the path of another measurement file.
 
 ## Files
 
@@ -33,12 +33,15 @@ Set `TD_HV_SCHEMATIC` to the path of another `td-hv.kicad_sch` to run the tests 
 | `hv_circuit.py` | Turns the netlist into a SPICE circuit. |
 | `flyback.py` | Reads the inductance note and builds the flyback model. |
 | `hv_parts.py` | Behavioral SPICE models of the parts on the board. |
+| `bringup.py` | Prints the readings to expect at each step of [BRINGUP.md](../BRINGUP.md), and turns bench readings into the turns ratio of the high-voltage winding and the resistance of the focus and screen divider. |
+| `measured.json` | Measurements of the flyback in hand. Empty until a part is measured. |
 
 ## Tests
 
 | Group | Checks |
 | --- | --- |
 | `FlybackTests` | The inductance note covers every winding. The pair measurements give the winding sense. The tap voltages fit the K7000's supplies and the winding diagram of the HR 7717. The dots of the symbol, in the library and in the schematic, sit on pins 1, 6 and 10 and on the anode end. The model with the catalog turns ratio gives the anode voltage of the HR 7717 catalog. The symbol has a pin for every footprint pad. |
+| `MeasuredPartTests` | Values entered in `measured.json` reach the flyback model, and an empty file adds no model. Readings at a low HT voltage give back the turns ratio and the divider resistance of the model they came from. Each figure in the tables of `BRINGUP.md` is within 2 %, or within one unit of its last digit, of the simulation. |
 | `LayoutTests` | KiCad's design rule check: the layout has the parts and nets of the schematic, every connection is routed, and no rule is broken. |
 | `DriveTests` | Flyback pulse against the voltage ratings of Q12, C24, C5 and R41. Turn-on at zero volts. Pulse width, switch current, gate drive levels and fuse current. The behavior with no drive signal and with JP1 open. The end of a stuck drive signal, the length of its last on-time across the thresholds of U1, and the pulse that follows. |
 | `StartTests` | The start sequence of the firmware against the overshoot of the flyback pulse, and a start at the full on-time for comparison. |
@@ -52,7 +55,7 @@ No test is marked as an expected failure. On the revision 2.1 files, 11 tests fa
 
 Three tests are characterizations. They record how the stage behaves and guard that record: the pulse follows the supply voltage, the on-time does not set the pulse, and the idle half bridge needs JP1.
 
-The tests of the drive stage run on three versions of the flyback model, which differ in the values listed under [Assumptions](#assumptions).
+The tests of the drive stage run on four versions of the flyback model, which differ in the values listed under [Assumptions](#assumptions). Values in `measured.json` add a fifth version, named `measured`.
 
 ## Model
 
