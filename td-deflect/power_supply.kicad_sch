@@ -13316,7 +13316,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "11k"
+		(property "Value" "5.36k"
 			(at 215.138 134.493 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13359,7 +13359,7 @@
 				)
 			)
 		)
-		(property "Digikey" "311-11.0KCRCT-ND "
+		(property "Digikey" "311-5.36KCRCT-ND"
 			(at 213.36 133.35 0)
 			(hide yes)
 			(show_name no)

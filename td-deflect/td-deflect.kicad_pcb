@@ -37910,7 +37910,7 @@
 				)
 			)
 		)
-		(property "Value" "11k"
+		(property "Value" "5.36k"
 			(at 0 1.65 90)
 			(layer "F.Fab")
 			(uuid "b7eae946-415c-4996-85bb-ea4885281619")
@@ -37945,7 +37945,7 @@
 				)
 			)
 		)
-		(property "Digikey" "311-11.0KCRCT-ND "
+		(property "Digikey" "311-5.36KCRCT-ND"
 			(at 0 0 90)
 			(unlocked yes)
 			(layer "F.Fab")

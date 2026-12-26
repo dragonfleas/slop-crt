@@ -45,6 +45,12 @@ The firmware logic has unit tests, and a test that checks the firmware's pin map
 cargo test
 ```
 
+td-deflect has electrical tests that simulate its horizontal stage, its vertical stage and its heater supply from the schematic and the firmware source. They need KiCad 10 and Python 3, and [td-deflect/sim/README.md](td-deflect/sim/README.md) describes the setup and the results. Run them from the repository root:
+
+```
+python -m unittest discover -s td-deflect/sim -v
+```
+
 td-rgbinput has electrical tests that simulate the board from its schematic, and layout checks. They need KiCad 10 and Python 3, and [td-rgbinput/sim/README.md](td-rgbinput/sim/README.md) describes the setup. Run them from the repository root:
 
 ```
