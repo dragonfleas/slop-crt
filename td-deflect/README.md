@@ -20,16 +20,16 @@ There is no analog horizontal PLL - instead, the horizontal sync is fed directly
 Vertical ramp generator
 -----------------------
 
-The vertical ramp is generated in software. A software correction is applied for linearity, after which it is output via the stm32's DAC.
+The vertical ramp is generated in software. A software correction is applied for linearity, after which the firmware calculates the duty of the vertical amplifier from it.
 
 Vertical amplifier
 ------------------
 
-The vertical amplifier is a classic discrete class AB amp, with current feedback (a voltage input corresponds to a current setpoint). The feedback network is fixed in analog components, which turns out not to be flexible enough for all yoke designs. In addition, it does not actually have any AB biasing, instead relying on feedback to avoid crossover distortion, which limits its performance. That said, it's quite effective as is. The amplifer is DC-coupled so that vertical position offsets are simply a DC bias on the input.
+The vertical amplifier of revision 0.3 is a class D full bridge (Q501 to Q504) with an LC output filter and a 10 milliohm current sense resistor. It replaces the discrete class AB amplifier that this document described before.
 
-One leg of the amplifier is powered by 12V, and the other is powered by 48V in order to provide a faster retrace interval with high inductance yokes.
+The firmware sets the duty of the bridge by feed-forward from the yoke resistance and inductance in `v_class_d.rs`. The sensed current feeds the scan fault and has no part in the drive.
 
-A planned future design replaces the vertical amplifier with a class D circuit with software feedback, to allow software tuning of the feedback network as well as increased power efficiency, though with the added complexity of dampled RLC output filter design.
+The schematic feeds the bridge from 48V. The firmware calculates the drive for 20V, and [sim/README.md](sim/README.md) lists the effect under its limits.
 
 Horizontal circuit
 ------------------
@@ -65,12 +65,23 @@ There is a boost topology -12V converter. It currently does not work.
 Heater power supply
 -------------------
 
-A linear regulator provides a heater power supply. Untested.
+A BD9G341AEFJ buck converter (U7) supplies the heater through the 2A fuse F3. R7 (5.36k) and R8 (1k) set 6.36V.
+
+Revision 0.3 was drawn with 11k for R7, which sets 12V on a 6.3V heater. The change is a different resistor value on the same footprint, and the layout is the same.
+
+![Heater supply with 11k and with 5.36k at R7](images/schematic-heater-r7.png)
+
+Untested.
 
 HV circuit
 ----------
 
 Part of an extremely basic HV driver is present on the PCB, but is untested.
+
+Simulation
+----------
+
+The folder [sim](sim/) holds tests that simulate the horizontal stage, the vertical stage and the heater supply from the schematic and the firmware source. [sim/README.md](sim/README.md) has the setup, the results and the limits found in revision 0.3.
 
 Software
 --------
