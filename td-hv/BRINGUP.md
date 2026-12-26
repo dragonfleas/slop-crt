@@ -2,11 +2,17 @@
 
 This is the order of work for the first power-up of a td-hv board at revision 2.2. This fork has not run it on hardware. Every expected value comes from the simulation that [sim/README.md](sim/README.md) describes.
 
-The board makes a lethal voltage. A tube emits X-rays above its rated anode voltage. The tube stays disconnected until step 8.
+The board makes a lethal voltage. Every step runs with the anode cap seated on a tube and the neck board fitted, so that no live high-voltage part is exposed. An anode cap off a tube is a bare clip at more than 20 kV, and the focus and screen leads of the flyback carry several kilovolts.
+
+A tube emits X-rays when its beam runs above the rated anode voltage. The heater has no supply until step 8, so the tube has no beam while the anode voltage of the board is still unknown.
+
+A tube holds its anode charge after the power is removed. Discharge the anode to the ground braid of the tube before touching the cap.
 
 ## Equipment
 
 - A high-voltage probe rated for 30 kV or more.
+- A tube with its neck board, rated for the anode voltage the board is meant to reach.
+- A discharge tool: an insulated probe wired to the ground braid of the tube.
 - A bench supply for HT that goes from 0 V to 150 V at 0.5 A, with a current limit.
 - A 12 V supply.
 - An oscilloscope with 10:1 probes. Every test point on the board stays below 12 V.
@@ -42,7 +48,11 @@ Once the file holds a value, the simulation has a fifth flyback model named `mea
 
 ### 1. Set-up
 
-- Fit the flyback. Leave the anode lead on the high-voltage probe, clear of the board and the bench.
+- Fit the flyback.
+- Seat the anode cap on the tube and fit the neck board. The focus and screen leads of the flyback end in the neck board.
+- Connect the ground braid of the tube to board ground.
+- Leave the heater without a supply. With td-deflect as the source, its heater output on J3 pin 3 stays unconnected.
+- Clip the ground lead of the high-voltage probe to the ground braid. Then slide the probe tip under the anode cap until it touches the clip.
 - Close JP1.
 - Leave HT disconnected.
 
@@ -158,10 +168,10 @@ Stop when:
 
 Between HT 80 V and HT 123 V in the tables above, TP10 per kilovolt of anode voltage changes by less than 3 %, so the proportion holds for a limit near the working voltage. The threshold holds for the flyback it was set on, and a different flyback needs this step again.
 
-### 8. Tube
+### 8. Beam
 
-1. Remove both supplies. Wait until the probe reads below 50 V on the anode.
-2. Connect the tube, its neck board and the deflection.
+1. Remove both supplies. Wait until the probe reads below 50 V on the anode, then discharge the anode.
+2. Connect the heater supply and the deflection.
 3. Run at the working voltage and read TP6. The beam current is 3.3 V minus the reading, at 1 mA per volt. The firmware blanks the picture above `beam_limit_ma`, as the [README](README.md#beam-current-limit) describes.
 
 The flyback loses 2 % to 59 % of its high voltage at 1.5 mA in simulation, so the anode voltage under a bright picture is lower than the reading of step 6.
